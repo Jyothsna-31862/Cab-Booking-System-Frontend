@@ -1,4 +1,3 @@
-import { routes } from './../../../../../../map-app/src/app/app.routes';
 import { RideService } from './../../../services/ride-service';
 import { ToastModule } from 'primeng/toast';
 import { SimpleChanges, Component, ChangeDetectorRef } from '@angular/core';
