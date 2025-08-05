@@ -1,0 +1,159 @@
+.container {
+  border: none;
+  border-radius: 1rem;
+  box-shadow: 0px 8px 15px -3px rgba(37, 150, 190, 0.6);
+  transition: box-shadow var(--transition);
+}
+.container:hover {
+  box-shadow: 0 0 0 0.2rem rgba(37, 150, 190, 0.5);
+}
+
+.image {
+  width: 10rem;
+  height: 10rem;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 1rem;
+}
+h3 {
+  color: #2596be;
+}
+
+p.position {
+  font-size: 1rem;
+  text-align: center;
+  border-bottom: 2px solid rgb(37, 150, 190);
+}
+
+// // p.desc {
+// //   font-size: 0.8rem;
+// //   text-align: center;
+// //   padding: 10px;
+// // }
+
+// // .details {
+// //   display: flex;
+// //   justify-content: center;
+// // }
+
+// .driver-btn {
+//   margin: auto 1rem;
+//   padding: 1rem 2rem;
+//   font-size: 1.5rem;
+
+//   border-radius: 50px;
+//   color: var(--btn-text);
+//   border: none;
+//   transition: background-color 0.3s ease, transform 0.3s ease,
+//     box-shadow 0.3s ease;
+//   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+// }
+
+// // .driver-btn.p-button-success {
+// //    background-color: #218838 !important;
+// //   border-color: #218838 !important;
+// // }
+
+// // .driver-btn.p-button-secondary {
+// //     background-color: #d01010 !important;
+// //   border-color: #d01010 !important;
+// // }
+
+// .driver-btn:hover {
+//   transform: scale(1.05);
+//   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.35);
+// }
+
+// // .m-2\.p-2 {
+// //   width: 100%;
+// //   text-align: center;
+// //   margin-top: 1rem;
+// // }
+
+// // @media (min-width: 700px) {
+// //   .main {
+// //     flex-direction: row;
+// //   }
+// //   .container {
+// //     flex-direction: row;
+// //     align-items: center;
+// //     padding: 30px;
+// //   }
+// //   .image {
+// //     width: 200px;
+// //     height: 200px;
+// //     border-radius: 50%;
+// //     padding: 10px;
+// //   }
+// //   .content {
+// //     flex: 1;
+// //   }
+// //   .details {
+// //     padding: 10px;
+// //     border-left: 4px solid rgb(37, 150, 190);
+// //   }
+// //   h2,
+// //   p.position,
+// //   p.desc {
+// //     text-align: left;
+// //   }
+// //   .m-2\.p-2 {
+// //     width: auto;
+// //     margin-left: 1rem;
+// //     align-self: center;
+// //   }
+// // }
+
+// // @media (max-width: 500px) {
+// //   .main {
+// //     flex-direction: column;
+// //   }
+// //   img {
+// //     width: 250px;
+// //     border-radius: 50%;
+// //   }
+// //   .driver-btn {
+// //     width: 80%;
+// //     font-size: 1rem;
+// //     padding: 0.6rem 1.2rem;
+// //     margin: 0 auto;
+// //   }
+// //   h2 {
+// //     font-size: 1.75rem;
+// //   }
+// //   p.position,
+// //   p.desc,
+// //   ul li {
+// //     font-size: 0.9rem;
+// //   }
+// // }
+
+// // @media (max-width: 375px) {
+// //   .container {
+// //     padding: 0.75rem;
+// //     border-radius: 1rem;
+// //   }
+// //   h2 {
+// //     font-size: 1.6rem;
+// //   }
+// //   .driver-btn {
+// //     font-size: 1rem;
+// //     padding: 0.6rem 1rem;
+// //   }
+// // }
+
+// // @media (max-width: 325px) {
+// //   h2 {
+// //     font-size: 1.4rem;
+// //   }
+// //   p.position,
+// //   p.desc,
+// //   ul li {
+// //     font-size: 0.75rem;
+// //   }
+// //   .driver-btn {
+// //     font-size: 0.9rem;
+// //     padding: 0.5rem 0.8rem;
+// //     width: 90%;
+// //   }
+// // }

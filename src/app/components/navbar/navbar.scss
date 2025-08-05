@@ -1,0 +1,38 @@
+.navbar-brand {
+  font-size: 1.5rem;
+  letter-spacing: 1px;
+}
+.active {
+  font-weight: bold;
+  text-decoration: underline;
+  text-decoration-color: #fff;
+  text-underline-offset: 4px;
+}
+
+.nav-item {
+  margin: 2px 10px;
+}
+
+.nav-item:hover {
+  text-decoration: underline;
+  text-decoration-color: #fff;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.profile-icon {
+  height: 38px;
+  width: 38px;
+  border: 2px solid #fff;
+}
+
+.btn-warning {
+  font-weight: 600;
+  box-shadow: 0 3px 10px rgba(255, 193, 7, 0.4);
+  transition: all 0.3s ease;
+}
+
+.btn-warning {
+  background-color: #e0a800;
+  box-shadow: 0 5px 15px rgba(255, 193, 7, 0.5);
+}

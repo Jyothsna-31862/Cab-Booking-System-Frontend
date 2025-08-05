@@ -1,0 +1,126 @@
+$primary-blue: #3b82f6; // Equivalent to Tailwind blue-500
+$dark-gray: #1f2937; // For text, similar to gray-800
+$medium-gray: #4b5563; // For text, similar to gray-700
+$white: #ffffff;
+$green-success: #22c55e; // A vibrant green for success icon
+$red-error: #ef4444;
+@use "sass:color";
+
+.success-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0px 8px 15px -3px rgba(37, 150, 190, 0.6);
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  // padding: 2rem;
+
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-top: 1rem;
+    color: $dark-gray;
+  }
+
+  p {
+    font-size: 1rem;
+    color: $medium-gray;
+    margin-top: 0.5rem;
+  }
+}
+
+.success-check-icon {
+  width: 4rem;
+  height: 4rem;
+  color: $green-success;
+}
+
+.transaction-details {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background-color: #f9fafb;
+  border-radius: 0.5rem;
+  width: 100%;
+
+  p {
+    margin: 0.5rem 0;
+    text-align: left;
+    font-size: 0.9rem;
+    color: $dark-gray;
+    strong {
+      font-weight: 600;
+      color: $medium-gray;
+    }
+  }
+}
+
+.success-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+  width: 100%;
+}
+
+.download-button,
+.reset-button {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out,
+    color 0.15s ease-in-out;
+  border: 1px solid transparent;
+  outline: none;
+}
+
+.download-button {
+  background-color: #2596be; // Primary blue color
+  color: $white;
+  border-color: #2596be;
+  &:hover {
+    background-color: color.adjust(#2596be, $lightness: -10%);
+  }
+}
+
+.reset-button {
+  background-color: $white;
+  color: $primary-blue;
+  border-color: $primary-blue;
+  &:hover {
+    background-color: color.adjust($primary-blue, $lightness: 40%);
+    color: color.adjust($primary-blue, $lightness: -20%);
+  }
+}
+
+.loading-state,
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  text-align: center;
+}
+
+.loading-spinner {
+  width: 3rem;
+  height: 3rem;
+  animation: spin 1s linear infinite;
+  color: $primary-blue;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.error-message-large {
+  font-size: 1.2rem;
+  color: $red-error;
+  font-weight: 500;
+}

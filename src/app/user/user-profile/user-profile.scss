@@ -1,0 +1,60 @@
+:host ::ng-deep .fifty-fifty-gradient.p-card {
+  background: linear-gradient(to bottom, #2596be 35%, #f8f9fa 65%);
+}
+
+.fifty-fifty-gradient.p-card {
+  background: linear-gradient(to bottom, #2596be 50%, #f8f9fa 50%);
+}
+
+.profile-card {
+  background-color: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  height: 75vh;
+  width: 75vw;
+  padding-top: 90px;
+}
+.profile-image {
+  height: 150px;
+  width: 150px;
+  margin-top: 0;
+  position: absolute;
+  top: 45px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+}
+.my-custom-register-button {
+  width: 100%;
+  border: none;
+  background-color: #2596be !important;
+  color: #ffffff !important;
+  border-radius: 24px;
+}
+
+.my-custom-register-button:hover {
+  background-color: #1f7a9e;
+  border-color: #1f7a9e;
+}
+
+.my-custom-register-button:focus {
+  box-shadow: 0 0 0 0.2rem rgba(37, 150, 190, 0.5);
+}
+.social {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center;
+  align-items: start;
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .profile-image {
+    height: 100px;
+    width: 100px;
+  }
+  .social {
+    display: none !important;
+  }
+}

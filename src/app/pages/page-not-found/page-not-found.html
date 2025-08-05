@@ -1,0 +1,23 @@
+<div class="not-found-container">
+  <div class="not-found-content">
+    <div class="error-code">
+      <span @numberGlitch>4</span>
+      <span @numberGlitch>0</span>
+      <span @numberGlitch>4</span>
+    </div>
+    <h1 @fadeInUp>Page Not Found</h1>
+    <p @fadeInUp>
+      The page you are looking for might have been removed, had its name
+      changed, or is temporarily unavailable.
+    </p>
+    <button
+      @fadeInUp
+      [@buttonHover]="buttonState"
+      (mouseenter)="onMouseEnter()"
+      (mouseleave)="onMouseLeave()"
+      routerLink="/"
+    >
+      Go to Homepage
+    </button>
+  </div>
+</div>

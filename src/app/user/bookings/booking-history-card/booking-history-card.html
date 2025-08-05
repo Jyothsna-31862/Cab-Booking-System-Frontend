@@ -1,0 +1,53 @@
+<div
+  class="card ride-mini-card border-2 shadow-sm mb-3 cursor-pointer p-4 w-100"
+  [ngClass]="{
+    'border-success': ride.status === 'completed',
+    'border-info': ride.status === 'pending',
+    'border-danger': ride.status === 'cancelled'
+  }"
+>
+  <div
+    class="ride-info flex flex-column md:flex-row-reverse gap-2 align-items-center"
+  >
+    <div class="container mb-3">
+      <p-timeline [value]="events">
+        <ng-template pTemplate="opposite" let-event>
+          <small class="text-surface-500 dark:text-surface-400">
+            {{ event.tag }}
+          </small>
+        </ng-template>
+        <ng-template pTemplate="content" let-event>
+          {{ event.status }}
+        </ng-template>
+      </p-timeline>
+    </div>
+
+    <div class="ride-details w-100 mb-3">
+      <p><strong>Distance:</strong> {{ ride.distance }} km</p>
+      <p><strong>Status:</strong> {{ ride.status }}</p>
+      <p>
+        <strong>Price:</strong>
+        <span class="ride-price"> ₹{{ ride.fare }}</span>
+      </p>
+      <div
+        class="review flex align-items-center justify-content-between gap-3 md:justify-content-start md:gap-3 mt-3"
+      >
+        <p-button
+          label="View on Map"
+          icon="pi pi-map"
+          (click)="openMap(ride.rideId || '')"
+          [disabled]="ride.status === 'cancelled'"
+          styleClass="p-button-sm p-button-primary"
+        ></p-button>
+
+        <p-button
+          label="Rate Driver"
+          icon="pi pi-star"
+          (click)="openRating(ride.rideId || '', ride.driverId || '', $event)"
+          styleClass="p-button-sm"
+          [disabled]="ride.status !== 'completed'"
+        ></p-button>
+      </div>
+    </div>
+  </div>
+</div>

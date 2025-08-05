@@ -1,0 +1,31 @@
+.text-container {
+  width: 60%;
+  background-color: #2596be;
+}
+.input-val {
+  margin-bottom: 10px;
+}
+.my-blue-bottom-shadow {
+  box-shadow: 0px 8px 15px -3px rgba(37, 150, 190, 0.6);
+}
+.my-custom-register-button {
+  width: 100%;
+  border: none;
+  background-color: #2596be !important;
+  color: #ffffff !important;
+  border-radius: 24px;
+}
+
+.my-custom-register-button:hover {
+  background-color: #1f7a9e;
+  border-color: #1f7a9e;
+}
+
+.my-custom-register-button:focus {
+  box-shadow: 0 0 0 0.2rem rgba(37, 150, 190, 0.5);
+}
+.error {
+  color: red;
+  font-size: 12px;
+  margin-top: 2px;
+}

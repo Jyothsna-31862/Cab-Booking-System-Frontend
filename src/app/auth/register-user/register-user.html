@@ -1,0 +1,174 @@
+<div
+  class="my-blue-bottom-shadow p-5 border-round-md p-shadow-20"
+  style="background-color: #ffffff"
+>
+  <p-toast></p-toast>
+  <form [formGroup]="userForm" (ngSubmit)="onSubmitUserForm()">
+    <p-floatlabel variant="on" class="input-val w-full mb-0">
+      <p-iconfield size="large" class="w-full">
+        <p-inputicon class="pi pi-user" />
+        <input
+          pInputText
+          id="full_name"
+          autocomplete="off"
+          formControlName="fullName"
+          class="w-full"
+        />
+      </p-iconfield>
+      <label for="full_name">Full Name</label>
+    </p-floatlabel>
+
+    <div class="error">
+      @if(userForm.get('fullName')?.touched &&
+      userForm.get('fullName')?.invalid){
+      @if(userForm.get('fullName')?.hasError('required')){
+      <p>*Full Name can not be Empty.</p>
+      } @if(userForm.get('fullName')?.hasError('minlength')){
+      <p>*Full Name should contain atleast 7 characters.</p>
+      } }
+    </div>
+
+    <p-floatlabel variant="on" class="input-val w-full mb-0 mt-3">
+      <p-iconfield class="w-full">
+        <p-inputicon class="pi pi-envelope"></p-inputicon>
+        <input
+          pInputText
+          id="email"
+          autocomplete="off"
+          formControlName="email"
+          class="w-full"
+        />
+      </p-iconfield>
+      <label for="email">Email</label>
+    </p-floatlabel>
+
+    <div class="error">
+      @if(userForm.get('email')?.touched && userForm.get('email')?.invalid){
+      @if(userForm.get('email')?.hasError('required')){
+      <p>*Email can not be Empty.</p>
+      }@if(userForm.get('email')?.hasError('email')){
+      <p>*Please enter a valid email address.</p>
+      } }
+    </div>
+
+    <p-floatlabel variant="on" class="input-val w-full mb-0 mt-3">
+      <p-iconfield class="w-full">
+        <p-inputicon class="pi pi-phone"></p-inputicon>
+        <input
+          type="text"
+          pInputText
+          id="phone_number"
+          pKeyFilter="num"
+          autocomplete="off"
+          formControlName="phone"
+          class="w-full"
+        />
+      </p-iconfield>
+      <label for="phone_number">Phone Number</label>
+    </p-floatlabel>
+
+    <div class="error">
+      @if(userForm.get('phone')?.touched && userForm.get('phone')?.invalid){
+      @if(userForm.get('phone')?.hasError('required')){
+      <p>*Phone Number can not be Empty.</p>
+      } @if(userForm.get('phone')?.hasError('minlength') ||
+      userForm.get('phone')?.hasError('maxlength')){
+      <p>*Phone Number should contain 10 digits.</p>
+      }@if(userForm.get('phone')?.hasError('pattern') ||
+      userForm.get('phone')?.hasError('maxlength')){
+      <p>*Phone Number should contain only digits.</p>
+      }}
+    </div>
+
+    <p-floatlabel variant="on" class="input-val w-full mb-0 mt-3">
+      <p-iconfield class="w-full">
+        <p-inputicon class="pi pi-lock"></p-inputicon>
+        <p-password
+          inputId="password_input"
+          [toggleMask]="true"
+          formControlName="password"
+          class="w-full"
+          inputStyleClass="w-full"
+        />
+      </p-iconfield>
+      <label for="password_input">Password</label>
+    </p-floatlabel>
+
+    <div class="error">
+      @if(userForm.get('password')?.touched &&
+      userForm.get('password')?.invalid){
+      @if(userForm.get('password')?.hasError('required')){
+      <p class="p-error">*Password cannot be empty.</p>
+      } @if(userForm.get('password')?.hasError('pattern')){
+      <p class="p-error">
+        *Password must be at least 8 characters and include uppercase,
+        lowercase, number, and special character.
+      </p>
+      } }
+    </div>
+
+    <p-floatlabel variant="on" class="input-val w-full mb-0 mt-3">
+      <p-iconfield class="w-full">
+        <p-inputicon class="pi pi-lock"></p-inputicon>
+        <p-password
+          inputId="re_enter_password_input"
+          [toggleMask]="true"
+          formControlName="reEnterPassword"
+          class="w-full"
+          inputStyleClass="w-full"
+        />
+      </p-iconfield>
+      <label for="re_enter_password_input">Re-Enter Password</label>
+    </p-floatlabel>
+
+    <div class="error">
+      @if(userForm.hasError('passwordMismatch') &&
+      userForm.get('reEnterPassword')?.touched) {
+      <p class="p-error">*Passwords do not match.</p>
+      } @if(userForm.get('reEnterPassword')?.hasError('required') &&
+      userForm.get('reEnterPassword')?.touched) {
+      <p class="p-error">*Please re-enter your password.</p>
+      }
+    </div>
+
+    <p-floatlabel class="input-val w-full mb-0 mt-3">
+      <label for="gender">Gender</label>
+      <p-select
+        inputId="on_label"
+        [options]="genderOptions"
+        optionLabel="name"
+        optionValue="value"
+        class="w-full"
+        size="large"
+        formControlName="gender"
+      />
+    </p-floatlabel>
+
+    <!-- <div class="flex items-center">
+    <p-checkbox
+      inputId="termsAndConditions"
+      name="termsAndConditions"
+      [(ngModel)]="areTermsAccepted"
+    />
+    <label for="termsAndConditions" class="ml-2">terms and conditions</label>
+  </div> -->
+
+    <button
+      type="submit"
+      class="my-custom-register-button p-2 mt-3"
+      [disabled]="userForm.invalid"
+    >
+      Register
+    </button>
+
+    <div class="flex justify-content-center mt-3 text-sm">
+      <span>Already have an account? </span>
+      <a
+        [routerLink]="['/auth/login']"
+        class="ml-1 font-bold hover:underline cursor-pointer"
+        style="color: #2596be"
+        >Login</a
+      >
+    </div>
+  </form>
+</div>

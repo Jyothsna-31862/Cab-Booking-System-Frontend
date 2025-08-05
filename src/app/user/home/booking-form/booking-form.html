@@ -1,0 +1,159 @@
+<div class="booking-container">
+  <div class="card booking-form-card border-round-md">
+    <div class="card-header text-center">
+      <h3 class="mb-0">Book Your Ride</h3>
+    </div>
+    <p-toast></p-toast>
+    <div class="card-body">
+      <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label for="pickupLocation" class="form-label"
+              >Pickup Location</label
+            >
+            <select
+              formControlName="pickupLocation"
+              class="form-select"
+              (change)="changePickupArea($event, 'pickupLocation')"
+            >
+              <option value="">-- Select Pickup Location --</option>
+              <option
+                *ngFor="let location of locations"
+                [value]="location.Area"
+              >
+                {{ location.Area }}
+              </option>
+            </select>
+            <div
+              *ngIf="bookingForm.errors?.['sameLocation'] && bookingForm.touched"
+              class="text-danger"
+            >
+              Pickup and drop locations must be different.
+            </div>
+            <div
+              class="text-danger"
+              *ngIf="
+                bookingForm.get('pickupLocation')?.invalid &&
+                bookingForm.get('pickupLocation')?.touched
+              "
+            >
+              Pickup location is required.
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label for="dropLocation" class="form-label">Drop Location</label>
+            <select
+              formControlName="dropLocation"
+              class="form-select"
+              (change)="changeDropArea($event, 'dropLocation')"
+            >
+              <option value="">-- Select Drop Location --</option>
+              <option
+                *ngFor="let location of locations"
+                [value]="location.Area"
+              >
+                {{ location.Area }}
+              </option>
+            </select>
+            <div
+              *ngIf="bookingForm.errors?.['sameLocation'] && bookingForm.touched"
+              class="text-danger"
+            >
+              Pickup and drop locations must be different.
+            </div>
+            <div
+              class="text-danger"
+              *ngIf="
+                bookingForm.get('dropLocation')?.invalid &&
+                bookingForm.get('dropLocation')?.touched
+              "
+            >
+              Drop location is required.
+            </div>
+          </div>
+        </div>
+
+        <div class="row mb-3 d-flex sm-gap-2">
+          <div class="col-md-3">
+            <label for="bookingDate" class="form-label">Date</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="bookingDate"
+              [min]="minDate | date : 'yyyy-MM-dd'"
+            />
+            <div
+              class="text-danger"
+              *ngIf="
+                bookingForm.get('bookingDate')?.invalid &&
+                bookingForm.get('bookingDate')?.touched
+              "
+            >
+              Booking date is required.
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label for="bookingTime" class="form-label">Time</label>
+            <input
+              type="time"
+              class="form-control"
+              formControlName="bookingTime"
+            />
+            <div
+              class="text-danger"
+              *ngIf="
+                bookingForm.get('bookingTime')?.invalid &&
+                bookingForm.get('bookingTime')?.touched
+              "
+            >
+              Booking time is required.
+            </div>
+          </div>
+          <div class="col-md-3 d-flex flex-column justify-content-center">
+            <label for="immediateBooking" class="form-label text-center"
+              >Immediate Booking</label
+            >
+            <div
+              class="form-check form-switch mt-2 d-flex justify-content-center"
+            >
+              <input
+                class="form-check-input"
+                type="checkbox"
+                formControlName="immediateBooking"
+                id="immediateBooking"
+                style="transform: scale(1.5)"
+              />
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label for="carSeater" class="form-label">Car Seater</label>
+            <select formControlName="carSeater" class="form-select">
+              <option value="">-- Select Car Seater --</option>
+              <option *ngFor="let type of carTypes" [value]="type.value">
+                {{ type.name }}
+              </option>
+            </select>
+            <div
+              class="text-danger"
+              *ngIf="
+                bookingForm.get('carType')?.invalid &&
+                bookingForm.get('carType')?.touched
+              "
+            >
+              Car type is required.
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary w-100"
+          style="background-color: #2596be"
+          [disabled]="bookingForm.invalid || bookingForm.errors?.['sameLocation']"
+        >
+          Book Now
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

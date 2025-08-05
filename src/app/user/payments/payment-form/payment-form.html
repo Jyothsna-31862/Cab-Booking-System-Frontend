@@ -1,0 +1,156 @@
+<div class="payment-container">
+  <p-toast></p-toast>
+  <div class="form-card">
+    <h4 class="form-title">Payment</h4>
+
+    <!-- Show form when no successful transaction -->
+    <ng-container *ngIf="!successfulTransactionData">
+      <form
+        [formGroup]="paymentForm"
+        (ngSubmit)="onSubmit()"
+        class="payment-form"
+      >
+        <div class="input-group">
+          <label for="cardNumber" class="form-label">Card Number</label>
+          <input
+            type="text"
+            id="cardNumber"
+            formControlName="cardNumber"
+            class="form-input"
+            placeholder="1234567890123456"
+            maxlength="16"
+          />
+          <div
+            *ngIf="
+              paymentForm.get('cardNumber')?.invalid &&
+              (paymentForm.get('cardNumber')?.dirty ||
+                paymentForm.get('cardNumber')?.touched)
+            "
+            class="error-message"
+          >
+            <div *ngIf="paymentForm.get('cardNumber')?.errors?.['required']">
+              Card Number is required.
+            </div>
+            <div *ngIf="paymentForm.get('cardNumber')?.errors?.['pattern']">
+              Card Number must be exactly 16 digits.
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-layout">
+          <div class="input-group">
+            <label for="expiryDate" class="form-label"
+              >Expiry Date (MM/YY)</label
+            >
+            <input
+              type="text"
+              id="expiryDate"
+              formControlName="expiryDate"
+              class="form-input"
+              placeholder="12/25"
+              maxlength="5"
+            />
+            <div
+              *ngIf="
+                paymentForm.get('expiryDate')?.invalid &&
+                (paymentForm.get('expiryDate')?.dirty ||
+                  paymentForm.get('expiryDate')?.touched)
+              "
+              class="error-message"
+            >
+              <div *ngIf="paymentForm.get('expiryDate')?.errors?.['required']">
+                Expiry Date is required.
+              </div>
+              <div *ngIf="paymentForm.get('expiryDate')?.errors?.['pattern']">
+                Invalid format (MM/YY).
+              </div>
+              <div
+                *ngIf="paymentForm.get('expiryDate')?.errors?.['invalidMonth']"
+              >
+                Month must be between 01 and 12.
+              </div>
+              <div
+                *ngIf="paymentForm.get('expiryDate')?.errors?.['expiredDate']"
+              >
+                Expiry date cannot be in the past.
+              </div>
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="cvv" class="form-label">CVV</label>
+            <input
+              type="text"
+              id="cvv"
+              formControlName="cvv"
+              class="form-input"
+              placeholder="123"
+              maxlength="4"
+            />
+            <div
+              *ngIf="
+                paymentForm.get('cvv')?.invalid &&
+                (paymentForm.get('cvv')?.dirty ||
+                  paymentForm.get('cvv')?.touched)
+              "
+              class="error-message"
+            >
+              <div *ngIf="paymentForm.get('cvv')?.errors?.['required']">
+                CVV is required.
+              </div>
+              <div *ngIf="paymentForm.get('cvv')?.errors?.['pattern']">
+                CVV must be 3 or 4 digits.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-layout">
+          <div class="input-group">
+            <label for="amount" class="form-label">Amount</label>
+            <input
+              type="number"
+              id="amount"
+              readonly
+              formControlName="amount"
+              class="form-input"
+              placeholder="500.00"
+              min="0.01"
+              step="0.01"
+            />
+            <div
+              *ngIf="
+                paymentForm.get('amount')?.invalid &&
+                (paymentForm.get('amount')?.dirty ||
+                  paymentForm.get('amount')?.touched)
+              "
+              class="error-message"
+            >
+              <div *ngIf="paymentForm.get('amount')?.errors?.['required']">
+                Amount is required.
+              </div>
+              <div *ngIf="paymentForm.get('amount')?.errors?.['min']">
+                Amount must be greater than 0.
+              </div>
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="currency" class="form-label">Currency</label>
+            <input
+              type="text"
+              id="currency"
+              formControlName="currency"
+              class="form-input"
+              value="INR"
+              readonly
+            />
+          </div>
+        </div>
+
+        <button type="submit" class="submit-button" [disabled]="isLoading">
+          <span *ngIf="!isLoading">Process Payment</span>
+          <span *ngIf="isLoading">Processing...</span>
+        </button>
+      </form>
+    </ng-container>
+  </div>
+</div>

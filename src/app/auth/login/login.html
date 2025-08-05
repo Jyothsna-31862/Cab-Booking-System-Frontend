@@ -1,0 +1,80 @@
+<div
+  class="my-blue-bottom-shadow p-5 border-round-md p-shadow-20"
+  style="background-color: #ffffff"
+>
+  <p-toast></p-toast>
+  <h3 class="text-center mb-4" style="color: #2596be; font-weight: bold">
+    Login
+  </h3>
+  <form [formGroup]="loginForm" (ngSubmit)="onSubmitLoginForm()">
+    <p-floatlabel variant="on" class="input-val w-full mb-0 mt-3">
+      <p-iconfield class="w-full">
+        <p-inputicon class="pi pi-envelope"></p-inputicon>
+        <input
+          pInputText
+          id="email"
+          autocomplete="off"
+          formControlName="email"
+          class="w-full"
+        />
+      </p-iconfield>
+      <label for="email">Email</label>
+    </p-floatlabel>
+
+    <div class="error">
+      @if(loginForm.get('email')?.touched && loginForm.get('email')?.invalid){
+      @if(loginForm.get('email')?.hasError('required')){
+      <p>*Email can not be Empty.</p>
+      }@if(loginForm.get('email')?.hasError('email')){
+      <p>*Please enter a valid email address.</p>
+      } }
+    </div>
+
+    <div>
+      <p-floatlabel variant="on" class="input-val w-full mb-0 mt-3">
+        <p-iconfield class="w-full">
+          <p-inputicon class="pi pi-lock"></p-inputicon>
+          <p-password
+            inputId="password_input"
+            [toggleMask]="true"
+            [feedback]="false"
+            formControlName="password"
+            class="w-full"
+            inputStyleClass="w-full"
+          />
+        </p-iconfield>
+        <label for="password_input">Password</label>
+      </p-floatlabel>
+
+      <div class="error">
+        @if(loginForm.get('password')?.touched &&
+        loginForm.get('password')?.invalid){
+        @if(loginForm.get('password')?.hasError('required')){
+        <p class="p-error">*Password cannot be empty.</p>
+        }}
+      </div>
+    </div>
+    <div class="flex justify-content-end mt-2">
+      <a
+        routerLink="/auth/forgot-password"
+        class="text-sm hover:underline"
+        style="color: #2596be"
+        >Forgot Password?</a
+      >
+    </div>
+
+    <button type="submit" class="my-custom-register-button p-2 mt-3">
+      Login
+    </button>
+
+    <div class="flex justify-content-center mt-3 text-sm">
+      <span>Don't have an account? </span>
+      <a
+        [routerLink]="['/auth/register-user']"
+        class="ml-1 font-bold hover:underline cursor-pointer"
+        style="color: #2596be"
+        >Register</a
+      >
+    </div>
+  </form>
+</div>

@@ -1,0 +1,24 @@
+<p-toast></p-toast>
+<div class="feedback-form">
+  <h1>Rate your experience</h1>
+  <p>
+    We highly value your feedback! Kindly take a moment to rate your experience
+    and provide us with your valuable feedback.
+  </p>
+
+  <div class="stars">
+    <span
+      *ngFor="let star of stars"
+      (click)="setRating(star)"
+      [class.filled]="star <= rating"
+      >&#9733;</span
+    >
+  </div>
+
+  <textarea
+    [(ngModel)]="feedback"
+    placeholder="Tell us about your experience!"
+  ></textarea>
+
+  <button (click)="sendFeedback()">Send</button>
+</div>

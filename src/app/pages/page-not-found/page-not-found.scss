@@ -1,0 +1,125 @@
+$primary-blue: #2596be;
+$light-background: #f8f9fa;
+$dark-text: #343a40; // A dark grey for text on light background
+$secondary-dark-text: #6c757d; // A lighter dark grey for secondary text
+
+.not-found-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background-color: $light-background; // Main background is light
+  color: $dark-text; // Default text color is dark
+  font-family: "Arial", sans-serif;
+  text-align: center;
+  overflow: hidden;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.not-found-content {
+  padding: 40px;
+  border-radius: 10px;
+  background-color: rgba(
+    $light-background,
+    0.8
+  ); // Slightly transparent light background
+  box-shadow: 0 0 25px rgba($primary-blue, 0.2); // Subtle glow with primary blue
+  max-width: 700px;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.error-code {
+  font-size: 10em;
+  font-weight: bold;
+  margin-bottom: 20px;
+  line-height: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: $primary-blue; // Use primary blue for 404 numbers
+  text-shadow: 0 0 15px rgba($primary-blue, 0.4); // Subtle glow for numbers
+
+  span {
+    display: inline-block;
+    margin: 0 5px;
+  }
+
+  @media (max-width: 768px) {
+    font-size: 8em;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 6em;
+  }
+}
+
+h1 {
+  font-size: 2.5em;
+  margin-bottom: 15px;
+  color: $dark-text; // Dark text for heading
+  @media (max-width: 768px) {
+    font-size: 2em;
+  }
+}
+
+p {
+  font-size: 1.1em;
+  line-height: 1.6;
+  margin-bottom: 30px;
+  color: $secondary-dark-text; // Lighter dark text for paragraph
+  @media (max-width: 768px) {
+    font-size: 1em;
+  }
+}
+
+button {
+  padding: 12px 25px;
+  font-size: 1.1em;
+  background-color: $primary-blue; // Primary blue for button default
+  color: #f8f9fa; // Light text for button
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  // Hover state is handled by Angular animation trigger 'buttonHover' in .ts file.
+  // The CSS :hover is provided as a fallback and for visual reference.
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba($primary-blue, 0.4);
+  }
+}
+
+/* Subtle background pattern adjusted for lighter theme */
+.not-found-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba($primary-blue, 0.05),
+    // Very subtle blue lines
+    rgba($primary-blue, 0.05) 10px,
+    transparent 10px,
+    transparent 20px
+  );
+  opacity: 0.1;
+  animation: background-pan 60s linear infinite;
+  z-index: 0;
+}
+
+@keyframes background-pan {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 100% 100%;
+  }
+}

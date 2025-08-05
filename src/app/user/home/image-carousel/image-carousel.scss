@@ -1,0 +1,12 @@
+::ng-deep .p-carousel .p-carousel-indicator button {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  cursor: default;
+  pointer-events: none;
+}
+
+::ng-deep .p-carousel-indicator-active .p-carousel-indicator-button {
+  background: #2596be !important;
+  border: none;
+}

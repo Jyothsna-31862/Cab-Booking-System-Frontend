@@ -1,0 +1,272 @@
+<div
+  class="my-blue-bottom-shadow p-5 border-round-md p-shadow-20"
+  style="background-color: #ffffff"
+>
+  <p-toast></p-toast>
+  <form [formGroup]="driverForm" (ngSubmit)="onSubmitdriverForm()">
+    <p-floatlabel variant="on" class="input-val w-full mb-0">
+      <p-iconfield size="large" class="w-full">
+        <p-inputicon class="pi pi-user" />
+        <input
+          pInputText
+          id="full_name"
+          autocomplete="off"
+          formControlName="fullName"
+          class="w-full"
+        />
+      </p-iconfield>
+      <label for="full_name">Full Name</label>
+    </p-floatlabel>
+
+    <div class="error">
+      @if(driverForm.get('fullName')?.touched &&
+      driverForm.get('fullName')?.invalid){
+      @if(driverForm.get('fullName')?.hasError('required')){
+      <p>*Full Name can not be Empty.</p>
+      } @if(driverForm.get('fullName')?.hasError('minlength')){
+      <p>*Full Name should contain atleast 7 characters.</p>
+      } }
+    </div>
+
+    <p-floatlabel variant="on" class="input-val w-full mb-0 mt-2">
+      <p-iconfield class="w-full">
+        <p-inputicon class="pi pi-envelope"></p-inputicon>
+        <input
+          pInputText
+          id="email"
+          autocomplete="off"
+          formControlName="email"
+          class="w-full"
+        />
+      </p-iconfield>
+      <label for="email">Email</label>
+    </p-floatlabel>
+
+    <div class="error">
+      @if(driverForm.get('email')?.touched && driverForm.get('email')?.invalid){
+      @if(driverForm.get('email')?.hasError('required')){
+      <p>*Email can not be Empty.</p>
+      }@if(driverForm.get('email')?.hasError('email')){
+      <p>*Please enter a valid email address.</p>
+      } }
+    </div>
+
+    <p-floatlabel variant="on" class="input-val w-full mb-0 mt-2">
+      <p-iconfield class="w-full">
+        <p-inputicon class="pi pi-phone"></p-inputicon>
+        <input
+          type="text"
+          pInputText
+          id="phone_number"
+          pKeyFilter="num"
+          autocomplete="off"
+          formControlName="phone"
+          class="w-full"
+        />
+      </p-iconfield>
+      <label for="phone_number">Phone Number</label>
+    </p-floatlabel>
+
+    <div class="error">
+      @if(driverForm.get('phone')?.touched && driverForm.get('phone')?.invalid){
+      @if(driverForm.get('phone')?.hasError('required')){
+      <p>*Phone Number can not be Empty.</p>
+      } @if(driverForm.get('phone')?.hasError('minlength') ||
+      driverForm.get('phone')?.hasError('maxlength')){
+      <p>*Phone Number should contain 10 digits.</p>
+      }@if(driverForm.get('phone')?.hasError('pattern') ||
+      driverForm.get('phone')?.hasError('maxlength')){
+      <p>*Phone Number should contain only digits.</p>
+      }}
+    </div>
+
+    <div class="grid">
+      <div class="col-12 md:col-6">
+        <p-floatlabel variant="on" class="input-val w-full mb-0 mt-2">
+          <p-iconfield size="large" class="w-full">
+            <p-inputicon class="pi pi-car"></p-inputicon>
+            <input
+              pInputText
+              id="vehicle_name"
+              autocomplete="off"
+              formControlName="vehicleName"
+              class="w-full"
+              inputStyleClass="w-full"
+            />
+          </p-iconfield>
+          <label for="vehicle_name">Vehicle Name</label>
+        </p-floatlabel>
+
+        <div class="error">
+          @if(driverForm.get('vehicleName')?.touched &&
+          driverForm.get('vehicleName')?.invalid){
+          @if(driverForm.get('vehicleName')?.hasError('required')){
+          <p>*Vehicle Name cannot be empty.</p>
+          } @if(driverForm.get('vehicleName')?.hasError('minlength')){
+          <p>*Vehicle Name should contain at least 3 characters.</p>
+          } }
+        </div>
+      </div>
+
+      <div class="col-12 md:col-6">
+        <p-floatlabel variant="on" class="input-val w-full mb-0 mt-2">
+          <p-iconfield class="w-full">
+            <p-inputicon class="pi pi-car"></p-inputicon>
+            <input
+              type="text"
+              pInputText
+              id="vehicle_number"
+              autocomplete="off"
+              formControlName="vehicleNumber"
+              class="w-full"
+              inputStyleClass="w-full"
+            />
+          </p-iconfield>
+          <label for="vehicle_number">Vehicle Number</label>
+        </p-floatlabel>
+
+        <div class="error">
+          @if(driverForm.get('vehicleNumber')?.touched &&
+          driverForm.get('vehicleNumber')?.invalid){
+          @if(driverForm.get('vehicleNumber')?.hasError('required')){
+          <p>*Vehicle number cannot be empty.</p>
+          } @else if(driverForm.get('vehicleNumber')?.hasError('pattern')){
+          <p>*Please enter a valid Indian vehicle number (e.g., AP04AB1234).</p>
+          } }
+        </div>
+      </div>
+    </div>
+
+    <p-floatlabel variant="on" class="input-val w-full mb-0 mt-2">
+      <p-iconfield class="w-full">
+        <p-inputicon class="pi pi-id-card"></p-inputicon>
+        <input
+          type="text"
+          pInputText
+          id="licence_number"
+          autocomplete="off"
+          formControlName="licenceNumber"
+          class="w-full"
+          placeholder="e.g., AP0420150012345"
+        />
+      </p-iconfield>
+      <label for="licence_number">Licence Number</label>
+    </p-floatlabel>
+
+    <div class="error">
+      @if(driverForm.get('licenceNumber')?.touched &&
+      driverForm.get('licenceNumber')?.invalid){
+      @if(driverForm.get('licenceNumber')?.hasError('required')){
+      <p>*Licence number cannot be empty.</p>
+      } @else if(driverForm.get('licenceNumber')?.hasError('minlength') ||
+      driverForm.get('licenceNumber')?.hasError('maxlength')){
+      <p>*Licence number should be between 13 and 16 characters long.</p>
+      } @else if(driverForm.get('licenceNumber')?.hasError('pattern')){
+      <p>
+        *Please enter a valid Indian Licence number (e.g., AP0420150012345).
+      </p>
+      } }
+    </div>
+
+    <div class="grid">
+      <div class="col-12 md:col-6">
+        <p-floatlabel class="input-val w-full mb-0 mt-2">
+          <p-select
+            inputId="gender_label"
+            [options]="genderOptions"
+            optionLabel="name"
+            optionValue="value"
+            class="w-full"
+            size="large"
+            formControlName="gender"
+          />
+          <label for="gender_label">Gender</label>
+        </p-floatlabel>
+      </div>
+
+      <div class="col-12 md:col-6">
+        <p-floatlabel class="input-val w-full mb-0 mt-2">
+          <p-select
+            inputId="seater_label"
+            [options]="seaterOptions"
+            optionLabel="name"
+            optionValue="value"
+            class="w-full"
+            size="large"
+            formControlName="carSeater"
+          />
+          <label for="seater_label">Car Seater</label>
+        </p-floatlabel>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="col-12 md:col-6">
+        <p-floatlabel variant="on" class="input-val w-full mb-0 mt-2">
+          <p-iconfield class="w-full">
+            <p-inputicon class="pi pi-lock"></p-inputicon>
+            <p-password
+              inputId="password_input"
+              [toggleMask]="true"
+              formControlName="password"
+              class="w-full"
+              inputStyleClass="w-full"
+            />
+          </p-iconfield>
+          <label for="password_input">Password</label>
+        </p-floatlabel>
+
+        <div class="error">
+          @if(driverForm.get('password')?.touched &&
+          driverForm.get('password')?.invalid){
+          @if(driverForm.get('password')?.hasError('required')){
+          <p class="p-error">*Password cannot be empty.</p>
+          } @if(driverForm.get('password')?.hasError('pattern')){
+          <p class="p-error">
+            *Password must be at least 8 characters and include uppercase,
+            lowercase, number, and special character.
+          </p>
+          } }
+        </div>
+      </div>
+
+      <div class="col-12 md:col-6">
+        <p-floatlabel variant="on" class="input-val w-full mb-0 mt-2">
+          <p-iconfield class="w-full">
+            <p-inputicon class="pi pi-lock"></p-inputicon>
+            <p-password
+              inputId="re_enter_password_input"
+              [toggleMask]="true"
+              formControlName="reEnterPassword"
+              class="w-full"
+              inputStyleClass="w-full"
+            />
+          </p-iconfield>
+          <label for="re_enter_password_input">Re-Enter Password</label>
+        </p-floatlabel>
+
+        <div class="error">
+          @if(driverForm.get('reEnterPassword')?.touched &&
+          driverForm.get('reEnterPassword')?.invalid){
+          <p class="p-error">*Password cannot be empty.</p>
+          }
+          <p>{{ passwordErrMsg }}</p>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="my-custom-register-button p-2 mt-2">
+      Register
+    </button>
+
+    <div class="flex justify-content-center mt-3 text-sm">
+      <span>Already have an account? </span>
+      <a
+        [routerLink]="['/auth/login']"
+        class="ml-1 font-bold hover:underline cursor-pointer"
+        style="color: #2596be"
+        >Login</a
+      >
+    </div>
+  </form>
+</div>

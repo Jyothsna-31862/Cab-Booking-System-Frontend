@@ -1,0 +1,139 @@
+import { Component, NgZone, ChangeDetectorRef } from '@angular/core';
+import { MessageService } from 'primeng/api';
+import { ResponseStatus } from '../../../models/response-status';
+import { RideService } from '../../../services/ride-service';
+import { CommonModule } from '@angular/common';
+import { Ride } from '../../../models/ride';
+import { Skeleton } from 'primeng/skeleton';
+import { Router } from '@angular/router';
+import { ToastModule } from 'primeng/toast';
+import { Dialog } from 'primeng/dialog';
+import { ButtonModule } from 'primeng/button';
+
+@Component({
+  selector: 'app-booking-confirmation-modal',
+  imports: [Dialog, ButtonModule, CommonModule, Skeleton, ToastModule],
+  templateUrl: './booking-confirmation-modal.html',
+  styleUrls: ['./booking-confirmation-modal.scss'],
+})
+export class BookingConfirmationModal {
+  visible: boolean = false;
+  loading: boolean = true;
+  ride: Ride = {
+    pickupLocation: '',
+    dropLocation: '',
+    fare: 0,
+    distance: 0,
+    userId: '',
+    carSeater: '',
+    status: 'pending',
+    bookingDate: '',
+    bookingTime: '',
+    immediateBooking: false,
+  };
+
+  constructor(
+    private rideService: RideService,
+    private messageService: MessageService,
+    private cdr: ChangeDetectorRef,
+    private router: Router,
+    private ngZone: NgZone
+  ) {}
+
+  openModal(): void {
+    this.visible = true;
+  }
+
+  closeModal(): void {
+    this.visible = false;
+    this.loading = true;
+  }
+
+  confirmBooking(): void {
+    this.rideService
+      .bookRide(this.ride)
+      .subscribe((response: ResponseStatus) => {
+        this.ngZone.run(() => {
+          console.log('enterd');
+          if (response.status === 'success') {
+            this.messageService.add({
+              severity: 'success',
+              summary: response.message,
+              detail: 'Your ride has been booked successfully!',
+            });
+          } else {
+            this.messageService.add({
+              severity: 'error',
+              summary: response.message,
+              detail: 'There was an error booking your ride.',
+            });
+          }
+          this.loading = true;
+          this.closeAfterDelay();
+          // this.rideService.resetRide();
+          this.cdr.detectChanges();
+        });
+      });
+  }
+
+  closeAfterDelay(): void {
+    setTimeout(() => {
+      this.visible = false;
+      this.cdr.detectChanges();
+    }, 1000);
+  }
+
+  cancelBooking(): void {
+    this.messageService.add({
+      severity: 'warn',
+      summary: 'Booking Cancelled',
+      detail: 'Your booking has been cancelled.',
+    });
+    this.rideService.resetRide();
+    this.ride = {
+      pickupLocation: '',
+      dropLocation: '',
+      fare: 0,
+      distance: 0,
+      userId: '',
+      carSeater: '',
+      bookingDate: '',
+      status: 'pending',
+      bookingTime: '',
+      immediateBooking: false,
+    };
+    this.router.navigate(['/user']);
+    this.cdr.detectChanges();
+  }
+
+  showModal(distance: number): void {
+    this.ngZone.runOutsideAngular(() => {
+      this.rideService.ride$.subscribe((ride: Ride) => {
+        this.ngZone.run(() => {
+          this.ride = ride;
+          this.ride.distance = distance;
+          this.ride.fare = Number(
+            this.calculateFare(distance, ride.carSeater).toFixed(2)
+          );
+          this.openModal();
+          this.loading = false;
+          this.cdr.detectChanges();
+        });
+      });
+    });
+  }
+
+  calculateFare(distance: number, carSeater: string): number {
+    const baseFare = 50;
+    switch (carSeater) {
+      case '4-':
+        return baseFare + distance * 10;
+      case '5':
+        return baseFare + distance * 12;
+      case '7':
+        return baseFare + distance * 15;
+      default:
+        return baseFare + distance * 8;
+    }
+  }
+}

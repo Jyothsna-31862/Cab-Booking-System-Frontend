@@ -1,0 +1,36 @@
+<div class="container flex flex-wrap justify-center gap-4 p-4 w-full">
+  <div
+    class="flex flex-col sm:flex-row align-items-center justify-center shadow-md rounded-lg bg-white p-4 w-full"
+  >
+    <img
+      src="https://www.w3schools.com/w3images/team2.jpg"
+      alt="Driver avatar"
+      class="image"
+    />
+
+    <div class="flex-1 text-center sm:text-left px-4">
+      <h3 class="text-xl text-[#2596be] font-semibold mb-2">Shiva Kumar</h3>
+      <p class="position text-base border-b-2 border-[#2596be] mb-2">
+        Mahindra Thar 4X4
+      </p>
+      <p class="text-sm flex gap-2 justify-center sm:justify-start">
+        <span>Vehicle No:</span>
+        <span>License No:</span>
+      </p>
+    </div>
+
+    <div class="flex justify-center sm:border-l-4 border-[#2596be] p-4">
+      <button
+        pButton
+        type="button"
+        [label]="driverAvailable ? 'ON' : 'OFF'"
+        class="p-button-rounded p-button-lg"
+        [ngClass]="{
+          'p-button-success': driverAvailable,
+          'p-button-secondary': !driverAvailable
+        }"
+        (click)="toggleDriverStatus()"
+      ></button>
+    </div>
+  </div>
+</div>

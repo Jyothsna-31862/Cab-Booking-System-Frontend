@@ -1,0 +1,216 @@
+import { User } from './../models/user';
+import { ResponseStatus } from './../models/response-status';
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable, of, BehaviorSubject } from 'rxjs';
+import { map, catchError, switchMap } from 'rxjs/operators';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class UserService {
+  constructor(private http: HttpClient) {}
+
+  private user = new BehaviorSubject<User>({
+    userId: '',
+    fullName: '',
+    email: '',
+    phone: '',
+    code: '',
+    gender: '',
+  });
+
+  private userUrl = 'http://localhost:3000/users';
+  private baseUrl = 'http://localhost:3000';
+
+  registerUser(user: User): Observable<ResponseStatus> {
+    const userWithId = {
+      ...user,
+      code: this.generateCode(),
+      userId: this.generateUniqueId(),
+    };
+
+    return this.http.post<ResponseStatus>(this.userUrl, userWithId).pipe(
+      map((response) => ({
+        status: 'success',
+        message: 'User registered successfully.',
+      })),
+      catchError(() =>
+        of({
+          status: 'error',
+          message: 'Something went wrong during registration.',
+        })
+      )
+    );
+  }
+
+  getUserById(userId: string): Observable<User> {
+    return this.http.get<User[]>(this.userUrl).pipe(
+      map((users) => {
+        const user = users.find((u) => u.userId === userId);
+        if (user) {
+          return user;
+        } else {
+          console.error('User not found with ID:', userId);
+          throw new Error('User not found');
+        }
+      })
+    );
+  }
+
+  getUser(): Observable<User> {
+    this.user.next(
+      localStorage.getItem('user')
+        ? JSON.parse(localStorage.getItem('user') || '{}')
+        : {
+            userId: '',
+            fullName: '',
+            email: '',
+            phone: '',
+            code: '',
+            gender: '',
+          }
+    );
+    return this.user.asObservable();
+  }
+
+  generateCode(): string {
+    return Math.floor(1000 + Math.random() * 9000).toString();
+  }
+
+  setUser(user: User): void {
+    localStorage.setItem('user', JSON.stringify(user));
+    this.user.next(user);
+  }
+
+  getUserCode(): Observable<string> {
+    return this.user.pipe(map((user) => user.code || ''));
+  }
+
+  generateUniqueId(): string {
+    return 'user-' + Math.random().toString(36).substr(2, 9);
+  }
+
+  getUserId(): string {
+    return this.user.value.userId || '';
+  }
+
+  rateDriver(
+    driverId: string,
+    rideId: string,
+    rating: number
+  ): Observable<ResponseStatus> {
+    const ratingEntry = {
+      driverId,
+      rideId,
+      rating,
+    };
+
+    return this.http
+      .post<ResponseStatus>(`${this.baseUrl}/ratings`, ratingEntry)
+      .pipe(
+        map((response) => ({
+          status: 'success',
+          message: 'Rating submitted successfully.',
+        })),
+        catchError(() =>
+          of({
+            status: 'error',
+            message: 'Failed to submit rating. Please try again later.',
+          })
+        )
+      );
+  }
+
+  ///need change once start backend this to be in user service.ts
+
+  validateCode(code: string, userId: string): Observable<ResponseStatus> {
+    const userData = this.http.get<User[]>(this.userUrl);
+    const userCode = userData.pipe(
+      map((users) => {
+        const user = users.find((u) => u.userId === userId);
+        if (user && user.code === code) {
+          return { status: 'success', message: 'Code verified successfully.' };
+        } else {
+          return { status: 'error', message: 'Invalid Code.' };
+        }
+      })
+    );
+    return userCode;
+  }
+
+  updateUserDetails(userId: string, user: User): Observable<ResponseStatus> {
+    console.log('Updating user details:', user, userId);
+
+    return this.getUserById(userId).pipe(
+      switchMap((existingUser) => {
+        if (!existingUser) {
+          return of({
+            status: 'error',
+            message: 'User not found.',
+          });
+        }
+
+        return this.http
+          .patch<ResponseStatus>(`${this.userUrl}/${existingUser.id}`, user)
+          .pipe(
+            map(() => {
+              this.setUser({
+                id: existingUser.id,
+                ...user,
+              });
+
+              return {
+                status: 'success',
+                message: 'User details updated successfully.',
+              };
+            }),
+            catchError(() =>
+              of({
+                status: 'error',
+                message: 'Failed to update user details.',
+              })
+            )
+          );
+      }),
+      catchError(() =>
+        of({
+          status: 'error',
+          message: 'Failed to fetch user for update.',
+        })
+      )
+    );
+  }
+
+  deleteUser(userId: string): Observable<ResponseStatus> {
+    return this.getUserById(userId).pipe(
+      switchMap((existingUser) => {
+        if (!existingUser || !existingUser.id) {
+          return of({
+            status: 'error',
+            message: 'User not found.',
+          });
+        }
+
+        return this.http.delete(`${this.userUrl}/${existingUser.id}`).pipe(
+          map(() => ({
+            status: 'success',
+            message: 'User deleted successfully.',
+          })),
+          catchError(() =>
+            of({
+              status: 'error',
+              message: 'Failed to delete user.',
+            })
+          )
+        );
+      }),
+      catchError(() =>
+        of({
+          status: 'error',
+          message: 'Failed to fetch user for deletion.',
+        })
+      )
+    );
+  }
+}

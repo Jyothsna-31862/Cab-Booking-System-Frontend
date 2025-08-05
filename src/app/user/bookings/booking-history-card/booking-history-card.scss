@@ -1,0 +1,10 @@
+::ng-deep .p-inplace-display,
+::ng-deep .p-inplace-content {
+  width: 100% !important;
+  padding: 0;
+}
+
+.my-custom-button {
+  background-color: #2596be !important;
+  color: white;
+}

@@ -1,0 +1,21 @@
+h2 {
+  color: #fff;
+  font-weight: bold;
+}
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.selection-header a {
+  cursor: pointer;
+  padding: 5px 20px;
+  font-size: 20px;
+  margin: 0;
+}
+
+.selection-header a.selected {
+  border-bottom: 2px solid #2596be;
+  font-weight: bold;
+  color: #2596be;
+}

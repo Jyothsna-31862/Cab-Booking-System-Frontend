@@ -1,0 +1,65 @@
+<div class="flex flex-row h-screen">
+  <div
+    class="hidden md:flex-grow-1 md:flex md:align-items-center md:justify-content-center flex-column"
+    style="background-color: #2596be; width: 50%"
+  >
+    <div
+      class="d-flex flex-column align-items-center justify-content-center h-full w-full"
+    >
+      <h2 class="pt-8">Hello Cabz</h2>
+      <iframe
+        class="w-full h-full px-5"
+        allowfullscreen
+        src="https://lottie.host/embed/ba5bf133-9556-42ab-a585-4903ee936ad7/z0Hg1xb1HG.lottie"
+      ></iframe>
+    </div>
+  </div>
+
+  <div
+    class="flex-grow-1 flex flex-column align-items-center justify-content-center p-4 md:p-7"
+    style="width: 50%; background-color: #f8f9fa"
+  >
+    <!-- <div *ngIf="!isLogin" class="card flex justify-content-start mb-3">
+      <p-selectbutton
+        [options]="stateOptions"
+        [(ngModel)]="value"
+        (onChange)="onSelectionChange($event)"
+        optionLabel="label"
+        optionValue="value"
+        aria-labelledby="basic"
+      />
+    </div> -->
+
+    <div
+      *ngIf="!isLogin"
+      class="selection-header flex justify-content-center mb-3"
+    >
+      <a
+        *ngFor="let option of stateOptions"
+        [class.selected]="value === option.value"
+        [routerLink]="[option.route]"
+        routerLinkActive="router-link-active"
+        (click)="onSelectionChange({ value: option.value })"
+      >
+        {{ option.label }}
+      </a>
+    </div>
+
+    <div
+      *ngIf="isLogin"
+      class="selection-header flex justify-content-center mb-3 my-blue-bottom-shadow"
+    >
+      <a
+        *ngFor="let option of stateOptions"
+        [class.selected]="value === option.value"
+        (click)="onSelectionChange({ value: option.value })"
+      >
+        {{ option.label }}
+      </a>
+    </div>
+
+    <div class="card flex justify-content-center w-full">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>
