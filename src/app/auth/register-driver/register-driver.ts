@@ -1,4 +1,3 @@
-import { routes } from './../../../../../learn-angular/src/app/app.routes';
 import { Component } from '@angular/core';
 import { FloatLabel } from 'primeng/floatlabel';
 import { InputTextModule } from 'primeng/inputtext';
