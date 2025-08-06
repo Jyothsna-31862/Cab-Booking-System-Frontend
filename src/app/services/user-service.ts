@@ -181,6 +181,8 @@ export class UserService {
   }
 
   deleteUser(userId: string): Observable<ResponseStatus> {
+    console.log('Deleting user:', userId);
+
     return this.getUserById(userId).pipe(
       switchMap((existingUser) => {
         if (!existingUser || !existingUser.id) {

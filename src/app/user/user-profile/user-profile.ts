@@ -9,12 +9,13 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
-import { MessageService } from 'primeng/api';
+import { MessageService, ConfirmationService } from 'primeng/api';
 import { Toast, ToastModule } from 'primeng/toast';
 import { MessageModule } from 'primeng/message';
 import { UserService } from '../../services/user-service';
 import { User } from '../../models/user';
 import { AuthService } from '../../services/auth-service';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-user-profile',
@@ -30,9 +31,11 @@ import { AuthService } from '../../services/auth-service';
     ButtonModule,
     ToastModule,
     MessageModule,
+    ConfirmDialogModule,
   ],
   templateUrl: './user-profile.html',
   styleUrl: './user-profile.scss',
+  providers: [ConfirmationService, MessageService],
 })
 export class UserProfile {
   enableEditIcon: boolean = false;
@@ -71,7 +74,8 @@ export class UserProfile {
   constructor(
     private userService: UserService,
     private messageService: MessageService,
-    private authService: AuthService
+    private authService: AuthService,
+    private confirmationService: ConfirmationService
   ) {}
 
   validate(user: any): boolean {
@@ -167,25 +171,54 @@ export class UserProfile {
     }
   }
 
-  onClickDelete() {
-    if (!this.user.userId) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Delete Failed',
-        detail: 'User ID is missing.',
-      });
-      return;
-    }
+  confirmDelete() {
+    this.confirmationService.confirm({
+      message:
+        'Are you sure you want to delete your account? This action cannot be undone.',
+      header: 'Delete Account',
+      icon: 'pi pi-exclamation-triangle', // A warning icon
 
-    this.userService.deleteUser(this.user.userId).subscribe({
+      // Change the "Accept" button to red
+      acceptButtonStyleClass: 'p-button-danger',
+
+      // Change the "Reject" button to gray
+      rejectButtonStyleClass: 'p-button-secondary',
+
+      accept: () => {
+        // This is the accept callback.
+        // It's the new home for your original onClickDelete() logic.
+        this.executeDelete();
+      },
+      reject: () => {
+        // This is the reject callback.
+        // You can optionally add a message if the user cancels.
+        this.messageService.add({
+          severity: 'info',
+          summary: 'Canceled',
+          detail: 'Account deletion has been canceled.',
+        });
+      },
+    });
+  }
+
+  /**
+   * This is your original deletion logic, now in a separate function.
+   * It is only called from the confirmDelete() method's accept callback.
+   */
+  executeDelete() {
+    this.userService.deleteUser(this.user.userId || '').subscribe({
       next: (response) => {
         console.log('User deleted:', response);
-        this.authService.logout();
         this.messageService.add({
           severity: 'success',
           summary: 'Account Deleted',
           detail: 'Your account has been deleted successfully.',
         });
+        setTimeout(() => {
+          this.authService.logout();
+          // You can also add navigation here if needed, for example:
+          // this.router.navigate(['/login']);
+        }, 1000); // Adjust the delay time as needed
       },
       error: (error) => {
         console.error('Delete error:', error);
