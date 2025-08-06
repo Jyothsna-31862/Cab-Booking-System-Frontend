@@ -23,6 +23,8 @@ import { UserService } from '../../services/user-service';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 
+import { DialogModule } from 'primeng/dialog';
+
 @Component({
   selector: 'app-register-user',
   imports: [
@@ -41,6 +43,7 @@ import { ToastModule } from 'primeng/toast';
     CheckboxModule,
     RouterLink,
     ToastModule,
+    DialogModule,
   ],
   templateUrl: './register-user.html',
   styleUrl: './register-user.scss',
@@ -53,7 +56,6 @@ export class RegisterUser {
   ) {}
 
   passwordErrMsg: string = '';
-  // areTermsAccepted: boolean = false;
 
   genderOptions: any[] = [
     { name: 'Male', value: 'male' },
@@ -71,6 +73,12 @@ export class RegisterUser {
 
     return password === confirmPassword ? null : { passwordMismatch: true };
   }
+
+  showTermsDialog() {
+    this.termsDialogVisible = true;
+  }
+
+  termsDialogVisible: boolean = false;
 
   userForm = new FormGroup({
     fullName: new FormControl('', [
@@ -93,6 +101,7 @@ export class RegisterUser {
     ]),
     reEnterPassword: new FormControl('', [Validators.required]),
     gender: new FormControl('male', [Validators.required]),
+    termsAndConditions: new FormControl(false, Validators.requiredTrue),
   });
 
   newUser: User = {

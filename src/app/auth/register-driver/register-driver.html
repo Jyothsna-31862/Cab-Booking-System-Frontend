@@ -255,6 +255,160 @@
       </div>
     </div>
 
+    <div class="flex items-center">
+      <input
+        type="checkbox"
+        id="termsAndConditions"
+        name="termsAndConditions"
+        [formControlName]="'termsAndConditions'"
+      />
+      <label for="termsAndConditions" class="ml-2">
+        I accept the
+        <a
+          (click)="showTermsDialog()"
+          class="font-bold cursor-pointer"
+          style="color: #2596be"
+        >
+          terms and conditions
+        </a>
+      </label>
+    </div>
+
+    <div class="error">
+      @if(driverForm.get('termsAndConditions')?.invalid &&
+      driverForm.get('termsAndConditions')?.touched){
+      <p class="p-error">
+        *You must accept the terms and conditions to register.
+      </p>
+      }
+    </div>
+
+    <p-dialog
+      header="Driver Terms and Conditions Agreement"
+      [(visible)]="termsDialogVisible"
+      [modal]="true"
+      [style]="{ width: '50vw' }"
+      [draggable]="false"
+      [resizable]="false"
+      (onHide)="termsDialogVisible = false"
+    >
+      <div class="p-4 overflow-y-auto max-h-80">
+        <p class="mb-4">
+          <strong
+            >Disclaimer: This is a general template for informational purposes
+            only and is not legal advice. You should always consult with a legal
+            professional to draft a legally binding document.</strong
+          >
+        </p>
+
+        <h4 class="text-lg font-semibold mt-4">
+          1. Independent Contractor Relationship
+        </h4>
+        <p>
+          1.1. You are an independent contractor and not an employee, joint
+          venturer, partner, or agent of the Company. You have sole control over
+          the hours you work, the services you accept, and the manner in which
+          you provide those services.
+        </p>
+        <p>
+          1.2. You are solely responsible for all income, payroll, and
+          employment-related taxes and contributions, including Social Security,
+          Medicare, and unemployment insurance.
+        </p>
+
+        <h4 class="text-lg font-semibold mt-4">
+          2. Driver Responsibilities and Eligibility
+        </h4>
+        <p>
+          2.1. <strong>Eligibility:</strong> You represent and warrant that you
+          meet the following requirements:
+        </p>
+        <ul>
+          <li>You are at least [Your Legal Age] years of age.</li>
+          <li>
+            You possess a valid, non-provisional driver's license in good
+            standing.
+          </li>
+          <li>
+            You own or have the legal right to operate a registered and insured
+            vehicle that meets all legal and Company standards.
+          </li>
+        </ul>
+        <p>
+          2.2. <strong>Vehicle Maintenance:</strong> You are responsible for
+          ensuring your vehicle is clean, safe, and in good working condition at
+          all times, in compliance with all relevant laws and regulations.
+        </p>
+        <p>
+          2.3. <strong>Compliance with Laws:</strong> You must comply with all
+          applicable local, state, and national laws, regulations, and
+          ordinances, including all traffic laws.
+        </p>
+
+        <h4 class="text-lg font-semibold mt-4">
+          3. Account and Platform Usage
+        </h4>
+        <p>
+          3.1. <strong>Account Security:</strong> You are responsible for
+          maintaining the confidentiality of your account credentials. You agree
+          to notify us immediately of any unauthorized use of your account.
+        </p>
+        <p>
+          3.2. <strong>Rating System:</strong> You acknowledge that the Platform
+          uses a rating and review system.
+        </p>
+
+        <h4 class="text-lg font-semibold mt-4">4. Payments and Fees</h4>
+        <p>
+          4.1. <strong>Earnings:</strong> You will be paid based on the fares or
+          service fees generated through the Platform, as determined by our
+          then-current payment policy.
+        </p>
+        <p>
+          4.2. <strong>Company Fees:</strong> The Company will deduct a service
+          fee or commission from each fare/fee generated through your use of the
+          Platform.
+        </p>
+
+        <h4 class="text-lg font-semibold mt-4">
+          5. Confidentiality and Data Privacy
+        </h4>
+        <p>
+          5.1. You agree to treat all user information, including names,
+          pickup/drop-off locations, contact details, and payment information,
+          as strictly confidential.
+        </p>
+
+        <h4 class="text-lg font-semibold mt-4">6. Insurance and Liability</h4>
+        <p>
+          6.1. <strong>Your Insurance:</strong> You are responsible for
+          obtaining and maintaining your own vehicle insurance, including a
+          policy that covers commercial or ride-sharing activities, as required
+          by law.
+        </p>
+
+        <h4 class="text-lg font-semibold mt-4">
+          7. Governing Law and Dispute Resolution
+        </h4>
+        <p>
+          7.1. This Agreement shall be governed by and construed in accordance
+          with the laws of [Your Jurisdiction's State/Country].
+        </p>
+
+        <p class="mt-4">
+          By clicking "I Agree" or by continuing to use the Platform, you agree
+          to these terms and conditions.
+        </p>
+      </div>
+      <p-footer>
+        <p-button
+          (click)="termsDialogVisible = false"
+          label="Close"
+          class="p-button-text p-mt-4"
+        ></p-button>
+      </p-footer>
+    </p-dialog>
+
     <button type="submit" class="my-custom-register-button p-2 mt-2">
       Register
     </button>

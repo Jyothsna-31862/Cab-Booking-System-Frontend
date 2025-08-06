@@ -9,7 +9,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import {
   trigger,
   state,
@@ -93,7 +93,14 @@ export class Hero implements OnInit, OnDestroy, AfterViewInit {
   buttonState = 'normal';
   private handleParallax?: () => void;
 
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
+  constructor(
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private router: Router
+  ) {}
+
+  onClickBookRide() {
+    this.router.navigate(['/auth/login']);
+  }
 
   ngOnInit(): void {
     // Trigger hero section animation on load

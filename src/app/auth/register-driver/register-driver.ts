@@ -22,6 +22,9 @@ import { ToastModule } from 'primeng/toast';
 import { Driver } from '../../models/driver';
 import { DriverService } from '../../services/driver-service';
 import { MessageService } from 'primeng/api';
+import { CheckboxModule } from 'primeng/checkbox';
+
+import { DialogModule } from 'primeng/dialog';
 
 @Component({
   selector: 'app-register-driver',
@@ -41,6 +44,8 @@ import { MessageService } from 'primeng/api';
     SelectButtonModule,
     RouterLink,
     ToastModule,
+    CheckboxModule,
+    DialogModule,
   ],
   templateUrl: './register-driver.html',
   styleUrls: ['./register-driver.scss'],
@@ -102,6 +107,7 @@ export class RegisterDriver {
     ]),
     reEnterPassword: new FormControl('', [Validators.required]),
     gender: new FormControl('', [Validators.required]),
+    termsAndConditions: new FormControl(false, Validators.requiredTrue),
   });
 
   newDriver: Driver = {
@@ -133,6 +139,12 @@ export class RegisterDriver {
     }
     return false;
   }
+
+  showTermsDialog() {
+    this.termsDialogVisible = true;
+  }
+
+  termsDialogVisible: boolean = false;
 
   onSubmitdriverForm() {
     if (!this.checkValidations()) {
