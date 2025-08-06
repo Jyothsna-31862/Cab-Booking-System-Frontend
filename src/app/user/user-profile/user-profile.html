@@ -196,7 +196,7 @@
         icon="pi pi-times"
         label="Delete"
         severity="danger"
-        (click)="onClickDelete()"
+        (click)="confirmDelete()"
         *ngIf="!enableEditIcon"
       />
 
@@ -272,3 +272,5 @@
     />
   </div> -->
 </p-card>
+
+<p-confirmDialog></p-confirmDialog>
