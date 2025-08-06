@@ -205,6 +205,20 @@ export class RideService {
     );
   }
 
+  getRidesForDriver(): Observable<Ride[]> {
+    return this.http.get<Ride[]>(this.baseUrl).pipe(
+      map((rides) =>
+        rides.filter(
+          (ride) => ride.driverId === this.driverService.getDriverId()
+        )
+      ),
+      catchError((error) => {
+        console.error('Error fetching rides:', error);
+        return of([]);
+      })
+    );
+  }
+
   getRideByRideId(rideId: string): Observable<Ride> {
     return this.http.get<Ride[]>(this.baseUrl).pipe(
       map((rides) => {

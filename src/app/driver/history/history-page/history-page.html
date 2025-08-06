@@ -3,15 +3,15 @@
 <!-- Dashboard Wrapper -->
 <div class="dashboard-content flex">
   <!-- Sidebar -->
-  <!--   <app-side-bar
+  <app-side-bar
     [isOpen]="isSidebarOpen"
     (closeSidebar)="onSidebarToggle()"
-  ></app-side-bar> -->
+  ></app-side-bar>
 
   <!-- Main Ride History -->
   <main class="flex-1 p-4 bg-gray-100 overflow-y-auto">
     <div class="container-fluid mt-3">
-      <h1 class="heading text-primary ms-4 fw-bold">Ride History</h1>
+      <h2 class="heading ms-4 fw-bold">Ride History</h2>
     </div>
 
     <div class="container mt-3">
@@ -30,8 +30,8 @@
             class="card ride-mini-card border-2 shadow-sm mb-3 cursor-pointer"
             (click)="toggleRide(i)"
             [ngClass]="{
-              'border-blue': ride.status === 'Completed',
-              'border-danger text-black': ride.status === 'Cancelled'
+              'border-blue': ride.status === 'completed',
+              'border-danger text-black': ride.status === 'cancelled'
             }"
           >
             <div class="card-body p-3">

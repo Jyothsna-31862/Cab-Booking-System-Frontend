@@ -1,9 +1,10 @@
 import { Component, OnInit, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser, DOCUMENT, CommonModule } from '@angular/common';
+import { SideBar } from '../../components/side-bar/side-bar';
 
 @Component({
   selector: 'app-ridereq',
-  imports: [CommonModule],
+  imports: [CommonModule, SideBar],
   templateUrl: './ridereq.html',
   styleUrl: './ridereq.scss',
 })

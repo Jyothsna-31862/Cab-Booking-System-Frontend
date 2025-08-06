@@ -1,15 +1,16 @@
-<p-card>
-  <div class="heading">
-    <p>Ride History</p>
-  </div>
+<link
+  href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+  rel="stylesheet"
+/>
 
+<div>
   <div *ngFor="let ride of visibleRides; let i = index">
     <p-card
       (click)="toggleRide(i)"
       styleClass="ride-mini-card"
       [ngClass]="{
-        'completed-ride': ride.status === 'Completed',
-        'cancelled-ride': ride.status === 'Cancelled'
+        'border-blue': ride.status === 'completed',
+        'border-danger text-black': ride.status === 'cancelled'
       }"
     >
       <ng-template pTemplate="content">
@@ -24,13 +25,17 @@
           </div>
           <strong>{{ ride.pickupLocation }} → {{ ride.dropLocation }}</strong>
 
-          <small>{{ ride.bookingTime }} {{ ride.bookingDate }}</small> •
+          <small
+            >{{ ride.bookingTime }} |
+            {{ ride.bookingDate | date : "MMM dd, yyyy" }}
+          </small>
+          •
 
           <span
             class="ride-price"
             [ngClass]="{
-              positive: ride.status === 'completed',
-              negative: ride.status === 'pending'
+              'border-blue': ride.status === 'completed',
+              'border-danger text-black': ride.status === 'cancelled'
             }"
           >
             <strong>₹{{ ride.fare }}</strong>
@@ -73,4 +78,4 @@
       </svg>
     </button>
   </div>
-</p-card>
+</div>

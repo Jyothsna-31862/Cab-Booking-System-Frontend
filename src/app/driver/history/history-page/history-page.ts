@@ -5,11 +5,12 @@ import { RideService } from '../../../services/ride-service';
 import { Ride } from '../../../models/ride';
 import { CardModule } from 'primeng/card';
 import { Router, RouterModule } from '@angular/router';
+import { SideBar } from '../../../components/side-bar/side-bar';
 
 @Component({
   selector: 'app-history-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, CardModule, RouterModule],
+  imports: [CommonModule, FormsModule, CardModule, RouterModule, SideBar],
   templateUrl: './history-page.html',
   styleUrls: ['./history-page.scss'],
 })
@@ -35,7 +36,7 @@ export class HistoryPage implements OnInit {
   }
 
   loadRides(): void {
-    this.rideService.getRides().subscribe({
+    this.rideService.getRidesForDriver().subscribe({
       next: (rides: Ride[]) => {
         this.rideHistory = rides;
         this.cdr.detectChanges();

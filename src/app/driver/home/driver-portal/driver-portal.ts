@@ -1,4 +1,9 @@
-import { Component, HostListener, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  ChangeDetectorRef,
+  ViewEncapsulation,
+} from '@angular/core';
 import { Driver } from '../../../models/driver';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -7,12 +12,14 @@ import { AvatarModule } from 'primeng/avatar';
 import { ButtonModule } from 'primeng/button';
 import { HistoryCard } from '../../history/history-card/history-card';
 import { SideBar } from '../../../components/side-bar/side-bar';
+import { NgZone } from '@angular/core';
 
 @Component({
   selector: 'app-driver-portal',
-  imports: [CommonModule, AvatarModule, ButtonModule, HistoryCard, SideBar],
+  imports: [CommonModule, AvatarModule, ButtonModule, SideBar, HistoryCard],
   templateUrl: './driver-portal.html',
   styleUrl: './driver-portal.scss',
+  encapsulation: ViewEncapsulation.ShadowDom,
 })
 export class DriverPortal {
   driverRating = 3.2;
@@ -21,7 +28,19 @@ export class DriverPortal {
     return '⭐'.repeat(rounded);
   }
   isSidebarOpen = false;
-  driverData: Driver | undefined;
+  driverData: Driver = {
+    fullName: '',
+    phone: '',
+    email: '',
+    vehicleNumber: '',
+    vehicleName: '',
+    licenceNumber: '',
+    carSeater: 'string',
+    gender: 'string',
+    rating: 0,
+    isAvailable: false,
+    role: 'string',
+  };
   isOnline = true;
   showRideRequestModalFlag = false;
 
@@ -58,21 +77,23 @@ export class DriverPortal {
 
   constructor(
     private router: Router,
-    private cdr: ChangeDetectorRef, // Not needed with the simplified code but kept for reference
-    private driverService: DriverService
+    private cdr: ChangeDetectorRef,
+    private driverService: DriverService,
+    private zone: NgZone
   ) {}
 
   ngOnInit(): void {
     // Since we are in the browser, we can access 'window' directly
     this.isSidebarOpen = window.innerWidth >= this.lgBreakpoint;
-    /* this.loadDriverData(); */
+    this.loadDriverData();
   }
 
-  /*   loadDriverData(): void {
-    this.driverService.getDetails().subscribe((dri) => {
+  loadDriverData(): void {
+    this.driverService.getDriver().subscribe((dri) => {
       this.driverData = dri;
+      this.cdr.detectChanges();
     });
-  } */
+  }
 
   onSidebarToggle(): void {
     this.isSidebarOpen = !this.isSidebarOpen;
@@ -80,8 +101,19 @@ export class DriverPortal {
   }
 
   toggleAvailability(): void {
-    this.isOnline = !this.isOnline;
-    console.log(`Driver is now ${this.isOnline ? 'Online' : 'Offline'}`);
+    const newStatus = !this.driverData.isAvailable;
+
+    this.driverService
+      .setAvailability(newStatus, this.driverData.driverId || '')
+      .subscribe((response) => {
+        console.log(response.message);
+
+        this.zone.run(() => {
+          this.driverData.isAvailable = newStatus;
+          this.isOnline = newStatus;
+          this.cdr.detectChanges(); // optional, but helps
+        });
+      });
   }
 
   showRideRequestModal(): void {

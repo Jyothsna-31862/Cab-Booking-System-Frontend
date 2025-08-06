@@ -1,0 +1,33 @@
+<div class="dashboard-content flex">
+  <!-- Sidebar -->
+  <app-side-bar
+    [isOpen]="isSidebarOpen"
+    (closeSidebar)="onSidebarToggle()"
+  ></app-side-bar>
+
+  <main class="flex-1 p-4 bg-light overflow-y-auto">
+    <div class="container mt-4">
+      <h2 class="mb-4">Weekly Earnings</h2>
+
+      <!-- 🔹 Summary Cards -->
+      <div class="d-flex gap-3 flex-wrap mb-4">
+        <div class="card p-3 shadow-sm flex-fill text-center">
+          <h5>Total Earnings</h5>
+          <h3 class="text-success">₹9800</h3>
+        </div>
+        <div class="card p-3 shadow-sm flex-fill text-center">
+          <h5>Total Rides</h5>
+          <h3>68</h3>
+        </div>
+        <div class="card p-3 shadow-sm flex-fill text-center">
+          <h5>Avg ₹ / Ride</h5>
+          <h3>₹144</h3>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <canvas id="MyChart">{{ chart }}</canvas>
+      </div>
+    </div>
+  </main>
+</div>

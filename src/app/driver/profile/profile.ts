@@ -10,6 +10,7 @@ import { ButtonModule } from 'primeng/button';
 import { MessageService } from 'primeng/api';
 import { MessageModule } from 'primeng/message';
 import { FileUploadModule } from 'primeng/fileupload';
+import { SideBar } from '../../components/side-bar/side-bar';
 
 @Component({
   selector: 'app-driver-profile',
@@ -25,6 +26,7 @@ import { FileUploadModule } from 'primeng/fileupload';
     CommonModule,
     ButtonModule,
     MessageModule,
+    SideBar,
   ],
   templateUrl: './profile.html',
   styleUrls: ['./profile.scss'], // Corrected property

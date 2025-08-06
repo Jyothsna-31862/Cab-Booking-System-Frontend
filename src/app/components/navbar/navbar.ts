@@ -18,7 +18,6 @@ import { SideBar } from '../side-bar/side-bar';
     AvatarModule,
     DrawerModule,
     ButtonModule,
-    SideBar,
   ],
   templateUrl: './navbar.html',
   styleUrl: './navbar.scss',
