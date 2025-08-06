@@ -1,0 +1,133 @@
+/* Overlay for mobile sidebar (controlled by dashboard component) */
+.overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 10; /* Below sidebar, above main content */
+}
+
+.dashboard-layout {
+  display: flex;
+  height: 100vh;
+}
+
+app-sidebar {
+  flex-shrink: 0;
+
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.dashboard-content {
+  flex-grow: 1;
+
+  /* Hide scrollbars for Chrome, Safari, and Opera */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hide scrollbars for Firefox */
+  scrollbar-width: none;
+
+  /* Hide scrollbars for IE and Edge */
+  -ms-overflow-style: none;
+}
+
+/* Custom styles for the availability button */
+.availability-button {
+  width: 120px; /* Adjust size as needed */
+  height: 120px; /* Adjust size as needed */
+  font-size: 1.5rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%; /* Make it round */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  transition: background-color 0.3s ease, transform 0.2s ease,
+    box-shadow 0.3s ease;
+}
+
+.availability-button.online {
+  background-color: #10b981; /* green-500 */
+  color: white;
+}
+
+.availability-button.offline {
+  background-color: #ef4444;
+  color: white;
+}
+
+.availability-button:hover {
+  transform: translateY(-2px);
+}
+
+.ride-request-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  z-index: 50;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.ride-request-modal.active {
+  display: flex;
+  opacity: 1;
+}
+
+.modal-content {
+  background-color: #fff;
+  padding: 2.5rem;
+  border-radius: 1rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+  max-width: 500px;
+  width: 90%;
+  text-align: center;
+  transform: translateY(-20px);
+  transition: transform 0.3s ease-in-out;
+  position: relative;
+}
+
+.ride-request-modal.active .modal-content {
+  transform: translateY(0);
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #6b7280;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.modal-close-btn:hover {
+  color: #374151;
+}
+
+.dashboard-card {
+  background-color: #ffffff;
+  border-radius: 1rem;
+  box-shadow: 0px 8px 15px -3px rgba(37, 150, 190, 0.6);
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+.dashboard-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0px 12px 20px -3px rgba(37, 150, 190, 0.6);
+}
