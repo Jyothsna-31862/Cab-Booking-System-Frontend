@@ -1,1 +1,183 @@
-<div>Driver Dashboard</div>
+<!-- <app-navbar (sidebarToggle)="onSidebarToggle()"></app-navbar>
+ -->
+<div
+  id="overlay"
+  class="overlay"
+  [ngClass]="{ active: isSidebarOpen }"
+  (click)="onSidebarToggle()"
+></div>
+
+<div class="dashboard-content flex">
+  <app-side-bar
+    [isOpen]="isSidebarOpen"
+    (closeSidebar)="onSidebarToggle()"
+  ></app-side-bar>
+
+  <div class="flex-1 p-6 lg:p-5 bg-gray-100 overflow-y-auto">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">Welcome, Driver!</h1>
+
+    <div
+      class="dashboard-card p-6 flex flex-col gap-6 lg:flex-row items-start col-span-1 md:col-span-2 lg:col-span-4 mb-8"
+    >
+      <div class="flex items-center gap-4">
+        <img
+          [src]="driverProfilePic"
+          alt="Driver Profile"
+          class="w-20 h-20 rounded-full object-cover border-4 border-indigo-400 shadow-lg"
+        />
+        <div>
+          <h2 class="text-2xl font-bold text-gray-800">
+            {{ driverName }}
+          </h2>
+          <p class="text-gray-600">
+            🚙 Car: <span class="font-medium">{{ carModel }}</span>
+          </p>
+          <p class="text-gray-600">
+            🪪 License: <span class="font-medium">{{ licenseNumber }}</span>
+          </p>
+          <div class="mt-2 flex gap-2">
+            <span
+              id="driver-rating"
+              class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full font-semibold"
+            >
+              {{ getStars(driverRating) }} Star
+            </span>
+            <span
+              class="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded-full font-semibold"
+            >
+              {{ isOnline ? "Online Now" : "Offline" }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex overflow-x-auto gap-4 py-2 w-full lg:w-auto">
+        <img
+          *ngFor="let image of carImages"
+          [src]="image"
+          alt="Car"
+          class="h-24 w-auto rounded-md shadow-md border border-gray-300"
+        />
+      </div>
+
+      <div class="flex flex-col gap-3 w-full lg:w-auto">
+        <a
+          *ngFor="let link of socialLinks"
+          [href]="link.url"
+          target="_blank"
+          class="flex items-center gap-2 text-gray-600 hover:text-indigo-700 transition"
+        >
+          <i [class]="link.icon" class="text-xl"></i> {{ link.platform }}
+        </a>
+      </div>
+    </div>
+
+    <div
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8"
+    >
+      <div class="dashboard-card p-6 col-span-1">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Total Rides</h2>
+        <p class="text-4xl font-bold text-indigo-600">1,234</p>
+        <p class="text-gray-600 mt-2">Completed this month: 120</p>
+      </div>
+
+      <div
+        class="dashboard-card p-6 flex items-center justify-center col-span-1 md:col-span-2 lg:col-span-1"
+      >
+        <button
+          id="availabilityButton"
+          class="availability-button"
+          [ngClass]="{ online: isOnline, offline: !isOnline }"
+          (click)="toggleAvailability()"
+        >
+          {{ isOnline ? "Online" : "Offline" }}
+        </button>
+      </div>
+
+      <div class="dashboard-card p-6 col-span-1">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Total Earnings</h2>
+        <p class="text-4xl font-bold text-green-600">₹ 12,500.00</p>
+        <p class="text-gray-600 mt-2">Last 7 days: ₹ 3,200.00</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="dashboard-card p-6 col-span-1 md:col-span-2">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Ride History</h2>
+        <app-history-card></app-history-card>
+      </div>
+
+      <div class="dashboard-card p-6 col-span-1">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Live Map</h2>
+        <div
+          class="bg-gray-200 h-64 rounded-md flex items-center justify-center text-gray-500"
+        >
+          Map Integration Here
+        </div>
+      </div>
+
+      <div
+        class="dashboard-card p-6 flex items-center justify-center col-span-1"
+      >
+        <button
+          (click)="showRideRequestModal()"
+          class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition duration-200 ease-in-out"
+        >
+          Simulate New Ride Request
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ride Request Modal -->
+<div
+  id="rideRequestModal"
+  class="ride-request-modal"
+  [ngClass]="{ active: showRideRequestModalFlag }"
+>
+  <div class="modal-content">
+    <button class="modal-close-btn" (click)="hideRideRequestModal()">
+      &times;
+    </button>
+    <h2 class="text-3xl font-bold text-indigo-700 mb-6">New Ride Request!</h2>
+    <div class="text-left text-lg space-y-3 mb-8">
+      <p class="text-gray-800">
+        Passenger: <span class="font-semibold">Jane Smith</span>
+      </p>
+      <p class="text-gray-800">
+        Pickup: <span class="font-semibold">Connaught Place, Delhi</span>
+      </p>
+      <p class="text-gray-800">
+        Drop-off:
+        <span class="font-semibold">Indira Gandhi International Airport</span>
+      </p>
+      <p class="text-gray-800">
+        Estimated Fare:
+        <span class="font-bold text-green-600 text-2xl">₹ 450</span>
+      </p>
+      <p class="text-gray-800">
+        Distance: <span class="font-semibold">18 km</span>
+      </p>
+      <p class="text-gray-800">
+        Time: <span class="font-semibold">30 min</span>
+      </p>
+    </div>
+    <div
+      class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4"
+    >
+      <button
+        (click)="acceptRide()"
+        class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105"
+      >
+        Accept Ride
+      </button>
+      <button
+        (click)="declineRide()"
+        class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition transform hover:scale-105"
+      >
+        Decline
+      </button>
+    </div>
+  </div>
+</div>

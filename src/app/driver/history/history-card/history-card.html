@@ -1,71 +1,76 @@
 <p-card>
+  <div class="heading">
+    <p>Ride History</p>
+  </div>
 
-<div class="heading">
-  <p>Ride History</p>
-</div>
+  <div *ngFor="let ride of visibleRides; let i = index">
+    <p-card
+      (click)="toggleRide(i)"
+      styleClass="ride-mini-card"
+      [ngClass]="{
+        'completed-ride': ride.status === 'Completed',
+        'cancelled-ride': ride.status === 'Cancelled'
+      }"
+    >
+      <ng-template pTemplate="content">
+        <div class="inline-flex">
+          <div class="custom-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+              <path
+                d="M256 64C238.3 64 224 78.3 224 96L224 128L215.1 128C173.1 128 136 155.3 123.5 195.4L100.5 268.9C78.5 283.1 64 307.9 64 336L64 512C64 529.7 78.3 544 96 544L128 544C145.7 544 160 529.7 160 512L160 480L480 480L480 512C480 529.7
+             494.3 544 512 544L544 544C561.7 544 576 529.7 576 512L576 336C576 307.9 561.5 283.1 539.6 268.9L516.6 195.4C504.1 155.3 466.9 128 424.9 128L416 128L416 96C416 78.3 401.7 64 384 64L256 64zM215.1 192L425 192C439 192 451.4 201.1 455.5 214.5L468.5 256L171.6 256L184.6 214.5C188.8 201.1 201.1 192 215.1 192zM160 336C177.7 336 192 350.3 192 368C192 385.7 177.7 400 160 400C142.3 400 128 385.7 128 368C128 350.3 142.3 336 160 336zM448 368C448 350.3 462.3 336 480 336C497.7 336 512 350.3 512 368C512 385.7 497.7 400 480 400C462.3 400 448 385.7 448 368z"
+              />
+            </svg>
+          </div>
+          <strong>{{ ride.pickupLocation }} → {{ ride.dropLocation }}</strong>
 
-<div *ngFor="let ride of visibleRides; let i = index">
+          <small>{{ ride.bookingTime }} {{ ride.bookingDate }}</small> •
 
-  <p-card 
-    (click)="toggleRide(i)" 
-    styleClass="ride-mini-card"
-    [ngClass]="{
-      'completed-ride': ride.status === 'Completed',
-      'cancelled-ride': ride.status === 'Cancelled'
-    }"
-  >
-    <ng-template pTemplate="content">
-      <div class="inline-flex">
-        <div class="custom-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><path d="M256 64C238.3 64 224 78.3 224 96L224 128L215.1 128C173.1 128 136 155.3 123.5 195.4L100.5 268.9C78.5 283.1 64 307.9 64 336L64 512C64 529.7 78.3 544 96 544L128 544C145.7 544 160 529.7 160 512L160 480L480 480L480 512C480 529.7
-             494.3 544 512 544L544 544C561.7 544 576 529.7 576 512L576 336C576 307.9 561.5 283.1 539.6 268.9L516.6 195.4C504.1 155.3 466.9 128 424.9 128L416 128L416 96C416 78.3 401.7 64 384 64L256 64zM215.1 192L425 192C439 192 451.4 201.1 455.5 214.5L468.5 256L171.6 256L184.6 214.5C188.8 201.1 201.1 192 215.1 192zM160 336C177.7 336 192 350.3 192 368C192 385.7 177.7 400 160 400C142.3 400 128 385.7 128 368C128 350.3 142.3 336 160 336zM448 368C448 350.3 462.3 336 480 336C497.7 336 512 350.3 512 368C512 385.7 497.7 400 480 400C462.3 400 448 385.7 448 368z"/></svg>
+          <span
+            class="ride-price"
+            [ngClass]="{
+              positive: ride.status === 'completed',
+              negative: ride.status === 'pending'
+            }"
+          >
+            <strong>₹{{ ride.fare }}</strong>
+          </span>
         </div>
-        <strong>{{ ride.pickup }} → {{ ride.drop }}</strong>
-        
-        <small>{{ ride.time }} {{ ride.date }}</small> • 
+      </ng-template>
+    </p-card>
 
-        <span
-  class="ride-price"
-  [ngClass]="{ positive: ride.price > 0, negative: ride.price <= 0 }"
->
-  <strong>₹{{ ride.price }}</strong>
-</span>
-      </div>
-    </ng-template>
-  </p-card>
+    <p-card *ngIf="selectedRideIndex === i" styleClass="ride-full-card">
+      <ng-template pTemplate="title">
+        {{ ride.bookingDate }} – {{ ride.bookingTime }}
+      </ng-template>
+      <ng-template pTemplate="content">
+        <p><strong>Pickup:</strong> {{ ride.pickupLocation }}</p>
+        <p><strong>Drop:</strong> {{ ride.dropLocation }}</p>
+        <p><strong>Distance:</strong> {{ ride.distance }} km</p>
+        <p><strong>Status:</strong> {{ ride.status }}</p>
+        <p><strong>Price:</strong> ₹{{ ride.fare }}</p>
+      </ng-template>
+    </p-card>
+  </div>
 
-  <p-card 
-    *ngIf="selectedRideIndex === i" 
-    styleClass="ride-full-card"
-  >
-    <ng-template pTemplate="title">
-      {{ ride.date }} – {{ ride.time }}
-    </ng-template>
-    <ng-template pTemplate="content">
-      <p><strong>Pickup:</strong> {{ ride.pickup }}</p>
-      <p><strong>Drop:</strong> {{ ride.drop }}</p>
-      <p><strong>Distance:</strong> {{ ride.distance }} km</p>
-      <p><strong>Status:</strong> {{ ride.status }}</p>
-      <p><strong>Price:</strong> ₹{{ ride.price }}</p>
-    </ng-template>
-  </p-card>
-</div>
-
-
-<div class="ride-button-row" *ngIf="rideHistory.length > 4">
-  <button
-    pButton
-    type="button"
-    label="Show More"
-    class="show-more-btn"
-    (click)="showMor()"
-    [disabled]="visibleCount >= rideHistory.length && clickCount < 1"
-  >
-    <svg class="custom-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
-      <path d="M342.6 534.6C330.1 547.1 309.8 547.1 297.3 534.6L137.3 374.6C124.8 362.1 124.8 341.8 137.3 329.3C149.8 316.8 170.1 316.8 182.6 329.3L320 466.7L457.4 329.4C469.9 316.9 490.2 316.9 502.7 329.4C515.2 341.9 515.2 362.2 502.7 374.7L342.7 534.7zM502.6 182.6L342.6 342.6C330.1 355.1 309.8 355.1 297.3 342.6L137.3 182.6C124.8 170.1 124.8 149.8 137.3 137.3C149.8 124.8 170.1 124.8 182.6 137.3L320 274.7L457.4 137.4C469.9 124.9 490.2 124.9 502.7 137.4C515.2 149.9 515.2 170.2 502.7 182.7z"/>
-    </svg>
-  </button>
-</div>
+  <div class="ride-button-row" *ngIf="rideHistory.length > 4">
+    <button
+      pButton
+      type="button"
+      label="Show More"
+      class="show-more-btn"
+      (click)="showMor()"
+      [disabled]="visibleCount >= rideHistory.length && clickCount < 1"
+    >
+      <svg
+        class="custom-icon"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 640 640"
+      >
+        <path
+          d="M342.6 534.6C330.1 547.1 309.8 547.1 297.3 534.6L137.3 374.6C124.8 362.1 124.8 341.8 137.3 329.3C149.8 316.8 170.1 316.8 182.6 329.3L320 466.7L457.4 329.4C469.9 316.9 490.2 316.9 502.7 329.4C515.2 341.9 515.2 362.2 502.7 374.7L342.7 534.7zM502.6 182.6L342.6 342.6C330.1 355.1 309.8 355.1 297.3 342.6L137.3 182.6C124.8 170.1 124.8 149.8 137.3 137.3C149.8 124.8 170.1 124.8 182.6 137.3L320 274.7L457.4 137.4C469.9 124.9 490.2 124.9 502.7 137.4C515.2 149.9 515.2 170.2 502.7 182.7z"
+        />
+      </svg>
+    </button>
+  </div>
 </p-card>
-
-

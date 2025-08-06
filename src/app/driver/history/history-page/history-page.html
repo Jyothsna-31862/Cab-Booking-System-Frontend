@@ -1,66 +1,157 @@
-<app-navbar></app-navbar>
+<div class="overlay" *ngIf="isSidebarOpen" (click)="onSidebarToggle()"></div>
 
-<div class="heading">
-  <p>Ride History</p>
-</div>
+<!-- Dashboard Wrapper -->
+<div class="dashboard-content flex">
+  <!-- Sidebar -->
+  <!--   <app-side-bar
+    [isOpen]="isSidebarOpen"
+    (closeSidebar)="onSidebarToggle()"
+  ></app-side-bar> -->
 
-<div *ngFor="let ride of rideHistory; let i = index">
+  <!-- Main Ride History -->
+  <main class="flex-1 p-4 bg-gray-100 overflow-y-auto">
+    <div class="container-fluid mt-3">
+      <h1 class="heading text-primary ms-4 fw-bold">Ride History</h1>
+    </div>
 
-  <!-- MINI CARD -->
-  <p-card
-    (click)="toggleRide(i)"
-    styleClass="ride-mini-card"
-    [ngClass]="{
-      'completed-ride': ride.status === 'Completed',
-      'cancelled-ride': ride.status === 'Cancelled'
-    }"
-  >
-    <ng-template pTemplate="content">
-      <div class="inline-flex">
-        <div class="custom-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!-- ontawesome.com/license/free Copyright 2025 Fonticons, Inc.--><path d="M256 64C238.3 64 224 78.3 224 96L224 128L215.1 128C173.1 128 136 155.3 123.5 195.4L100.5 268.9C78.5 283.1 64 307.9 64 336L64 512C64 529.7 78.3 544 96 544L128 544C145.7 544 160 529.7 160 512L160 480L480 480L480 512C480 529.7
-             494.3 544 512 544L544 544C561.7 544 576 529.7 576 512L576 336C576 307.9 561.5 283.1 539.6 268.9L516.6 195.4C504.1 155.3 466.9 128 424.9 128L416 128L416 96C416 78.3 401.7 64 384 64L256 64zM215.1 192L425 192C439 192 451.4 201.1 455.5 214.5L468.5 256L171.6 256L184.6 214.5C188.8 201.1 201.1 192 215.1 192zM160 336C177.7 336 192 350.3 192 368C192 385.7 177.7 400 160 400C142.3 400 128 385.7 128 368C128 350.3 142.3 336 160 336zM448 368C448 350.3 462.3 336 480 336C497.7 336 512 350.3 512 368C512 385.7 497.7 400 480 400C462.3 400 448 385.7 448 368z"/></svg>
+    <div class="container mt-3">
+      <div *ngIf="rideHistory.length === 0" class="text-center p-5">
+        <div class="card p-4 shadow-sm">
+          <h4>Welcome to your Ride History!</h4>
+          <p class="text-muted mt-2">
+            Looks like you haven't completed any rides yet.
+          </p>
+          <p>Start your first ride to see it appear here!</p>
         </div>
-        <strong>{{ ride.pickup }} → {{ ride.drop }}</strong>
-        <small>{{ ride.time }} {{ ride.date }}</small>
-        • 
-        
-        <span
-  class="ride-price"
-  [ngClass]="{ positive: ride.price > 0, negative: ride.price <= 0 }"
->
-  <strong>₹{{ ride.price }}</strong>
-</span>
       </div>
-    </ng-template>
-  </p-card>
+      <div *ngIf="rideHistory.length > 0">
+        <div *ngFor="let ride of rideHistory; let i = index" class="ride-list">
+          <div
+            class="card ride-mini-card border-2 shadow-sm mb-3 cursor-pointer"
+            (click)="toggleRide(i)"
+            [ngClass]="{
+              'border-blue': ride.status === 'Completed',
+              'border-danger text-black': ride.status === 'Cancelled'
+            }"
+          >
+            <div class="card-body p-3">
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <div class="custom-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+                    <path
+                      d="M256 64C238.3 64 224 78.3 224 96L224 128L215.1 128C173.1 128 136 155.3 123.5 195.4L100.5 268.9C78.5 283.1 64 307.9 64 336L64 512C64 529.7 78.3 544 96 544L128 544C145.7 544 160 529.7 160 512L160 480L480 480L480 512C480 529.7
+                  494.3 544 512 544L544 544C561.7 544 576 529.7 576 512L576 336C576 307.9 561.5 283.1 539.6 268.9L516.6 195.4C504.1 155.3 466.9 128 424.9 128L416 128L416 96C416 78.3 401.7 64 384 64L256 64zM215.1 192L425 192C439 192 451.4 201.1 455.5 214.5L468.5 256L171.6 256L184.6 214.5C188.8 201.1 201.1 192 215.1 192zM160 336C177.7 336 192 350.3 192 368C192 385.7 177.7 400 160 400C142.3 400 128 385.7 128 368C128 350.3 142.3 336 160 336zM448 368C448 350.3 462.3 336 480 336C497.7 336 512 350.3 512 368C512 385.7 497.7 400 480 400C462.3 400 448 385.7 448 368z"
+                    />
+                  </svg>
+                </div>
 
-  <!-- FULL CARD -->
-  <p-card
-    *ngIf="selectedRideIndex === i"
-    styleClass="ride-full-card"
-  >
-    <ng-template pTemplate="title">
-      {{ ride.date }} – {{ ride.time }}
-    </ng-template>
-    <ng-template pTemplate="content">
-      <p><strong>Pickup:</strong> {{ ride.pickup }}</p>
-      <p><strong>Drop:</strong> {{ ride.drop }}</p>
-      <p><strong>Distance:</strong> {{ ride.distance }} km</p>
-      <p><strong>Status:</strong> {{ ride.status }}</p>
-      <p>
-        <strong>Price:</strong>
-        <span
-          class="ride-price"
-          [ngClass]="{
-            'positive': ride.price >= 0,
-            'negative': ride.price < 0
-          }"
-        >
-          ₹{{ ride.price | number:'1.2-2' }}
-        </span>
-      </p>
-    </ng-template>
-  </p-card>
+                <strong
+                  >{{ ride.pickupLocation }} → {{ ride.dropLocation }}</strong
+                >
+                <small class="text-muted"
+                  >{{ ride.bookingTime }} {{ ride.bookingDate }}</small
+                >
+                <span
+                  class="ride-price ms-auto"
+                  [ngClass]="{
+                    positive: ride.status === 'completed',
+                    negative: ride.status === 'pending'
+                  }"
+                >
+                  ₹{{ ride.fare }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
+    <div
+      class="ride-card-overlay"
+      *ngIf="isModalVisible && selectedRideIndex !== null"
+    >
+      <div class="ride-card card p-4 animated-modal">
+        <button
+          class="btn-close close-btn"
+          aria-label="Close details"
+          (click)="closeModal()"
+        ></button>
+
+        <div class="ride-info-card">
+          <div
+            class="ride-title mb-3 d-flex justify-content-between align-items-center"
+          >
+            <h4 class="fw-bold text-dark mb-0">
+              {{ rideHistory[selectedRideIndex].pickupLocation }} →
+              {{ rideHistory[selectedRideIndex].dropLocation }}
+            </h4>
+            <span class="badge bg-gradient text-white px-3 py-1">
+              {{ rideHistory[selectedRideIndex].bookingDate }} •
+              {{ rideHistory[selectedRideIndex].bookingTime }}
+            </span>
+          </div>
+
+          <ul class="list-unstyled ride-details">
+            <li>
+              <strong>🛺 pickupLocation:</strong>
+              {{ rideHistory[selectedRideIndex].pickupLocation }}
+            </li>
+            <li>
+              <strong>📍 dropLocation:</strong>
+              {{ rideHistory[selectedRideIndex].dropLocation }}
+            </li>
+            <li>
+              <strong>📏 Distance:</strong>
+              {{ rideHistory[selectedRideIndex].distance }} km
+            </li>
+            <li>
+              <strong>🚦 Status:</strong>
+              <span
+                [ngClass]="{
+                  'text-success':
+                    rideHistory[selectedRideIndex].status === 'completed',
+                  'text-danger':
+                    rideHistory[selectedRideIndex].status === 'cancelled'
+                }"
+              >
+                {{ rideHistory[selectedRideIndex].status }}
+              </span>
+            </li>
+            <li>
+              <strong>💰 fare:</strong>
+              <span
+                class="ride-price"
+                [ngClass]="{
+                  positive:
+                    rideHistory[selectedRideIndex].status === 'completed',
+                  negative:
+                    rideHistory[selectedRideIndex].status === 'cancelled'
+                }"
+              >
+                ₹{{ rideHistory[selectedRideIndex].fare | number : "1.2-2" }}
+              </span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="history-nav d-flex justify-content-between mt-4">
+          <button
+            class="btn btn-dark"
+            (click)="previousRide()"
+            [disabled]="selectedRideIndex === 0"
+          >
+            ← Previous
+          </button>
+          <button
+            class="btn btn-primary"
+            (click)="nextRide()"
+            [disabled]="selectedRideIndex === rideHistory.length - 1"
+          >
+            Next →
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
 </div>

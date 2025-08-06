@@ -1,85 +1,16 @@
-:root {
-  /* Theme Colors */
-  --color-primary: #2596be;
-  --color-secondary: rgb(37, 150, 190);
-  --color-success: #28a745;
-  --color-danger: #f44336;
-  --color-text: #333;
-  --color-bg: #fff;
-
-  /* Spacing & Sizes */
-  --spacer: 1rem;
-  --radius: 12px;
-  --transition: 0.3s ease;
-}
-
-.ride-list {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacer);
-  padding: var(--spacer);
-}
-
-.heading {
-  font-weight: 700;
-  font-size: 1.25rem;
-  color: var(--color-primary);
-  margin-left: 6%;
-}
-
-/* 🧾 Card Container */
-.ride-mini-card,
-.ride-full-card {
-  display: flex;
-  width: 100%;
-  justify-content: center;
-  /* allow content to size the height */
-  height: auto;
-  max-width: 700px;
-  margin: 10px auto;
-  padding: 10px;
-  background-color: white;
-  border: 2px solid #2596be;
-  box-shadow: 0 2px 10px rgba(37, 150, 190, 0.2);
+.cursor-pointer {
   cursor: pointer;
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
 }
 
-/* 🎯 Hover & Focus */
-.ride-mini-card:hover,
-.ride-full-card:hover,
-.ride-mini-card:focus,
-.ride-full-card:focus {
-  box-shadow: 0 4px 16px rgba(37, 150, 190, 0.35);
-  transform: scale(1.01);
-  outline: none;
-}
-
-/* 💰 Price Coloring */
 .ride-price {
-  font-weight: 700;
   font-size: 1rem;
 }
 
-.ride-price.positive {
-  color: green;
+.border-blue {
+  border: 2px solid #2596be;
+  border-radius: 0.5rem;
 }
 
-.ride-price.negative {
-  color: red;
-}
-
-/* 🚗 Button Row */
-.ride-button-row {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin: calc(var(--spacer) * 1.5) auto 0;
-}
-
-/* 🧩 Icon Button */
 .custom-icon {
   display: flex;
   align-items: center;
@@ -93,30 +24,20 @@
   transition: color var(--transition);
 }
 
-.custom-icon:hover,
-.custom-icon:focus {
-  color: var(--color-secondary);
-  outline: none;
+.ride-mini-card:hover,
+.ride-full-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transform: scale(1.01);
+  transition: all 0.3s ease;
 }
 
-/* 🔗 Inline Flex Helper */
-.inline-flex {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--color-text);
-  flex-wrap: wrap;
-}
-
-/* 📱 Mobile Adjustments */
-@media (max-width: 500px) {
+@media (max-width: 576px) {
   .ride-mini-card,
   .ride-full-card {
-    max-width: 90vw;
     padding: 1rem;
   }
-  .heading {
-    font-size: 1rem;
-    margin-left: 2%;
+
+  .ride-button-row {
+    flex-direction: column;
   }
 }
