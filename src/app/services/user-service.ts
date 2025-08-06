@@ -1,15 +1,18 @@
 import { User } from './../models/user';
 import { ResponseStatus } from './../models/response-status';
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Observable, of, BehaviorSubject } from 'rxjs';
 import { map, catchError, switchMap } from 'rxjs/operators';
-
 @Injectable({
   providedIn: 'root',
 })
 export class UserService {
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    @Inject(PLATFORM_ID) private platformId: Object
+  ) {}
 
   private user = new BehaviorSubject<User>({
     userId: '',
@@ -59,18 +62,13 @@ export class UserService {
   }
 
   getUser(): Observable<User> {
-    this.user.next(
-      localStorage.getItem('user')
-        ? JSON.parse(localStorage.getItem('user') || '{}')
-        : {
-            userId: '',
-            fullName: '',
-            email: '',
-            phone: '',
-            code: '',
-            gender: '',
-          }
-    );
+    if (isPlatformBrowser(this.platformId) && !this.user.value.userId) {
+      const userData = localStorage.getItem('user');
+      if (userData) {
+        const parsedUser = JSON.parse(userData);
+        this.user.next(parsedUser);
+      }
+    }
     return this.user.asObservable();
   }
 

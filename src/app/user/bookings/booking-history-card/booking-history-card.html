@@ -37,14 +37,14 @@
           icon="pi pi-map"
           (click)="openMap(ride.rideId || '')"
           [disabled]="ride.status === 'cancelled'"
-          styleClass="p-button-sm p-button-primary"
+          styleClass="p-button-sm p-button-info"
         ></p-button>
 
         <p-button
           label="Rate Driver"
           icon="pi pi-star"
           (click)="openRating(ride.rideId || '', ride.driverId || '', $event)"
-          styleClass="p-button-sm"
+          styleClass="p-button-sm p-button-info"
           [disabled]="ride.status !== 'completed'"
         ></p-button>
       </div>

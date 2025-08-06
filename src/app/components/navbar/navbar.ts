@@ -26,6 +26,7 @@ export class Navbar {
   role: string = '';
 
   visible: boolean = false;
+  isMenuOpen: boolean = false;
 
   userProfile = {
     fullName: 'Amy Elsner',
@@ -122,6 +123,10 @@ export class Navbar {
         this.userProfile.fullName = driver.fullName;
       });
     }
+  }
+
+  toggleMenu() {
+    this.isMenuOpen = !this.isMenuOpen;
   }
 
   logout() {
