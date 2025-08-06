@@ -137,6 +137,28 @@ export const routes: Routes = [
             (m) => m.DrivePortal
           ),
       },
+      {
+        path: 'ride-requests',
+        loadComponent: () =>
+          import('./driver/ridereq/ridereq').then((m) => m.Ridereq),
+      },
+      {
+        path: 'history-page',
+        loadComponent: () =>
+          import('./driver/history/history-page/history-page').then(
+            (m) => m.HistoryPage
+          ),
+      },
+      {
+        path: 'earnings',
+        loadComponent: () =>
+          import('./driver/earnings/earnings').then((m) => m.Earnings),
+      },
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('./driver/profile/profile').then((m) => m.Profile),
+      },
     ],
   },
   {

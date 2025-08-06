@@ -98,10 +98,6 @@ export class Hero implements OnInit, OnDestroy, AfterViewInit {
     private router: Router
   ) {}
 
-  onClickBookRide() {
-    this.router.navigate(['/auth/login']);
-  }
-
   ngOnInit(): void {
     // Trigger hero section animation on load
     setTimeout(() => (this.heroVisible = true), 100);
@@ -124,6 +120,9 @@ export class Hero implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
+  book() {
+    this.router.navigate(['/auth/login']);
+  }
   ngOnDestroy(): void {
     if (this.handleParallax) {
       window.removeEventListener('scroll', this.handleParallax);

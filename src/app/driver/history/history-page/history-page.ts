@@ -1,56 +1,84 @@
-// import { Component, OnInit } from '@angular/core';
-// import { CommonModule } from '@angular/common';
-// import { FormsModule } from '@angular/forms';
-// import { Navbar } from '../navbar/navbar';
-// import { HistoryService, Ride } from '../history-service';
-// import { CardModule } from 'primeng/card';
-// import { Router, RouterModule, NavigationEnd } from '@angular/router';
-// import { filter } from 'rxjs/operators';
-// import { ChangeDetectorRef } from '@angular/core'; // 👈 Add this
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RideService } from '../../../services/ride-service';
+import { Ride } from '../../../models/ride';
+import { CardModule } from 'primeng/card';
+import { Router, RouterModule } from '@angular/router';
+import { SideBar } from '../../../components/side-bar/side-bar';
 
-// @Component({
-//   selector: 'app-history-page',
-//   standalone: true,
-//   imports: [CommonModule, FormsModule, Navbar,CardModule, RouterModule],
-//   templateUrl: './history-page.html',
-//   styleUrls: ['./history-page.scss']
-// })
-// export class HistoryPage implements OnInit {
-//   selectedRideIndex: number | null = null;
-//   rideHistory: Ride[] = [];
+@Component({
+  selector: 'app-history-page',
+  standalone: true,
+  imports: [CommonModule, FormsModule, CardModule, RouterModule, SideBar],
+  templateUrl: './history-page.html',
+  styleUrls: ['./history-page.scss'],
+})
+export class HistoryPage implements OnInit {
+  rideHistory: Ride[] = [];
+  selectedRideIndex: number | null = null;
+  currentIndex: number = 0;
+  isModalVisible: boolean = false;
+  isSidebarOpen: boolean = false;
 
-//   constructor(
-//     private rideService: HistoryService,
-//     private router: Router,
-//     private cdr: ChangeDetectorRef // 👈 Inject ChangeDetectorRef
-//   ) {
-//     // 👇 Reload data on every route change
-//     this.router.events
-//       .pipe(filter(event => event instanceof NavigationEnd))
-//       .subscribe(() => {
-//         this.loadrides();
-//       });
-//   }
+  constructor(
+    private rideService: RideService,
+    private router: Router,
+    private cdr: ChangeDetectorRef
+  ) {}
 
-//   ngOnInit(): void {
-//     console.log('HistoryPage Loaded');
-//     this.loadrides(); // Initial load
-//   }
+  ngOnInit(): void {
+    // Since SSR is removed, window is always available.
+    if (window.innerWidth >= 1024) {
+      this.isSidebarOpen = true;
+    }
+    this.loadRides();
+  }
 
-//   loadrides(): void {
-//     this.rideService.getRides().subscribe({
-//       next: (data: Ride[]) => {
-//         this.rideHistory = data;
-//         console.log('Ride history loaded:');
-//         this.cdr.detectChanges(); // 👈 Force template update
-//       },
-//       error: err => {
-//         console.error('Ride history failed to load:');
-//       }
-//     });
-//   }
+  loadRides(): void {
+    this.rideService.getRidesForDriver().subscribe({
+      next: (rides: Ride[]) => {
+        this.rideHistory = rides;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Failed to load ride history:', error);
+      },
+    });
+  }
 
-//   toggleRide(index: number): void {
-//     this.selectedRideIndex = this.selectedRideIndex === index ? null : index;
-//   }
-// }
+  onSidebarToggle(): void {
+    this.isSidebarOpen = !this.isSidebarOpen;
+    console.log(
+      'DASHBOARD: onSidebarToggle called. isSidebarOpen is now:',
+      this.isSidebarOpen
+    );
+    // Directly access document, which is always available client-side
+    document.body.style.overflow = this.isSidebarOpen ? 'hidden' : '';
+  }
+
+  toggleRide(index: number): void {
+    this.currentIndex = index;
+    this.selectedRideIndex = index;
+    this.isModalVisible = true;
+  }
+
+  closeModal(): void {
+    this.isModalVisible = false;
+    this.selectedRideIndex = null;
+  }
+
+  previousRide(): void {
+    if (this.currentIndex > 0) {
+      this.currentIndex--;
+      this.selectedRideIndex = this.currentIndex;
+    }
+  }
+
+  nextRide(): void {
+    if (this.currentIndex < this.rideHistory.length - 1) {
+      this.currentIndex++;
+      this.selectedRideIndex = this.currentIndex;
+    }
+  }
+}

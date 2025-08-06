@@ -1,5 +1,5 @@
 import { AvatarModule } from 'primeng/avatar';
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { AuthService } from '../../services/auth-service';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -7,6 +7,7 @@ import { DrawerModule } from 'primeng/drawer';
 import { ButtonModule } from 'primeng/button';
 import { UserService } from '../../services/user-service';
 import { DriverService } from '../../services/driver-service';
+import { SideBar } from '../side-bar/side-bar';
 
 @Component({
   selector: 'app-navbar',
@@ -24,10 +25,12 @@ import { DriverService } from '../../services/driver-service';
 export class Navbar {
   isLoggedIn: boolean = false;
   role: string = '';
-
-  visible: boolean = false;
+  isSidebarOpen = false;
   isMenuOpen: boolean = false;
+  visible: boolean = false;
+  private readonly lgBreakpoint = 1024;
 
+  showRideRequestModalFlag = false;
   userProfile = {
     fullName: 'Amy Elsner',
     avatarUrl:
@@ -122,6 +125,30 @@ export class Navbar {
       this.driverService.getDriver().subscribe((driver) => {
         this.userProfile.fullName = driver.fullName;
       });
+    }
+  }
+
+  onSidebarToggle(): void {
+    this.isSidebarOpen = !this.isSidebarOpen;
+    this.toggleBodyOverflow();
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.isSidebarOpen = window.innerWidth >= this.lgBreakpoint;
+    this.toggleBodyOverflow();
+  }
+
+  showRideRequestModal(): void {
+    this.showRideRequestModalFlag = true;
+    this.toggleBodyOverflow();
+  }
+
+  private toggleBodyOverflow(): void {
+    if (this.isSidebarOpen || this.showRideRequestModalFlag) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
     }
   }
 

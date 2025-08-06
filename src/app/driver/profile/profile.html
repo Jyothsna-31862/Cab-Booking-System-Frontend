@@ -1,0 +1,193 @@
+<div
+  id="overlay"
+  class="overlay"
+  [ngClass]="{ active: isSidebarOpen }"
+  (click)="onSidebarToggle()"
+></div>
+
+<div class="dashboard-content flex">
+  <app-side-bar
+    [isOpen]="isSidebarOpen"
+    (closeSidebar)="onSidebarToggle()"
+  ></app-side-bar>
+
+  <div class="content-wrapper">
+    <!-- PERSONAL DETAILS SECTION -->
+    <div class="section-card">
+      <div class="section-title">Personal Details</div>
+
+      <div class="avatar-section">
+        <p-avatar
+          class="driver-avatar"
+          image="{{ driver.vehicleImages[0] }}"
+          shape="circle"
+        ></p-avatar>
+
+        <h2>
+          <strong>{{ driver.fullName }}</strong>
+        </h2>
+        <p>{{ driver.location }}</p>
+        <div class="edit-button-container">
+          <button class="custom-edit-button" (click)="toggleEdit()">
+            <i class="pi pi-pencil"></i>
+            {{ editMode ? "Cancel" : "Edit" }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Display Mode -->
+      <div class="profile-info" *ngIf="!editMode">
+        <p><strong>Email:</strong> {{ driver.email }}</p>
+        <p><strong>Phone:</strong> {{ driver.phone }}</p>
+        <p><strong>Gender:</strong> {{ driver.gender }}</p>
+      </div>
+
+      <!-- Edit Mode -->
+      <div class="form-section" *ngIf="editMode">
+        <div class="input-row">
+          <!-- <div class="profile-pic-container">
+            <img [src]="user.profilePicUrl" alt="Profile Picture" class="profile-pic" />
+          </div> -->
+
+          <div class="form-field">
+            <label for="fullName"
+              >Full Name <span style="color: red">*</span></label
+            >
+            <input
+              id="fullName"
+              type="text"
+              pInputText
+              [(ngModel)]="updatedDriver.fullName"
+              placeholder="Enter full name"
+            />
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="form-field">
+            <label for="location">Location</label>
+            <input
+              id="location"
+              type="text"
+              pInputText
+              [(ngModel)]="updatedDriver.location"
+              placeholder="Enter location"
+            />
+          </div>
+        </div>
+        <div class="input-row">
+          <label>Email:</label>
+          <input type="email" pInputText [(ngModel)]="updatedDriver.email" />
+        </div>
+
+        <div class="input-row">
+          <label>Phone:</label>
+          <input type="text" pInputText [(ngModel)]="updatedDriver.phone" />
+        </div>
+
+        <div class="input-row">
+          <label>Gender:</label>
+          <select [(ngModel)]="updatedDriver.gender" name="gender">
+            <option value="">Select Gender</option>
+            <option *ngFor="let g of genderOptions" [value]="g">{{ g }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- VEHICLE INFORMATION SECTION -->
+    <div class="section-card">
+      <div class="section-title">Vehicle Information</div>
+
+      <!-- Display Mode -->
+      <div class="vehicle-display" *ngIf="!editMode">
+        <p><strong>Car Type:</strong> {{ driver.carSeater }}</p>
+        <p><strong>Vehicle Name:</strong> {{ driver.vehicleName }}</p>
+        <p><strong>Vehicle Number:</strong> {{ driver.vehicleNumber }}</p>
+        <p><strong>Licence Number:</strong> {{ driver.licenceNumber }}</p>
+        <p><strong>Car Type:</strong> {{ driver.carSeater }}</p>
+
+        <div class="vehicle-preview">
+          <img
+            *ngFor="let img of driver.vehicleImages"
+            [src]="img"
+            class="vehicle-img"
+          />
+        </div>
+      </div>
+
+      <!-- Edit Mode -->
+      <div class="vehicle-edit" *ngIf="editMode">
+        <div class="input-row">
+          <label>Car Type:</label>
+          <select [(ngModel)]="updatedDriver.carSeater" name="carSeater">
+            <option *ngFor="let c of carSeaterOptions" [value]="c">
+              {{ c }}
+            </option>
+          </select>
+        </div>
+
+        <div class="input-row">
+          <label>Vehicle Name:</label>
+          <input
+            type="text"
+            pInputText
+            [(ngModel)]="updatedDriver.vehicleName"
+          />
+        </div>
+
+        <div class="input-row">
+          <label>Vehicle Number:</label>
+          <input
+            type="text"
+            pInputText
+            [(ngModel)]="updatedDriver.vehicleNumber"
+          />
+        </div>
+
+        <div class="input-row">
+          <label>Licence Number:</label>
+          <input
+            type="text"
+            pInputText
+            [(ngModel)]="updatedDriver.licenceNumber"
+          />
+        </div>
+
+        <div class="input-row">
+          <label>Vehicle Image:</label>
+          <p-fileUpload
+            [auto]="true"
+            (onUpload)="handleUpload($event)"
+            chooseLabel="Upload"
+            multiple="false"
+          ></p-fileUpload>
+        </div>
+
+        <div class="vehicle-preview">
+          <img
+            *ngFor="let img of updatedDriver.vehicleImages"
+            [src]="img"
+            class="vehicle-img"
+          />
+        </div>
+      </div>
+
+      <!-- Save Button -->
+      <div class="button-group" *ngIf="editMode">
+        <button
+          pButton
+          label="Save Changes"
+          icon="pi pi-check"
+          (click)="saveChanges()"
+          styleClass="p-button-success"
+        ></button>
+      </div>
+
+      <p-message
+        *ngIf="errorMsg"
+        severity="error"
+        text="{{ errorMsg }}"
+      ></p-message>
+    </div>
+  </div>
+</div>
