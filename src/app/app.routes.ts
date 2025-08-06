@@ -3,6 +3,7 @@ import { AuthPortal } from './auth/auth-portal/auth-portal';
 import { Main } from './pages/main/main';
 import { AuthGuard } from './services/auth-guard';
 import { LoggedInGuard } from './services/logged-in-guard';
+import { LandingPage } from './pages/home/landing-page/landing-page';
 
 export const routes: Routes = [
   {
@@ -44,7 +45,7 @@ export const routes: Routes = [
   },
   {
     path: 'home',
-    component: Main,
+    component: LandingPage,
   },
   {
     path: 'user',
