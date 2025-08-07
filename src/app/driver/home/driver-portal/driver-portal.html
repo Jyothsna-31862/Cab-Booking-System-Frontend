@@ -1,53 +1,60 @@
-<!-- <div
+<link
+  href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+  rel="stylesheet"
+/>
+
+<div
   id="overlay"
   class="overlay"
   [ngClass]="{ active: isSidebarOpen }"
   (click)="onSidebarToggle()"
-></div> -->
+></div>
 
 <div class="dashboard-content flex">
-  <!-- <app-sidebar
+  <app-side-bar
     [isOpen]="isSidebarOpen"
     (closeSidebar)="onSidebarToggle()"
-  ></app-sidebar> -->
+  ></app-side-bar>
 
-  <div class="flex-1 p-6 overflow-y-auto">
+  <div class="flex-1 p-6 lg:p-5 bg-gray-100 overflow-y-auto">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">Welcome, Driver!</h1>
+
     <div
       class="dashboard-card p-6 flex flex-col gap-6 lg:flex-row items-start col-span-1 md:col-span-2 lg:col-span-4 mb-8"
     >
       <div class="flex items-center gap-4">
-        <p-avatar
-          [image]="driverProfilePic || 'assets/images/default-driver.png'"
-          class="mr-2"
-          size="xlarge"
-          shape="circle"
-          styleClass="profile-image"
+        <img
+          [src]="driverProfilePic"
+          alt="Driver Profile"
+          class="w-20 h-20 rounded-full object-cover border-4 border-indigo-400 shadow-lg"
         />
         <div>
           <h2 class="text-2xl font-bold text-gray-800">
-            {{ driver.fullName || driverName }}
+            {{ driverData.fullName || driverName }}
           </h2>
           <p class="text-gray-600">
             🚙 Car:
             <span class="font-medium">{{
-              driver.vehicleName || carModel
+              driverData.vehicleName || carModel
             }}</span>
           </p>
           <p class="text-gray-600">
             🪪 License:
             <span class="font-medium">{{
-              driver.licenceNumber || licenseNumber
+              driverData.licenceNumber || licenseNumber
             }}</span>
           </p>
           <div class="mt-2 flex gap-2">
             <span
+              id="driver-rating"
               class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full font-semibold"
-              >Top Driver</span
             >
+              {{ getStars(driverData.rating || driverRating) }}
+            </span>
             <span
               class="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded-full font-semibold"
             >
-              {{ driver.isAvailable ? "Online Now" : "Offline" }}
+              {{ driverData.isAvailable ? "Online" : "Offline" }}
             </span>
           </div>
         </div>
@@ -58,13 +65,11 @@
           *ngFor="let image of carImages"
           [src]="image"
           alt="Car"
-          height="100"
-          width="150"
-          class="rounded-md shadow-md border border-gray-300"
+          class="h-24 w-auto rounded-md shadow-md border border-gray-300"
         />
       </div>
 
-      <div class="flex flex-column gap-3">
+      <div class="flex flex-col gap-3 w-full lg:w-auto">
         <a
           *ngFor="let link of socialLinks"
           [href]="link.url"
@@ -76,7 +81,9 @@
       </div>
     </div>
 
-    <div class="flex align-items-center justify-content-between mb-6">
+    <div
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8"
+    >
       <div class="dashboard-card p-6 col-span-1">
         <h2 class="text-xl font-semibold text-gray-700 mb-4">Total Rides</h2>
         <p class="text-4xl font-bold text-indigo-600">1,234</p>
@@ -92,7 +99,7 @@
           [ngClass]="{ online: isOnline, offline: !isOnline }"
           (click)="toggleAvailability()"
         >
-          {{ isOnline ? "Online" : "Offline" }}
+          {{ driverData.isAvailable ? "Online" : "Offline" }}
         </button>
       </div>
 
@@ -103,36 +110,31 @@
       </div>
     </div>
 
-    <div class="flex justify-content-between">
-      <div class="dashboard-card p-6">
-        <h2 class="text-xl font-semibold mb-4">Ride History</h2>
-        <!-- <app-history-card></app-history-card> -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="dashboard-card p-6 col-span-1 md:col-span-2">
+        <h2 class="text-xl font-semibold text-gray-700 mb-4">Ride History</h2>
+        <app-history-card></app-history-card>
       </div>
 
-      <!-- <div class="dashboard-card p-6 col-span-1">
+      <div class="dashboard-card p-6 col-span-1">
         <h2 class="text-xl font-semibold text-gray-700 mb-4">Live Map</h2>
         <div
           class="bg-gray-200 h-64 rounded-md flex items-center justify-center text-gray-500"
         >
           Map Integration Here
         </div>
-      </div> -->
+      </div>
 
       <div
         class="dashboard-card p-6 flex items-center justify-center col-span-1"
       >
-        <!-- <button
+        <button
           (click)="showRideRequestModal()"
-          class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg transition duration-200 ease-in-out"
+          class="text-white font-bold py-3 px-6 rounded-lg shadow-lg transition duration-200 ease-in-out"
+          style="background-color: #2596be"
         >
           Simulate New Ride Request
-        </button> -->
-        <p-button
-          label="Simulate Ride Request"
-          icon="pi pi-plus"
-          styleClass="p-button-info"
-          (click)="showRideRequestModal()"
-        ></p-button>
+        </button>
       </div>
     </div>
   </div>

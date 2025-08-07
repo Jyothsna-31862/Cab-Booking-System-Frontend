@@ -207,8 +207,8 @@ export class RideConfirm {
 
   rateDriver() {
     setTimeout(() => {
-      this.router.navigate(['/user/rate-driver'], {
-        queryParams: { rideId: this.ride.rideId },
+      this.router.navigate(['/user/rating'], {
+        queryParams: { rideId: this.ride.rideId, driverId: this.driver.id },
       });
     }, 1000);
   }

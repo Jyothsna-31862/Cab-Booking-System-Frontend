@@ -3,6 +3,7 @@ import { AuthPortal } from './auth/auth-portal/auth-portal';
 import { Main } from './pages/main/main';
 import { AuthGuard } from './services/auth-guard';
 import { LoggedInGuard } from './services/logged-in-guard';
+import { LandingPage } from './pages/home/landing-page/landing-page';
 
 export const routes: Routes = [
   {
@@ -44,7 +45,7 @@ export const routes: Routes = [
   },
   {
     path: 'home',
-    component: Main,
+    component: LandingPage,
   },
   {
     path: 'user',
@@ -135,6 +136,28 @@ export const routes: Routes = [
           import('./driver/confirmation/drive-portal/drive-portal').then(
             (m) => m.DrivePortal
           ),
+      },
+      {
+        path: 'ride-requests',
+        loadComponent: () =>
+          import('./driver/ridereq/ridereq').then((m) => m.Ridereq),
+      },
+      {
+        path: 'ride-history',
+        loadComponent: () =>
+          import('./driver/history/history-page/history-page').then(
+            (m) => m.HistoryPage
+          ),
+      },
+      {
+        path: 'earnings',
+        loadComponent: () =>
+          import('./driver/earnings/earnings').then((m) => m.Earnings),
+      },
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('./driver/profile/profile').then((m) => m.Profile),
       },
     ],
   },

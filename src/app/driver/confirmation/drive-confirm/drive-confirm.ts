@@ -17,19 +17,20 @@ import { AvatarGroupModule } from 'primeng/avatargroup';
 import { DividerModule } from 'primeng/divider';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ChangeDetectorRef } from '@angular/core';
-import { Toast } from 'primeng/toast';
+import { ToastModule } from 'primeng/toast';
 import { Ride } from './../../../models/ride';
 import { RideService } from '../../../services/ride-service';
 import { UserService } from '../../../services/user-service';
 import { User } from '../../../models/user';
 import { ResponseStatus } from '../../../models/response-status';
+import { PaymentService } from '../../../services/payment-service';
 
 @Component({
   selector: 'app-drive-confirm',
+  standalone: true,
   imports: [
     InputOtpModule,
     ReactiveFormsModule,
-    InputOtpModule,
     MessageModule,
     ButtonModule,
     ConfirmDialogModule,
@@ -39,7 +40,7 @@ import { ResponseStatus } from '../../../models/response-status';
     AvatarGroupModule,
     DividerModule,
     SkeletonModule,
-    Toast,
+    ToastModule,
   ],
   templateUrl: './drive-confirm.html',
   styleUrl: './drive-confirm.scss',
@@ -49,7 +50,8 @@ export class DriveConfirm {
     private rideService: RideService,
     private cdr: ChangeDetectorRef,
     private messageService: MessageService,
-    private userService: UserService
+    private userService: UserService,
+    private paymentService: PaymentService
   ) {}
 
   rideDetails: Ride = {
@@ -64,6 +66,7 @@ export class DriveConfirm {
     pickupLocation: '',
     rideId: '',
     userId: '',
+    status: '',
   };
 
   user: User = {
@@ -79,6 +82,7 @@ export class DriveConfirm {
     initial: 'initial',
   };
   status: string = this.apiStatus.initial;
+  isRideOngoing: boolean = false;
 
   events: any[] = [];
 
@@ -94,6 +98,17 @@ export class DriveConfirm {
     this.rideService.getRide().subscribe({
       next: (rideDetailsList) => {
         this.rideDetails = rideDetailsList;
+
+        if (
+          this.rideDetails.status === 'ongoing' ||
+          this.rideDetails.status === 'completed'
+        ) {
+          this.status = this.apiStatus.success;
+          this.isRideOngoing = this.rideDetails.status === 'ongoing';
+        } else {
+          this.status = this.apiStatus.initial;
+        }
+
         this.events = [
           {
             status: this.rideDetails.pickupLocation,
@@ -122,6 +137,9 @@ export class DriveConfirm {
         });
         this.cdr.detectChanges();
       },
+      error: (error) => {
+        console.error('Error fetching ride details:', error);
+      },
     });
   }
 
@@ -140,6 +158,8 @@ export class DriveConfirm {
               .subscribe({
                 next: (response) => {
                   this.status = this.apiStatus.success;
+                  this.rideDetails.status = 'ongoing';
+                  this.isRideOngoing = true;
                   this.messageService.add({
                     severity: 'success',
                     summary: 'Ride Started',
@@ -168,15 +188,48 @@ export class DriveConfirm {
           console.log('Code Response:', response, this.status);
           this.cdr.detectChanges();
         },
+        error: (error) => {
+          console.error('Error validating code:', error);
+          this.status = this.apiStatus.initial;
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Validation Error',
+            detail: 'An error occurred during code validation.',
+          });
+          this.cdr.detectChanges();
+        },
       });
   }
 
   paymentCompleted() {
-    this.rideDetails.status = 'completed';
-    this.messageService.add({
-      severity: 'success',
-      summary: 'Payment Successful',
-      detail: 'Your payment has been successfully completed.',
+    this.paymentService.paymentDone(this.rideDetails.rideId || '').subscribe({
+      next: (response) => {
+        if (response.status === 'success') {
+          this.rideDetails.status = 'completed';
+          this.isRideOngoing = false;
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Payment Successful',
+            detail: 'Payment and ride status updated successfully!',
+          });
+        } else {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Payment Failed',
+            detail: response.message,
+          });
+        }
+      },
+      error: (error) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Server Error',
+          detail: 'An error occurred while processing the payment.',
+        });
+      },
+      complete: () => {
+        this.cdr.detectChanges();
+      },
     });
   }
 
@@ -184,6 +237,8 @@ export class DriveConfirm {
     this.rideService.endRide(this.rideDetails.rideId || '').subscribe({
       next: (response: ResponseStatus) => {
         if (response.status === 'success') {
+          this.rideDetails.status = 'completed';
+          this.isRideOngoing = false;
           this.messageService.add({
             severity: 'success',
             summary: 'Ride Ended',
@@ -196,6 +251,15 @@ export class DriveConfirm {
             detail: response.message,
           });
         }
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error ending ride:', error);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Error Ending Ride',
+          detail: 'An error occurred while trying to end the ride.',
+        });
         this.cdr.detectChanges();
       },
     });

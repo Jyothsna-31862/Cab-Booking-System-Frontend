@@ -55,12 +55,14 @@ export class SuccessCard {
             this.ngZone.run(() => {
               this.payment = data;
               this.isLoading = false;
+              this.cdr.detectChanges();
             });
           },
           error: (err) => {
             this.ngZone.run(() => {
               this.error = 'Failed to load payment details';
               this.isLoading = false;
+              this.cdr.detectChanges();
             });
           },
         });

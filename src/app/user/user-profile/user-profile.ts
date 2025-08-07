@@ -9,12 +9,13 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
-import { MessageService } from 'primeng/api';
+import { MessageService, ConfirmationService } from 'primeng/api';
 import { Toast, ToastModule } from 'primeng/toast';
 import { MessageModule } from 'primeng/message';
 import { UserService } from '../../services/user-service';
 import { User } from '../../models/user';
 import { AuthService } from '../../services/auth-service';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 
 @Component({
   selector: 'app-user-profile',
@@ -30,9 +31,11 @@ import { AuthService } from '../../services/auth-service';
     ButtonModule,
     ToastModule,
     MessageModule,
+    ConfirmDialogModule,
   ],
   templateUrl: './user-profile.html',
   styleUrl: './user-profile.scss',
+  providers: [ConfirmationService, MessageService],
 })
 export class UserProfile {
   enableEditIcon: boolean = false;
@@ -71,7 +74,8 @@ export class UserProfile {
   constructor(
     private userService: UserService,
     private messageService: MessageService,
-    private authService: AuthService
+    private authService: AuthService,
+    private confirmationService: ConfirmationService
   ) {}
 
   validate(user: any): boolean {
@@ -136,6 +140,14 @@ export class UserProfile {
           summary: 'Details Updated',
           detail: 'Your Details Updated Successfully.',
         });
+
+        this.user = { ...this.user, ...this.newUser };
+
+        this.editEmail = false;
+        this.editNumber = false;
+        this.editGender = false;
+        this.editPassword = false;
+
         this.enableEditIcon = !this.enableEditIcon;
       },
       error: (error) => {
@@ -150,10 +162,14 @@ export class UserProfile {
   }
 
   edit(value: string) {
+    this.editEmail = false;
+    this.editNumber = false;
+    this.editGender = false;
+    this.editPassword = false;
+
     switch (value) {
       case 'email':
         this.editEmail = !this.editEmail;
-        console.log(this.newUser.email);
         break;
       case 'number':
         this.editNumber = !this.editNumber;
@@ -167,25 +183,40 @@ export class UserProfile {
     }
   }
 
-  onClickDelete() {
-    if (!this.user.userId) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Delete Failed',
-        detail: 'User ID is missing.',
-      });
-      return;
-    }
+  confirmDelete() {
+    this.confirmationService.confirm({
+      message:
+        'Are you sure you want to delete your account? This action cannot be undone.',
+      header: 'Delete Account',
+      icon: 'pi pi-exclamation-triangle',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-secondary',
 
-    this.userService.deleteUser(this.user.userId).subscribe({
+      accept: () => {
+        this.executeDelete();
+      },
+      reject: () => {
+        this.messageService.add({
+          severity: 'info',
+          summary: 'Canceled',
+          detail: 'Account deletion has been canceled.',
+        });
+      },
+    });
+  }
+
+  executeDelete() {
+    this.userService.deleteUser(this.user.userId || '').subscribe({
       next: (response) => {
         console.log('User deleted:', response);
-        this.authService.logout();
         this.messageService.add({
           severity: 'success',
           summary: 'Account Deleted',
           detail: 'Your account has been deleted successfully.',
         });
+        setTimeout(() => {
+          this.authService.logout();
+        }, 1000);
       },
       error: (error) => {
         console.error('Delete error:', error);

@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable, of, BehaviorSubject } from 'rxjs';
-import { map, catchError, switchMap } from 'rxjs/operators';
+import { map, catchError, switchMap, tap } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
@@ -48,6 +48,8 @@ export class UserService {
   }
 
   getUserById(userId: string): Observable<User> {
+    console.log('Fetching user by ID:', userId);
+
     return this.http.get<User[]>(this.userUrl).pipe(
       map((users) => {
         const user = users.find((u) => u.userId === userId);
@@ -96,12 +98,14 @@ export class UserService {
   rateDriver(
     driverId: string,
     rideId: string,
-    rating: number
+    rating: number,
+    feedback: string
   ): Observable<ResponseStatus> {
     const ratingEntry = {
       driverId,
       rideId,
       rating,
+      feedback,
     };
 
     return this.http
@@ -137,12 +141,26 @@ export class UserService {
     return userCode;
   }
 
+  getUserByAppId(userId: string): Observable<User> {
+    console.log('Fetching user by app ID:', userId);
+    return this.http.get<User[]>(`${this.userUrl}?userId=${userId}`).pipe(
+      map((users) => {
+        if (users.length > 0) {
+          return users[0];
+        } else {
+          console.error('User not found with app ID:', userId);
+          throw new Error('User not found');
+        }
+      })
+    );
+  }
+
   updateUserDetails(userId: string, user: User): Observable<ResponseStatus> {
     console.log('Updating user details:', user, userId);
 
-    return this.getUserById(userId).pipe(
+    return this.getUserByAppId(userId).pipe(
       switchMap((existingUser) => {
-        if (!existingUser) {
+        if (!existingUser || !existingUser.id) {
           return of({
             status: 'error',
             message: 'User not found.',
@@ -152,12 +170,14 @@ export class UserService {
         return this.http
           .patch<ResponseStatus>(`${this.userUrl}/${existingUser.id}`, user)
           .pipe(
-            map(() => {
+            tap(() => {
+              // Update the local user object with the new details
               this.setUser({
-                id: existingUser.id,
+                ...existingUser,
                 ...user,
               });
-
+            }),
+            map(() => {
               return {
                 status: 'success',
                 message: 'User details updated successfully.',
@@ -181,7 +201,9 @@ export class UserService {
   }
 
   deleteUser(userId: string): Observable<ResponseStatus> {
-    return this.getUserById(userId).pipe(
+    console.log('Deleting user:', userId);
+
+    return this.getUserByAppId(userId).pipe(
       switchMap((existingUser) => {
         if (!existingUser || !existingUser.id) {
           return of({
@@ -190,6 +212,7 @@ export class UserService {
           });
         }
 
+        // We use existingUser.id here because that's the ID the backend uses.
         return this.http.delete(`${this.userUrl}/${existingUser.id}`).pipe(
           map(() => ({
             status: 'success',

@@ -65,7 +65,7 @@
         severity="info"
         [ngStyle]="{
           'font-family': 'Roboto',
-          'font-weight': 'bold',
+          'font-weight': 'bold'
         }"
       />
     </form>
@@ -175,7 +175,7 @@
     <p-divider />
 
     <p-button
-      *ngIf="rideDetails.status !== 'completed'"
+      *ngIf="isRideOngoing"
       (click)="endRide()"
       label="End RIDE"
       variant="outlined"
@@ -183,213 +183,25 @@
       size="large"
       severity="danger"
       [ngStyle]="{
-            'font-family': 'Roboto',
-            'font-weight': 'bold',
-            'background-color': '#f8f9fa',
-          }"
+        'font-family': 'Roboto',
+        'font-weight': 'bold',
+        'background-color': '#f8f9fa'
+      }"
     />
     <p-button
-      *ngIf="rideDetails.status === 'completed'"
-      label="Payment Completed"
+      *ngIf="!isRideOngoing"
+      label="Payment Done"
       (click)="paymentCompleted()"
       icon="pi pi-check"
       variant="outlined"
       size="large"
       severity="success"
       [ngStyle]="{
-            'font-family': 'Roboto',
-            'font-weight': 'bold',
-            'background-color': '#f8f9fa',
-          }"
+        'font-family': 'Roboto',
+        'font-weight': 'bold',
+        'background-color': '#f8f9fa'
+      }"
     />
   </div>
-  }}
+  } }
 </div>
-
-<!--
-
-<div class="ride-confirm md:px-4 py-1">
-  <p-toast></p-toast>
-  @switch( status ){ @case ( apiStatus.initial ){
-  <div
-    class="flex flex-column align-items-center justify-content-space-around"
-    style="background-color: #ffffff"
-  >
-    <h4>Your Drive Details</h4>
-    <p style="color: #2596be">be on time passenger waiting for you...</p>
-    <p-divider />
-    <div class="card mb-2 mt-2">
-      <p-timeline [value]="events">
-        <ng-template #opposite let-event>
-          <small class="text-surface-500 dark:text-surface-400">{{
-            event.date
-          }}</small>
-        </ng-template>
-        <ng-template #content let-event>
-          {{ event.status }}
-        </ng-template>
-      </p-timeline>
-    </div>
-    <p-divider />
-    <div class="flex align-items-center justify-content-center w-100 gap-5">
-      <p-avatar icon="pi pi-user" class="mr-2" size="large" shape="circle" />
-      <div class="flex flex-column">
-        <h5 style="font-weight: bold; margin-bottom: 0px">
-          {{ user.fullName || "Unknown Passenger" }}
-        </h5>
-        <p
-          style="
-            margin-top: 0px;
-            font-weight: bold;
-            font-size: 15px;
-            color: #cecece;
-          "
-        >
-          {{ user.phone || "Unknown Phone" }}
-        </p>
-      </div>
-    </div>
-    <form
-      [formGroup]="otpForm"
-      (ngSubmit)="onSubmitOtpForm()"
-      class="flex flex-column justify-content-center align-items-center"
-    >
-      <h5>Enter OTP</h5>
-      <div class="flex flex-col gap-1 mb-4">
-        <p-inputotp formControlName="otp" />
-        @if(otpForm.get('otp')?.touched && otpForm.get('otp')?.invalid){
-        @if(otpForm.get('otp')?.hasError('required')){
-        <p>*Otp cannot be empty.</p>
-        } }
-      </div>
-      <p-button
-        label="Start Ride"
-        type="submit"
-        variant="outlined"
-        icon="pi pi-car"
-        size="large"
-        severity="info"
-        [ngStyle]="{
-          'font-family': 'Roboto',
-          'font-weight': 'bold',
-        }"
-      />
-    </form>
-  </div>
-  } @case (apiStatus.pending ){
-  <div
-    class="flex flex-column justify-content-center align-items-center"
-    style="
-      background-color: #ffffff;
-      border-radius: 8px;
-      padding: 2rem;
-      width: 400px;
-    "
-  >
-    <div
-      class="flex align-self-start align-items-center"
-      style="margin-bottom: 1rem"
-    >
-      <p-skeleton shape="circle" size="3.5rem" class="mr-2"></p-skeleton>
-      <p-skeleton width="8rem" height="1.5rem"></p-skeleton>
-    </div>
-
-    <p-divider />
-
-    <p-skeleton width="70%" height="1.2rem" class="mb-3"></p-skeleton>
-
-    <p-divider />
-
-    <div class="card mb-4 mt-4 w-full">
-      <p-skeleton width="100%" height="120px"></p-skeleton>
-    </div>
-
-    <p-divider />
-
-    <div
-      style="
-        display: flex;
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        width: 100%;
-      "
-    >
-      <p-skeleton width="8rem" height="1.5rem"></p-skeleton>
-      <p-skeleton width="5rem" height="1.5rem"></p-skeleton>
-    </div>
-
-    <p-divider />
-
-    <p-skeleton
-      width="100%"
-      height="3rem"
-      style="margin-top: 1rem"
-    ></p-skeleton>
-  </div>
-  } @case (apiStatus.success ){
-  <div
-    class="flex flex-column justify-content-center align-items-center"
-    style="
-      background-color: #ffffff;
-      border-radius: 8px;
-      padding: 2rem;
-      width: 400px;
-    "
-  >
-    <h2 class="align-self-start" style="color: #9308b9">
-      <p-avatar
-        icon="pi pi-user"
-        class="mr-2"
-        size="large"
-        shape="circle"
-      />Maneesh
-    </h2>
-    <p-divider />
-    <p>! Now You Can End Ride !</p>
-    <p-divider />
-    <div class="card mb-4 mt-4">
-      <p-timeline [value]="events">
-        <ng-template #opposite let-event>
-          <small class="text-surface-500 dark:text-surface-400">{{
-            event.date
-          }}</small>
-        </ng-template>
-        <ng-template #content let-event>
-          {{ event.status }}
-        </ng-template>
-      </p-timeline>
-    </div>
-
-    <p-divider />
-
-    <div
-      style="
-        display: flex;
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        width: 100%;
-      "
-    >
-      <h3>💵 Ride Amount</h3>
-      <p>{{ 932.3 | currency : "INR" }}</p>
-    </div>
-
-    <p-divider />
-
-    <p-button
-      label="End RIDE"
-      variant="outlined"
-      [raised]="true"
-      size="large"
-      severity="danger"
-      [ngStyle]="{
-            'font-family': 'Roboto',
-            'font-weight': 'bold',
-            'background-color': '#f8f9fa',
-          }"
-    />
-  </div>
-  }}
-</div> -->

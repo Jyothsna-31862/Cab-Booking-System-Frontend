@@ -1,39 +1,60 @@
 import {
   Component,
   HostListener,
-  OnInit,
-  Inject,
-  PLATFORM_ID,
   ChangeDetectorRef,
+  ViewEncapsulation,
 } from '@angular/core';
 import { Driver } from '../../../models/driver';
 import { Router } from '@angular/router';
-import { isPlatformBrowser, DOCUMENT, CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { DriverService } from '../../../services/driver-service';
 import { AvatarModule } from 'primeng/avatar';
 import { ButtonModule } from 'primeng/button';
+import { HistoryCard } from '../../history/history-card/history-card';
+import { SideBar } from '../../../components/side-bar/side-bar';
+import { NgZone } from '@angular/core';
 
 @Component({
   selector: 'app-driver-portal',
-  imports: [CommonModule, AvatarModule, ButtonModule],
+  imports: [CommonModule, AvatarModule, ButtonModule, SideBar, HistoryCard],
   templateUrl: './driver-portal.html',
   styleUrl: './driver-portal.scss',
+  encapsulation: ViewEncapsulation.ShadowDom,
 })
 export class DriverPortal {
-  isSidebarOpen: boolean = false;
+  driverRating = 3.2;
+  getStars(rating: number): string {
+    const rounded = Math.round(rating);
+    return '⭐'.repeat(rounded);
+  }
+  isSidebarOpen = false;
+  driverData: Driver = {
+    fullName: '',
+    phone: '',
+    email: '',
+    vehicleNumber: '',
+    vehicleName: '',
+    licenceNumber: '',
+    carSeater: 'string',
+    gender: 'string',
+    rating: 0,
+    isAvailable: false,
+    role: 'string',
+  };
+  isOnline = true;
+  showRideRequestModalFlag = false;
+
+  private readonly lgBreakpoint = 1024;
+
   driverProfilePic = '../../../assests/Joe_Root.jpg';
   driverName = 'Joe Root';
   carModel = 'XUV 700';
   licenseNumber = 'TN01AB123788976994';
-  driver!: Driver;
-  isOnline = true;
-
   carImages = [
     '../../../assests/2023-Mahindra-XUV700-.webp',
     '../../../assests/car2.webp',
     '../../../assests/car3.webp',
   ];
-
   socialLinks = [
     {
       platform: 'Facebook',
@@ -52,100 +73,78 @@ export class DriverPortal {
     },
   ];
 
-  showRideRequestModalFlag: boolean = false;
-  _window: Window | undefined;
-
   constructor(
     private router: Router,
     private cdr: ChangeDetectorRef,
     private driverService: DriverService,
-    @Inject(DOCUMENT) private document: Document,
-    @Inject(PLATFORM_ID) private platformId: Object
+    private zone: NgZone
   ) {}
 
   ngOnInit(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      this._window = window;
-
-      if (this._window.innerWidth >= 1024) {
-        this.isSidebarOpen = true;
-      }
-    }
-    this.loadData();
+    // Since we are in the browser, we can access 'window' directly
+    this.isSidebarOpen = window.innerWidth >= this.lgBreakpoint;
+    this.loadDriverData();
   }
 
-  loadData(): void {
-    this.driverService.getDriver().subscribe((driverdata: Driver) => {
-      this.driver = driverdata;
+  loadDriverData(): void {
+    this.driverService.getDriver().subscribe((dri) => {
+      this.driverData = dri;
       this.cdr.detectChanges();
     });
   }
 
   onSidebarToggle(): void {
-    if (this._window) {
-      this.isSidebarOpen = !this.isSidebarOpen;
-      console.log(
-        'DASHBOARD: onSidebarToggle called. isSidebarOpen is now:',
-        this.isSidebarOpen
-      );
-      this._window.document.body.style.overflow = this.isSidebarOpen
-        ? 'hidden'
-        : '';
-    }
+    this.isSidebarOpen = !this.isSidebarOpen;
+    this.toggleBodyOverflow();
   }
 
   toggleAvailability(): void {
-    this.isOnline = !this.isOnline;
-    console.log(
-      `Dashboard: Driver is now ${this.isOnline ? 'Online' : 'Offline'}`
-    );
+    const newStatus = !this.driverData.isAvailable;
+
+    this.driverService
+      .setAvailability(newStatus, this.driverData.driverId || '')
+      .subscribe((response) => {
+        console.log(response.message);
+
+        this.zone.run(() => {
+          this.driverData.isAvailable = newStatus;
+          this.isOnline = newStatus;
+          this.cdr.detectChanges(); // optional, but helps
+        });
+      });
   }
 
   showRideRequestModal(): void {
-    if (this._window) {
-      this.showRideRequestModalFlag = true;
-      this._window.document.body.style.overflow = 'hidden';
-      console.log('Ride request modal shown.');
-    }
+    this.showRideRequestModalFlag = true;
+    this.toggleBodyOverflow();
   }
 
   hideRideRequestModal(): void {
-    if (this._window) {
-      this.showRideRequestModalFlag = false;
-      this._window.document.body.style.overflow = '';
-      console.log('Ride request modal hidden.');
-    }
+    this.showRideRequestModalFlag = false;
+    this.toggleBodyOverflow();
   }
 
   acceptRide(): void {
-    console.log('Dashboard: Ride Accepted!');
+    console.log('Ride Accepted!');
     this.hideRideRequestModal();
   }
 
   declineRide(): void {
-    console.log('Dashboard: Ride Declined.');
+    console.log('Ride Declined.');
     this.hideRideRequestModal();
   }
 
-  @HostListener('window:resize', ['$event'])
-  onResize(event: Event): void {
-    if (this._window) {
-      if (this._window.innerWidth >= 1024) {
-        // Corresponds to Tailwind's 'lg' breakpoint
-        // If resizing to desktop, ensure sidebar is open
-        if (!this.isSidebarOpen) {
-          this.isSidebarOpen = true;
-          this._window.document.body.style.overflow = ''; // Re-enable body scrolling
-          console.log('Window resized to desktop, sidebar opened.');
-        }
-      } else {
-        // If resizing to mobile, ensure sidebar is closed if it was open
-        if (this.isSidebarOpen) {
-          this.isSidebarOpen = false;
-          this._window.document.body.style.overflow = ''; // Re-enable body scrolling
-          console.log('Window resized to mobile, sidebar closed.');
-        }
-      }
+  @HostListener('window:resize')
+  onResize(): void {
+    this.isSidebarOpen = window.innerWidth >= this.lgBreakpoint;
+    this.toggleBodyOverflow();
+  }
+
+  private toggleBodyOverflow(): void {
+    if (this.isSidebarOpen || this.showRideRequestModalFlag) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
     }
   }
 }

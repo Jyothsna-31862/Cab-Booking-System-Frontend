@@ -23,6 +23,7 @@ import { CommonModule } from '@angular/common';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { Subject, takeUntil } from 'rxjs';
+import { LoadingView } from '../../shared/loading-view/loading-view';
 
 @Component({
   selector: 'app-login',
@@ -49,6 +50,7 @@ import { Subject, takeUntil } from 'rxjs';
   providers: [MessageService],
 })
 export class Login implements OnDestroy {
+  loading: boolean = true;
   loginForm = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
     password: new FormControl('', [Validators.required]),

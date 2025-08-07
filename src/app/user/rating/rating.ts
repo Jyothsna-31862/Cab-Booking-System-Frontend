@@ -52,10 +52,11 @@ export class Rating {
       driverId: this.driverId,
       rideId: this.rideId,
       rating: this.rating,
+      feedback: this.feedback,
     };
 
     this.userService
-      .rateDriver(this.driverId, this.rideId, this.rating)
+      .rateDriver(this.driverId, this.rideId, this.rating, this.feedback)
       .subscribe({
         next: () => {
           console.log('Submitter');

@@ -1,0 +1,90 @@
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.6);
+  z-index: 100;
+  display: flex;
+}
+ 
+.overlay:not(.active) {
+  display: none;
+}
+ 
+.overlay {
+  display: none;
+ 
+  &.active {
+    display: flex;
+  }
+}
+ 
+.dashboard-layout {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+ 
+app-sidebar {
+  flex-shrink: 0;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+ 
+.dashboard-content {
+  flex-grow: 1;
+  overflow-y: scroll;
+  height: 100vh;
+ 
+ 
+  &::-webkit-scrollbar {
+    display: none;
+  }
+ 
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+
+.card {
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+  transition: box-shadow 0.2s ease;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.08);
+
+  &:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+  }
+
+  h3 {
+    margin-top: 0.5rem;
+    font-size: 1.75rem;
+  }
+
+  h5 {
+    color: #6c757d;
+    font-weight: 500;
+  }
+}
+
+.badge {
+  font-size: 0.85rem;
+  padding: 0.4em 1em;
+  border-radius: 0.5rem;
+}
+
+.bg-light {
+  background-color: #f0f4f8;
+}
+
+.text-success {
+  color: #2e7d32;
+}
+
+.text-muted {
+  color: #6c757d;
+}

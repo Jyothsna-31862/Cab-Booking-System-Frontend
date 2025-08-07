@@ -20,83 +20,6 @@ export class PaymentService {
     private rideService: RideService
   ) {}
 
-  // processPayment(paymentDetails: Transaction): Observable<PaymentResponse> {
-  //   return of(true).pipe(
-  //     delay(1500),
-  //     map((): PaymentResponse => {
-  //       const transactionId = `TXN${Date.now()}${Math.floor(
-  //         Math.random() * 1000
-  //       )}`;
-  //       const isPaymentGatewaySuccess = Math.random() > 0.1;
-  //       if (isPaymentGatewaySuccess) {
-  //         const transactionId = `TXN${Date.now()}${Math.floor(
-  //           Math.random() * 1000
-  //         )}`;
-  //         return {
-  //           status: 'success',
-  //           transactionId: transactionId,
-  //           message: 'Payment processed successfully by gateway!',
-  //         };
-  //       } else {
-  //         throw new Error(
-  //           'Payment gateway failed: Insufficient funds or invalid details.'
-  //         );
-  //       }
-  //     }),
-  //     switchMap((gatewayResponse: PaymentResponse) => {
-  //       if (
-  //         gatewayResponse.status === 'success' &&
-  //         gatewayResponse.transactionId
-  //       ) {
-  //         const transactionToSave = {
-  //           transactionId: gatewayResponse.transactionId,
-  //           paymentDetails: {
-  //             ...paymentDetails,
-  //             cardNumber: '************' + paymentDetails.cardNumber.slice(-4),
-  //           },
-  //           timestamp: new Date().toISOString(),
-  //         };
-
-  //         return this.http
-  //           .post<any>(this.paymentUrl, transactionToSave)
-  //           .pipe(
-  //             map((jsonServerResponse) => {
-  //               return {
-  //                 ...gatewayResponse,
-  //                 message: gatewayResponse.message + ' And saved to backend.',
-  //                 savedTransaction: jsonServerResponse,
-  //               } as PaymentResponse;
-  //             }),
-  //             catchError((httpError) => {
-  //               console.error('Error saving to JSON Server:', httpError);
-  //               // Even if JSON Server fails, we can still show success with the transaction data
-  //               return of({
-  //                 ...gatewayResponse,
-  //                 message: gatewayResponse.message + ' (Backend save failed)',
-  //                 savedTransaction: {
-  //                   id: 'temp-' + Date.now(),
-  //                   ...transactionToSave,
-  //                 },
-  //               } as PaymentResponse);
-  //             })
-  //           );
-  //       } else {
-  //         return of(gatewayResponse);
-  //       }
-  //     }),
-  //     catchError((error) => {
-  //       console.error('Overall payment process error:', error);
-  //       return of({
-  //         status: 'failure',
-  //         transactionId: null,
-  //         message:
-  //           error.message ||
-  //           'An unexpected error occurred during payment processing.',
-  //       } as PaymentResponse);
-  //     })
-  //   );
-  // }
-
   processPayment(paymentDetails: any): Observable<PaymentResponse> {
     const transactionId = `TXN${Date.now()}${Math.floor(Math.random() * 1000)}`;
     return of(true).pipe(
@@ -168,6 +91,49 @@ export class PaymentService {
       catchError((error) => {
         console.error('Error fetching payment:', error);
         return throwError(() => error);
+      })
+    );
+  }
+
+  private getPaymentIdByRideId(rideId: string): Observable<string> {
+    return this.http.get<Payment[]>(`${this.paymentUrl}?rideId=${rideId}`).pipe(
+      map((payments) => {
+        if (payments.length > 0 && payments[0].id) {
+          return payments[0].id;
+        }
+        throw new Error('Payment not found for this rideId.');
+      }),
+      catchError((error) => {
+        console.error('Error fetching payment:', error);
+        return throwError(() => new Error('Failed to find payment by rideId.'));
+      })
+    );
+  }
+
+  paymentDone(rideId: string): Observable<ResponseStatus> {
+    return this.getPaymentIdByRideId(rideId).pipe(
+      switchMap((internalId) => {
+        return this.http
+          .patch<any>(`${this.paymentUrl}/${internalId}`, { status: 'done' })
+          .pipe(
+            map(() => ({
+              status: 'success',
+              message: 'Payment status updated to done.',
+            })),
+            catchError((error) => {
+              console.error('Error updating payment status:', error);
+              return of({
+                status: 'error',
+                message: 'Failed to update payment status.',
+              });
+            })
+          );
+      }),
+      catchError((error) => {
+        return of({
+          status: 'error',
+          message: error.message || 'Payment not found for ride.',
+        });
       })
     );
   }

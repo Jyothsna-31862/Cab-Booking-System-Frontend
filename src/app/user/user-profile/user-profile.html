@@ -4,7 +4,7 @@
   <p-toast></p-toast>
   <p-card class="mt-8 md:mt-2" styleClass="profile-card">
     <p-avatar
-      image="https://primefaces.org/cdn/primeng/images/demo/avatar/ionibowcher.png"
+      image="https://primefaces.org/cdn/primeng/images/demo/avatar/amyelsner.png'"
       class="mr-2"
       size="xlarge"
       shape="circle"
@@ -196,7 +196,7 @@
         icon="pi pi-times"
         label="Delete"
         severity="danger"
-        (click)="onClickDelete()"
+        (click)="confirmDelete()"
         *ngIf="!enableEditIcon"
       />
 
@@ -254,21 +254,6 @@
         /></svg
     ></a>
   </div>
-  <!-- <div class="md:hidden">
-    <p-button
-      icon="pi pi-pen-to-square"
-      label="Edit"
-      styleClass="p-button-info"
-      (click)="onClickEditBtn()"
-      class="p-4"
-    />
-
-    <p-button
-      icon="pi pi-check"
-      label="Update"
-      variant="outlined"
-      severity="success"
-      (click)="onClickSave()"
-    />
-  </div> -->
 </p-card>
+
+<p-confirmDialog></p-confirmDialog>
