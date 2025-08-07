@@ -46,18 +46,6 @@ export class HistoryPage implements OnInit {
     this.loadRides();
   }
 
-  // loadRides(): void {
-  //   this.rideService.getRidesForDriver().subscribe({
-  //     next: (rides: Ride[]) => {
-  //       this.rideHistory = rides;
-  //       this.cdr.detectChanges();
-  //     },
-  //     error: (error) => {
-  //       console.error('Failed to load ride history:', error);
-  //     },
-  //   });
-  // }
-
   loadRides(): void {
     this.isLoading = true;
     this.rideService.getRidesForDriver().subscribe({
