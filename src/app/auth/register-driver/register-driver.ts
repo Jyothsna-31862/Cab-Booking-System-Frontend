@@ -25,6 +25,7 @@ import { MessageService } from 'primeng/api';
 import { CheckboxModule } from 'primeng/checkbox';
 
 import { DialogModule } from 'primeng/dialog';
+import { LoadingService } from '../../services/loading-service';
 
 @Component({
   selector: 'app-register-driver',
@@ -54,7 +55,8 @@ export class RegisterDriver {
   constructor(
     private driverService: DriverService,
     private messageService: MessageService,
-    private router: Router
+    private router: Router,
+    private loadingService: LoadingService
   ) {}
 
   passwordErrMsg: string = '';
@@ -156,6 +158,8 @@ export class RegisterDriver {
       return;
     }
 
+    this.loadingService.show();
+
     this.passwordErrMsg = '';
     this.newDriver = {
       fullName: this.driverForm.get('fullName')?.value as string,
@@ -175,23 +179,28 @@ export class RegisterDriver {
     this.driverService.registerDriver(this.newDriver).subscribe({
       next: (response) => {
         if (response.status === 'success') {
-          this.messageService.add({
-            severity: 'success',
-            summary: response.message,
-            detail: 'You have been successfully registered as a driver!',
-          });
           setTimeout(() => {
-            this.router.navigate(['/auth/login']);
-            this.messageService.clear();
-            this.driverForm.reset();
-          }, 2000);
+            this.loadingService.hide();
+            this.messageService.add({
+              severity: 'success',
+              summary: response.message,
+              detail: 'You have been successfully registered as a driver!',
+            });
+          }, 1000);
+
+          this.router.navigate(['/auth/login']);
+          this.messageService.clear();
+          this.driverForm.reset();
         } else {
-          this.messageService.add({
-            severity: 'error',
-            summary: response.message,
-            detail:
-              response.message || 'Registration failed. Please try again.',
-          });
+          setTimeout(() => {
+            this.loadingService.hide();
+            this.messageService.add({
+              severity: 'error',
+              summary: response.message,
+              detail:
+                response.message || 'Registration failed. Please try again.',
+            });
+          }, 1000);
         }
       },
       error: (err) => {

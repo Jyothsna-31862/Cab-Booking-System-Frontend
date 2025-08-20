@@ -1,4 +1,4 @@
-<div
+<!-- <div
   style="
     display: flex;
     flex-direction: row;
@@ -14,4 +14,32 @@
     src="https://lottie.host/embed/13139a5d-0f82-466e-9fff-f9bbd05cb72c/92tHf5FF41.lottie"
     allowtransparency="true"
   ></iframe>
-</div>
+</div> -->
+
+<!-- <p-button (click)="showDialog()" label="Show" /> -->
+
+<!-- 
+  The outer container checks for the browser environment and uses the async pipe.
+  The dialog will only be created in the DOM when isLoading$ is true.
+-->
+<ng-container *ngIf="isBrowser && (isLoading$ | async)">
+  <p-dialog
+    [visible]="true"
+    [modal]="true"
+    [draggable]="false"
+    [style]="{ width: '25rem' }"
+    [closable]="false"
+    [contentStyle]="{ background: 'transparent' }"
+    [maskStyle]="{ 'background-color': 'rgba(0, 0, 0, 0.7)' }"
+    styleClass="non-draggable-dialog"
+  >
+    <div style="display: flex; justify-content: center; align-items: center">
+      <iframe
+        allowfullscreen
+        frameborder="0"
+        src="https://lottie.host/embed/13139a5d-0f82-466e-9fff-f9bbd05cb72c/92tHf5FF41.lottie?background=transparent"
+        allowtransparency="true"
+      ></iframe>
+    </div>
+  </p-dialog>
+</ng-container>

@@ -11,6 +11,7 @@ import { SelectButtonModule } from 'primeng/selectbutton';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { filter } from 'rxjs/operators';
+import { LoadingView } from '../../shared/loading-view/loading-view';
 
 @Component({
   selector: 'app-auth-portal',
@@ -21,6 +22,7 @@ import { filter } from 'rxjs/operators';
     CommonModule,
     RouterOutlet,
     RouterLink,
+    LoadingView,
   ],
   templateUrl: './auth-portal.html',
   styleUrls: ['./auth-portal.scss'],

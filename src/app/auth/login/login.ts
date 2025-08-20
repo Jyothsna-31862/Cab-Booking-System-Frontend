@@ -24,6 +24,7 @@ import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import { Subject, takeUntil } from 'rxjs';
 import { LoadingView } from '../../shared/loading-view/loading-view';
+import { LoadingService } from '../../services/loading-service';
 
 @Component({
   selector: 'app-login',
@@ -61,7 +62,8 @@ export class Login implements OnDestroy {
   constructor(
     private router: Router,
     private authService: AuthService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private loadingService: LoadingService
   ) {
     this.authService.setLoginPage(true);
   }
@@ -83,6 +85,7 @@ export class Login implements OnDestroy {
       return;
     }
 
+    this.loadingService.show();
     const email = this.loginForm.get('email')!.value as string;
     const password = this.loginForm.get('password')!.value as string;
     let role = 'guest';
@@ -96,18 +99,24 @@ export class Login implements OnDestroy {
       .subscribe({
         next: (response) => {
           if (response.status === 'success') {
-            this.messageService.add({
-              severity: 'success',
-              summary: response.message,
-              detail: 'You have been successfully logged in!',
-            });
+            setTimeout(() => {
+              this.loadingService.hide();
+              this.messageService.add({
+                severity: 'success',
+                summary: response.message,
+                detail: 'You have been successfully logged in!',
+              });
+            }, 1000);
           } else {
-            this.messageService.add({
-              severity: 'error',
-              summary: response.message,
-              detail:
-                response.message || 'Invalid credentials. Please try again.',
-            });
+            setTimeout(() => {
+              this.loadingService.hide();
+              this.messageService.add({
+                severity: 'error',
+                summary: response.message,
+                detail:
+                  response.message || 'Invalid credentials. Please try again.',
+              });
+            }, 1000);
           }
         },
         error: (err) => {
