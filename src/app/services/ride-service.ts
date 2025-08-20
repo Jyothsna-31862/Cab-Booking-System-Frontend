@@ -159,9 +159,12 @@ export class RideService {
 
   bookRide(ride: Ride): Observable<ResponseStatus> {
     return this.driverService.getAvailableDriverId(ride.carSeater).pipe(
-      map((driverId) => {
+      switchMap((driverId) => {
         if (!driverId) {
-          throw new Error('No available driver found');
+          return of({
+            status: 'error',
+            message: 'No available driver found',
+          });
         }
 
         const completeRide: Ride = {
@@ -173,10 +176,8 @@ export class RideService {
 
         console.log('Ride ready to set with driverId:', driverId);
         this.setRide(completeRide);
-        return completeRide;
-      }),
-      switchMap((rideWithDriverId) =>
-        this.http.post<Ride>(this.baseUrl, rideWithDriverId).pipe(
+
+        return this.http.post<Ride>(this.baseUrl, completeRide).pipe(
           map(() => ({
             status: 'success',
             message: 'Ride booked successfully.',
@@ -188,10 +189,50 @@ export class RideService {
               message: 'Failed to book ride.',
             });
           })
-        )
-      )
+        );
+      })
     );
   }
+
+  // bookRide(ride: Ride): Observable<ResponseStatus> {
+  //   return this.driverService.getAvailableDriverId(ride.carSeater).pipe(
+  //     map((driverId) => {
+  //       if (!driverId) {
+  //         console.error('No available driver found');
+  //         return of({
+  //           status: 'error',
+  //           message: 'No available driver found',
+  //         });
+  //       }
+
+  //       const completeRide: Ride = {
+  //         ...ride,
+  //         rideId: this.generateUniqueId(),
+  //         driverId,
+  //         userId: this.userService.getUserId(),
+  //       };
+
+  //       console.log('Ride ready to set with driverId:', driverId);
+  //       this.setRide(completeRide);
+  //       return completeRide;
+  //     }),
+  //     switchMap((rideWithDriverId) =>
+  //       this.http.post<Ride>(this.baseUrl, rideWithDriverId).pipe(
+  //         map(() => ({
+  //           status: 'success',
+  //           message: 'Ride booked successfully.',
+  //         })),
+  //         catchError((error) => {
+  //           console.error('Error booking ride:', error);
+  //           return of({
+  //             status: 'error',
+  //             message: 'Failed to book ride.',
+  //           });
+  //         })
+  //       )
+  //     )
+  //   );
+  // }
 
   getRides(): Observable<Ride[]> {
     return this.http.get<Ride[]>(this.baseUrl).pipe(
