@@ -120,7 +120,6 @@ describe('AuthService', () => {
     });
 
     expect(localStorage.setItem).toHaveBeenCalledWith('role', 'user');
-    // uncomment when route paths are confirmed
     // expect(routerSpy.navigate).toHaveBeenCalledWith(['/user']);
   });
 

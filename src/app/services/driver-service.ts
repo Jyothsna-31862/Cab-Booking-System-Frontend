@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map, of, BehaviorSubject, tap } from 'rxjs';
+import { Observable, map, of, BehaviorSubject, tap, throwError } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { Driver } from '../models/driver';
 import { ResponseStatus } from '../models/response-status';
@@ -184,22 +184,15 @@ export class DriverService {
     );
   }
 
-  getDriverByAppId(driverId: string): Observable<Driver> {
+  getDriverByAppId(driverId: string): Observable<Driver | undefined> {
     console.log('Fetching driver by app ID:', driverId);
     return this.http
       .get<Driver[]>(`${this.driverUrl}?driverId=${driverId}`)
       .pipe(
-        map((drivers) => {
-          if (drivers.length > 0) {
-            return drivers[0];
-          } else {
-            console.error('Driver not found with app ID:', driverId);
-            throw new Error('Driver not found');
-          }
-        }),
+        map((drivers) => drivers[0]),
         catchError((error) => {
           console.error('Error fetching driver by app ID:', error);
-          throw error;
+          return throwError(() => error);
         })
       );
   }
@@ -230,13 +223,13 @@ export class DriverService {
             }),
             map(() => ({
               status: 'success',
-              message: 'User details updated successfully.',
+              message: 'Driver details updated successfully.',
             })),
             catchError((error) => {
               console.error('Error updating driver:', error);
               return of({
                 status: 'error',
-                message: 'Failed to update user details.',
+                message: 'Failed to update driver details.',
               });
             })
           );
@@ -245,7 +238,7 @@ export class DriverService {
         console.error('Error fetching driver for update:', error);
         return of({
           status: 'error',
-          message: 'Failed to fetch user for update.',
+          message: 'Failed to fetch driver for update.',
         });
       })
     );
@@ -281,7 +274,7 @@ export class DriverService {
         console.error('Error fetching driver for deletion:', error);
         return of({
           status: 'error',
-          message: 'Failed to fetch user for deletion.',
+          message: 'Failed to fetch driver for deletion.',
         });
       })
     );
