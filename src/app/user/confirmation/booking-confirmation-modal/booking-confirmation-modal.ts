@@ -54,7 +54,7 @@ export class BookingConfirmationModal {
       .bookRide(this.ride)
       .subscribe((response: ResponseStatus) => {
         this.ngZone.run(() => {
-          console.log('enterd');
+          console.log('Booking response:', response);
           if (response.status === 'success') {
             this.messageService.add({
               severity: 'success',
@@ -67,6 +67,13 @@ export class BookingConfirmationModal {
               summary: response.message,
               detail: 'There was an error booking your ride.',
             });
+            this.loading = false;
+            this.visible = false;
+            setTimeout(() => {
+              this.router.navigate(['/user']);
+            }, 1000);
+            this.rideService.resetRide();
+            this.cdr.detectChanges();
           }
           this.loading = true;
           this.closeAfterDelay();

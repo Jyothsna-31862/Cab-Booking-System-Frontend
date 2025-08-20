@@ -1,6 +1,11 @@
 import { RideService } from './../../../services/ride-service';
 import { ToastModule } from 'primeng/toast';
-import { SimpleChanges, Component, ChangeDetectorRef } from '@angular/core';
+import {
+  SimpleChanges,
+  Component,
+  ChangeDetectorRef,
+  OnDestroy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SkeletonModule } from 'primeng/skeleton';
 import { SuccessCard } from '../success-card/success-card';
@@ -16,6 +21,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { MessageService } from 'primeng/api';
+import { Subject, takeUntil, filter, switchMap, catchError, of } from 'rxjs';
 
 function expiryDateValidator(
   control: AbstractControl
@@ -56,7 +62,7 @@ function expiryDateValidator(
   templateUrl: './payment-form.html',
   styleUrl: './payment-form.scss',
 })
-export class PaymentForm {
+export class PaymentForm implements OnDestroy {
   paymentForm!: FormGroup;
   message: string = '';
   isLoading: boolean = false;
@@ -64,6 +70,7 @@ export class PaymentForm {
   successfulTransactionData: any = null;
   allTransactions: any[] = [];
 
+  private destroy$ = new Subject<void>();
   amount: number = 0;
 
   constructor(
@@ -77,22 +84,41 @@ export class PaymentForm {
   ) {}
 
   ngOnInit(): void {
-    this.activeRoute.queryParams.subscribe((params) => {
-      if (params['rideId']) {
-        this.rideService.getRideByRideId(params['rideId']).subscribe((ride) => {
-          this.amount = ride.fare || 0;
-          this.cdr.detectChanges();
-          this.paymentForm.get('amount')?.setValue(this.amount);
-        });
-      }
-    });
     this.initializeForm();
+    this.activeRoute.queryParams
+      .pipe(
+        takeUntil(this.destroy$),
+        filter((params) => !!params['rideId']),
+        switchMap((params) =>
+          this.rideService.getRideByRideId(params['rideId']).pipe(
+            catchError((err) => {
+              console.error('Could not fetch ride details for payment', err);
+              this.messageService.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'Could not load ride details for payment.',
+              });
+              return of(null); // Continue stream without error
+            })
+          )
+        ),
+        filter((ride) => !!ride)
+      )
+      .subscribe((ride) => {
+        this.amount = ride.fare || 0;
+        this.paymentForm.patchValue({ amount: this.amount });
+      });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['amount'] && this.paymentForm) {
       this.paymentForm.get('amount')?.setValue(this.amount);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   private initializeForm(): void {
