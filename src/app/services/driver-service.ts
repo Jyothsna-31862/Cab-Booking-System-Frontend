@@ -61,6 +61,28 @@ export class DriverService {
     return this.drive.asObservable();
   }
 
+  // Get fresh driver data from server (for refreshing after updates)
+  getDriverFromServer(driverId: string): Observable<Driver> {
+    return this.http.get<Driver[]>(this.driverUrl).pipe(
+      map((drivers) => {
+        const driver = drivers.find((d) => d.driverId === driverId);
+        if (driver) {
+          console.log('Fresh driver data from server:', driver);
+          // Update local state with fresh data
+          this.drive.next(driver);
+          return driver;
+        } else {
+          console.error('Driver not found with ID:', driverId);
+          throw new Error('Driver not found');
+        }
+      }),
+      catchError((error) => {
+        console.error('Error fetching driver from server:', error);
+        throw error;
+      })
+    );
+  }
+
   getDriverById(driverId: string): Observable<Driver> {
     return this.http.get<Driver[]>(this.driverUrl).pipe(
       map((drivers) => {
@@ -103,28 +125,48 @@ export class DriverService {
     available: boolean,
     driverId: string
   ): Observable<ResponseStatus> {
-    console.log(available, 'gdugds');
+    console.log('Setting availability to:', available, 'for driver:', driverId);
     return this.http.get<Driver[]>(this.driverUrl).pipe(
       switchMap((drivers: Driver[]) => {
-        console;
+        console.log('Found drivers:', drivers.length);
         const driver = drivers.find((d) => d.driverId === driverId);
+        
         if (!driver) {
+          console.error('Driver not found with driverId:', driverId);
           return of({
             status: 'error',
             message: 'Driver not found.',
           });
         }
+        
+        console.log('Found driver:', driver.fullName, 'with database ID:', driver.id);
+        console.log('Current availability:', driver.isAvailable, '→ New availability:', available);
+        
+        // Make PATCH request to update isAvailable
         return this.http
-          .patch(`${this.driverUrl}/${driver.id}`, {
+          .patch<Driver>(`${this.driverUrl}/${driver.id}`, {
             isAvailable: available,
           })
           .pipe(
-            map(() => ({
-              status: 'success',
-              message: 'Availability updated successfully.',
-            })),
+            map((updatedDriver) => {
+              console.log('Successfully updated driver availability:', updatedDriver);
+              
+              // Update local driver state after successful API call
+              const currentDriver = this.drive.value;
+              this.drive.next({
+                ...currentDriver,
+                isAvailable: available
+              });
+              
+              return {
+                status: 'success',
+                message: 'Availability updated successfully.',
+              };
+            }),
             catchError((error) => {
               console.error('Error updating availability:', error);
+              console.error('PATCH URL was:', `${this.driverUrl}/${driver.id}`);
+              console.error('PATCH payload was:', { isAvailable: available });
               return of({
                 status: 'error',
                 message: 'Failed to update availability.',
