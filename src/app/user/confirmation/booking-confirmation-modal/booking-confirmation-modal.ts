@@ -61,6 +61,9 @@ export class BookingConfirmationModal {
               summary: response.message,
               detail: 'Your ride has been booked successfully!',
             });
+            this.router.navigate(['/user/ride-confirmation'], {
+              queryParams: { rideId: this.ride.rideId },
+            });
           } else {
             this.messageService.add({
               severity: 'error',
