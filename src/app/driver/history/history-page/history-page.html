@@ -1,5 +1,5 @@
 <div class="overlay" *ngIf="isSidebarOpen" (click)="onSidebarToggle()"></div>
-
+ 
 <!-- Dashboard Wrapper -->
 <div class="dashboard-content flex">
   <!-- Sidebar -->
@@ -7,13 +7,13 @@
     [isOpen]="isSidebarOpen"
     (closeSidebar)="onSidebarToggle()"
   ></app-side-bar>
-
+ 
   <!-- Main Ride History -->
   <main class="flex-1 p-4 bg-gray-100 overflow-y-auto">
     <div class="container-fluid mt-3">
       <h2 class="heading ms-4 fw-bold">Ride History</h2>
     </div>
-
+ 
     <div *ngIf="isLoading">
       <div
         *ngFor="let skeleton of [1, 2, 3, 4]"
@@ -29,7 +29,7 @@
         </div>
       </div>
     </div>
-
+ 
     <div class="container mt-3">
       <div *ngIf="rideHistory.length === 0" class="text-center p-5">
         <div class="card p-4 shadow-sm">
@@ -60,7 +60,7 @@
                     />
                   </svg>
                 </div>
-
+ 
                 <strong
                   >{{ ride.pickupLocation }} → {{ ride.dropLocation }}</strong
                 >
@@ -83,7 +83,7 @@
         </div>
       </div>
     </div>
-
+ 
     <div
       class="ride-card-overlay"
       *ngIf="isModalVisible && selectedRideIndex !== null"
@@ -94,7 +94,7 @@
           aria-label="Close details"
           (click)="closeModal()"
         ></button>
-
+ 
         <div class="ride-info-card">
           <div
             class="ride-title mb-3 d-flex justify-content-between align-items-center"
@@ -108,7 +108,7 @@
               {{ rideHistory[selectedRideIndex].bookingTime }}
             </span>
           </div>
-
+ 
           <ul class="list-unstyled ride-details">
             <li>
               <strong>🛺 pickupLocation:</strong>
@@ -155,7 +155,7 @@
             </li>
           </ul>
         </div>
-
+ 
         <div class="history-nav d-flex justify-content-between mt-4">
           <!-- <button
             class="btn btn-dark"

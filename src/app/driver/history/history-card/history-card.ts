@@ -7,7 +7,6 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { CardModule } from 'primeng/card';
 import { Router, NavigationEnd } from '@angular/router';
 import { Ride } from '../../../models/ride';
 import { filter } from 'rxjs/operators';
@@ -16,8 +15,7 @@ import { RideService } from '../../../services/ride-service';
 
 @Component({
   selector: 'app-history-card',
-
-  imports: [CommonModule, FormsModule, CardModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './history-card.html',
   styleUrls: ['./history-card.scss'],
   encapsulation: ViewEncapsulation.ShadowDom,
@@ -26,7 +24,6 @@ export class HistoryCard implements OnInit, OnDestroy {
   visibleCount = 4;
   selectedRideIndex: number | null = null;
   rideHistory: Ride[] = [];
-  clickCount = 0;
   routerSub!: Subscription;
 
   constructor(
@@ -56,10 +53,14 @@ export class HistoryCard implements OnInit, OnDestroy {
       next: (data: Ride[]) => {
         this.rideHistory = data || [];
         this.visibleCount = 4;
-        this.clickCount = 0;
         this.selectedRideIndex = null;
         this.cdr.detectChanges();
       },
+      error: (error) => {
+        console.error('Error loading ride history:', error);
+        this.rideHistory = [];
+        this.cdr.detectChanges();
+      }
     });
   }
 
@@ -68,18 +69,25 @@ export class HistoryCard implements OnInit, OnDestroy {
   }
 
   showMor(): void {
-    this.clickCount++;
-    if (this.clickCount === 1) {
-      const remaining = this.rideHistory.length - this.visibleCount;
-      this.visibleCount += remaining >= 10 ? 10 : remaining;
-    } else {
-      this.router.navigate(['/history-page'], {
-        queryParams: { reload: Date.now() }, // ✅ forces route change
-      });
-    }
+    // Direct redirect to history page
+    this.router.navigate(['/driver/ride-history'], {
+      queryParams: { reload: Date.now() }, // ✅ forces route change
+    });
   }
 
   toggleRide(index: number): void {
     this.selectedRideIndex = this.selectedRideIndex === index ? null : index;
+  }
+
+  closeModal(): void {
+    this.selectedRideIndex = null;
+  }
+
+  openMap(rideId: string): void {
+    setTimeout(() => {
+      this.router.navigate(['/driver/ride-confirmation'], {
+        queryParams: { rideId },
+      });
+    }, 500);
   }
 }
