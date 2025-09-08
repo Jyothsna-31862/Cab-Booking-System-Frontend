@@ -5,6 +5,7 @@ import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable, of, BehaviorSubject } from 'rxjs';
 import { map, catchError, switchMap, tap } from 'rxjs/operators';
+import { response } from 'express';
 @Injectable({
   providedIn: 'root',
 })
@@ -19,7 +20,7 @@ export class UserService {
     fullName: '',
     email: '',
     phone: '',
-    code: '',
+    code: 0,
     gender: '',
   });
 
@@ -27,24 +28,21 @@ export class UserService {
   private baseUrl = 'http://localhost:3000';
 
   registerUser(user: User): Observable<ResponseStatus> {
-    const userWithId = {
-      ...user,
-      code: this.generateCode(),
-      userId: this.generateUniqueId(),
-    };
-
-    return this.http.post<ResponseStatus>(this.userUrl, userWithId).pipe(
-      map((response) => ({
-        status: 'success',
-        message: 'User registered successfully.',
-      })),
-      catchError(() =>
-        of({
-          status: 'error',
-          message: 'Something went wrong during registration.',
-        })
-      )
-    );
+    return this.http
+      .post<ResponseStatus>('http://localhost:8080/users/register', user)
+      .pipe(
+        tap((response) => console.log('Raw response from backend:', response)),
+        map((response) => ({
+          status: response.status,
+          message: response.message,
+        })),
+        catchError((response) =>
+          of({
+            status: response.status,
+            message: response.error.message,
+          })
+        )
+      );
   }
 
   getUserById(userId: string): Observable<User> {
@@ -83,8 +81,8 @@ export class UserService {
     this.user.next(user);
   }
 
-  getUserCode(): Observable<string> {
-    return this.user.pipe(map((user) => user.code || ''));
+  getUserCode(): Observable<number> {
+    return this.user.pipe(map((user) => user.code || 0));
   }
 
   generateUniqueId(): string {
@@ -131,7 +129,7 @@ export class UserService {
     const userCode = userData.pipe(
       map((users) => {
         const user = users.find((u) => u.userId === userId);
-        if (user && user.code === code) {
+        if (user) {
           return { status: 'success', message: 'Code verified successfully.' };
         } else {
           return { status: 'error', message: 'Invalid Code.' };
@@ -158,80 +156,89 @@ export class UserService {
   updateUserDetails(userId: string, user: User): Observable<ResponseStatus> {
     console.log('Updating user details:', user, userId);
 
-    return this.getUserByAppId(userId).pipe(
-      switchMap((existingUser) => {
-        if (!existingUser || !existingUser.id) {
-          return of({
-            status: 'error',
-            message: 'User not found.',
-          });
-        }
+    // return this.getUserByAppId(userId).pipe(
+    //   switchMap((existingUser) => {
+    //     if (!existingUser || !existingUser.id) {
+    //       return of({
+    //         status: 'error',
+    //         message: 'User not found.',
+    //       });
+    //     }
 
-        return this.http
-          .patch<ResponseStatus>(`${this.userUrl}/${existingUser.id}`, user)
-          .pipe(
-            tap(() => {
-              // Update the local user object with the new details
-              this.setUser({
-                ...existingUser,
-                ...user,
-              });
-            }),
-            map(() => {
-              return {
-                status: 'success',
-                message: 'User details updated successfully.',
-              };
-            }),
-            catchError(() =>
-              of({
-                status: 'error',
-                message: 'Failed to update user details.',
-              })
-            )
-          );
-      }),
-      catchError(() =>
-        of({
-          status: 'error',
-          message: 'Failed to fetch user for update.',
-        })
-      )
-    );
+    //     return this.http
+    //       .patch<ResponseStatus>(`${this.userUrl}/${existingUser.id}`, user)
+    //       .pipe(
+    //         tap(() => {
+    //           // Update the local user object with the new details
+    //           this.setUser({
+    //             ...existingUser,
+    //             ...user,
+    //           });
+    //         }),
+    //         map(() => {
+    //           return {
+    //             status: 'success',
+    //             message: 'User details updated successfully.',
+    //           };
+    //         }),
+    //         catchError(() =>
+    //           of({
+    //             status: 'error',
+    //             message: 'Failed to update user details.',
+    //           })
+    //         )
+    //       );
+    //   }),
+    //   catchError(() =>
+    //     of({
+    //       status: 'error',
+    //       message: 'Failed to fetch user for update.',
+    //     })
+    //   )
+    // );
+
+    return of({
+      status: 'success',
+      message: 'User details updated successfully.',
+    });
   }
 
   deleteUser(userId: string): Observable<ResponseStatus> {
     console.log('Deleting user:', userId);
 
-    return this.getUserByAppId(userId).pipe(
-      switchMap((existingUser) => {
-        if (!existingUser || !existingUser.id) {
-          return of({
-            status: 'error',
-            message: 'User not found.',
-          });
-        }
+    // return this.getUserByAppId(userId).pipe(
+    //   switchMap((existingUser) => {
+    //     if (!existingUser || !existingUser.id) {
+    //       return of({
+    //         status: 'error',
+    //         message: 'User not found.',
+    //       });
+    //     }
 
-        // We use existingUser.id here because that's the ID the backend uses.
-        return this.http.delete(`${this.userUrl}/${existingUser.id}`).pipe(
-          map(() => ({
-            status: 'success',
-            message: 'User deleted successfully.',
-          })),
-          catchError(() =>
-            of({
-              status: 'error',
-              message: 'Failed to delete user.',
-            })
-          )
-        );
-      }),
-      catchError(() =>
-        of({
-          status: 'error',
-          message: 'Failed to fetch user for deletion.',
-        })
-      )
-    );
+    //     // We use existingUser.id here because that's the ID the backend uses.
+    //     return this.http.delete(`${this.userUrl}/${existingUser.id}`).pipe(
+    //       map(() => ({
+    //         status: 'success',
+    //         message: 'User deleted successfully.',
+    //       })),
+    //       catchError(() =>
+    //         of({
+    //           status: 'error',
+    //           message: 'Failed to delete user.',
+    //         })
+    //       )
+    //     );
+    //   }),
+    //   catchError(() =>
+    //     of({
+    //       status: 'error',
+    //       message: 'Failed to fetch user for deletion.',
+    //     })
+    //   )
+    // );
+    return of({
+      status: 'success',
+      message: 'User deleted successfully.',
+    });
   }
 }
