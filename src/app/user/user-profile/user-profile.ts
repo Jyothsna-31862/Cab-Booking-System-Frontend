@@ -55,7 +55,7 @@ export class UserProfile {
   editPassword: boolean = false;
 
   ngOnInit() {
-    this.userService.getUser().subscribe({
+    this.userService.getUserById(this.userService.getUserId()).subscribe({
       next: (user) => {
         this.user = user;
         this.newUser = { ...user };

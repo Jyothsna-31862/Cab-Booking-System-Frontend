@@ -29,7 +29,7 @@ export class UserService {
 
   registerUser(user: User): Observable<ResponseStatus> {
     return this.http
-      .post<ResponseStatus>('http://localhost:8080/users/register', user)
+      .post<ResponseStatus>('http://localhost:8085/users/register', user)
       .pipe(
         tap((response) => console.log('Raw response from backend:', response)),
         map((response) => ({
@@ -45,18 +45,44 @@ export class UserService {
       );
   }
 
+  // getUserById(userId: string): Observable<User> {
+  //   console.log('Fetching user by ID:', userId);
+
+  //   return this.http.get<User[]>(this.userUrl).pipe(
+  //     map((users) => {
+  //       const user = users.find((u) => u.userId === userId);
+  //       if (user) {
+  //         return user;
+  //       } else {
+  //         console.error('User not found with ID:', userId);
+  //         throw new Error('User not found');
+  //       }
+  //     })
+  //   );
+  // }
+
   getUserById(userId: string): Observable<User> {
     console.log('Fetching user by ID:', userId);
 
-    return this.http.get<User[]>(this.userUrl).pipe(
-      map((users) => {
-        const user = users.find((u) => u.userId === userId);
-        if (user) {
-          return user;
+    return this.http.get<User>(`http://localhost:8085/users/${userId}`).pipe(
+      map((response) => {
+        if (response) {
+          return response;
         } else {
-          console.error('User not found with ID:', userId);
-          throw new Error('User not found');
+          throw new Error('User data missing in response');
         }
+      }),
+      tap((user) => console.log('User fetched successfully:', user)),
+      catchError((error) => {
+        console.error('Error fetching user with ID:', userId, error);
+        return of({
+          userId: '',
+          fullName: '',
+          email: '',
+          phone: '',
+          code: 0,
+          gender: '',
+        });
       })
     );
   }
@@ -139,19 +165,19 @@ export class UserService {
     return userCode;
   }
 
-  getUserByAppId(userId: string): Observable<User> {
-    console.log('Fetching user by app ID:', userId);
-    return this.http.get<User[]>(`${this.userUrl}?userId=${userId}`).pipe(
-      map((users) => {
-        if (users.length > 0) {
-          return users[0];
-        } else {
-          console.error('User not found with app ID:', userId);
-          throw new Error('User not found');
-        }
-      })
-    );
-  }
+  // getUserByAppId(userId: string): Observable<User> {
+  //   console.log('Fetching user by app ID:', userId);
+  //   return this.http.get<User[]>(`${this.userUrl}?userId=${userId}`).pipe(
+  //     map((users) => {
+  //       if (users.length > 0) {
+  //         return users[0];
+  //       } else {
+  //         console.error('User not found with app ID:', userId);
+  //         throw new Error('User not found');
+  //       }
+  //     })
+  //   );
+  // }
 
   updateUserDetails(userId: string, user: User): Observable<ResponseStatus> {
     console.log('Updating user details:', user, userId);
