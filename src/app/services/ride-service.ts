@@ -116,45 +116,58 @@ export class RideService {
     };
   }
 
-  getLocations(): Observable<
-    { Area: string; Location: string; Latitude: number; Longitude: number }[]
-  > {
+  getLocations(): Observable<Location[]> {
     return this.http
-      .get<
-        {
-          Area: string;
-          Location: string;
-          Latitude: number;
-          Longitude: number;
-        }[]
-      >(`http://localhost:3000/locations`)
+      .get<Location[]>('http://localhost:8086/api/locations')
       .pipe(
-        map((locations) =>
-          locations.map((location) => ({
-            Area: location.Area,
-            Location: location.Location,
-            Latitude: location.Latitude,
-            Longitude: location.Longitude,
-          }))
-        )
+        catchError((error) => {
+          console.error('Error fetching locations:', error);
+          return of([]);
+        })
       );
+    // return this.http.get<Location[]>(`http://localhost:8086/locations`).pipe(
+    //   map((locations) =>
+    //     locations.map((location) => ({
+    //       locationId: location.locationId,
+    //       area: location.area,
+    //       location: location.location,
+    //       latitude: location.latitude,
+    //       longitude: location.longitude,
+    //     }))
+    //   )
+    // );
   }
 
   getLocationByName(name: string): Observable<[number, number]> {
     const formattedName = name.trim().toLocaleLowerCase();
-    return this.getLocations().pipe(
-      map((locations) => {
-        const location = locations.find(
-          (loc) =>
-            loc.Location.toLocaleLowerCase() === formattedName ||
-            loc.Area.toLocaleLowerCase() === formattedName
-        );
-        if (location) {
-          return [location.Longitude, location.Latitude] as [number, number];
-        }
-        return [0, 0] as [number, number];
-      })
-    );
+    // return this.getLocations().pipe(
+    //   map((locations) => {
+    //     const location = locations.find(
+    //       (loc) =>
+    //         loc.location.toLocaleLowerCase() === formattedName ||
+    //         loc.area.toLocaleLowerCase() === formattedName
+    //     );
+    //     if (location) {
+    //       return [location.longitude, location.latitude] as [number, number];
+    //     }
+    //     return [0, 0] as [number, number];
+    //   })
+    // );
+
+    return this.http
+      .get<Location>(
+        `http://localhost:8086/api/locations/${encodeURIComponent(
+          formattedName
+        )}`
+      )
+      .pipe(
+        map((location) => {
+          if (location) {
+            return [location.longitude, location.latitude] as [number, number];
+          }
+          return [0, 0] as [number, number];
+        })
+      );
   }
 
   bookRide(ride: Ride): Observable<ResponseStatus> {

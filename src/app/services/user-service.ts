@@ -98,9 +98,9 @@ export class UserService {
     return this.user.asObservable();
   }
 
-  generateCode(): string {
-    return Math.floor(1000 + Math.random() * 9000).toString();
-  }
+  // generateCode(): string {
+  //   return Math.floor(1000 + Math.random() * 9000).toString();
+  // }
 
   setUser(user: User): void {
     localStorage.setItem('user', JSON.stringify(user));
@@ -111,9 +111,9 @@ export class UserService {
     return this.user.pipe(map((user) => user.code || 0));
   }
 
-  generateUniqueId(): string {
-    return 'user-' + Math.random().toString(36).substr(2, 9);
-  }
+  // generateUniqueId(): string {
+  //   return 'user-' + Math.random().toString(36).substr(2, 9);
+  // }
 
   getUserId(): string {
     return this.user.value.userId || '';
