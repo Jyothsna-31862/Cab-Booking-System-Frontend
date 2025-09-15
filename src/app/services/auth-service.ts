@@ -109,6 +109,12 @@ export class AuthService {
             if (isPlatformBrowser(this.platformId)) {
               localStorage.setItem('token', res.accessToken);
               localStorage.setItem('role', res.role);
+              localStorage.setItem('user', JSON.stringify(res.user));
+              if (res.role === 'driver') {
+                this.driverService.setDriver(res.user);
+              } else if (res.role === 'user') {
+                this.userService.setUser(res.user);
+              }
               localStorage.setItem('isLoggedIn', 'true');
             }
             this.login(res.role);

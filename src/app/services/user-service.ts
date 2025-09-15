@@ -29,7 +29,10 @@ export class UserService {
 
   registerUser(user: User): Observable<ResponseStatus> {
     return this.http
-      .post<ResponseStatus>('http://localhost:8085/users/register', user)
+      .post<ResponseStatus>(
+        'http://localhost:8082/api/auth/register-user',
+        user
+      )
       .pipe(
         tap((response) => console.log('Raw response from backend:', response)),
         map((response) => ({
@@ -64,27 +67,29 @@ export class UserService {
   getUserById(userId: string): Observable<User> {
     console.log('Fetching user by ID:', userId);
 
-    return this.http.get<User>(`http://localhost:8085/users/${userId}`).pipe(
-      map((response) => {
-        if (response) {
-          return response;
-        } else {
-          throw new Error('User data missing in response');
-        }
-      }),
-      tap((user) => console.log('User fetched successfully:', user)),
-      catchError((error) => {
-        console.error('Error fetching user with ID:', userId, error);
-        return of({
-          userId: '',
-          fullName: '',
-          email: '',
-          phone: '',
-          code: 0,
-          gender: '',
-        });
-      })
-    );
+    return this.http
+      .get<User>(`http://localhost:8085/api/users/${userId}`)
+      .pipe(
+        map((response) => {
+          if (response) {
+            return response;
+          } else {
+            throw new Error('User data missing in response');
+          }
+        }),
+        tap((user) => console.log('User fetched successfully:', user)),
+        catchError((error) => {
+          console.error('Error fetching user with ID:', userId, error);
+          return of({
+            userId: '',
+            fullName: '',
+            email: '',
+            phone: '',
+            code: 0,
+            gender: '',
+          });
+        })
+      );
   }
 
   getUser(): Observable<User> {
