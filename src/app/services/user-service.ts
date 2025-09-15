@@ -5,7 +5,7 @@ import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable, of, BehaviorSubject } from 'rxjs';
 import { map, catchError, switchMap, tap } from 'rxjs/operators';
-import { response } from 'express';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -29,10 +29,7 @@ export class UserService {
 
   registerUser(user: User): Observable<ResponseStatus> {
     return this.http
-      .post<ResponseStatus>(
-        'http://localhost:8082/api/auth/register-user',
-        user
-      )
+      .post<ResponseStatus>('http://localhost:8085/users/register', user)
       .pipe(
         tap((response) => console.log('Raw response from backend:', response)),
         map((response) => ({

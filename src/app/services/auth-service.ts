@@ -109,11 +109,18 @@ export class AuthService {
             if (isPlatformBrowser(this.platformId)) {
               localStorage.setItem('token', res.accessToken);
               localStorage.setItem('role', res.role);
-              localStorage.setItem('user', JSON.stringify(res.user));
-              if (res.role === 'driver') {
-                this.driverService.setDriver(res.user);
-              } else if (res.role === 'user') {
-                this.userService.setUser(res.user);
+              if (res.user) {
+                this.userService.getUserById(res.id).subscribe((user) => {
+                  console.log('Storing user data:', user);
+                  this.userService.setUser(user);
+                  localStorage.setItem('user', JSON.stringify(user));
+                });
+              } else {
+                this.driverService.getDriverById(res.id).subscribe((driver) => {
+                  console.log('Storing driver data:', driver);
+                  this.driverService.setDriver(driver);
+                  localStorage.setItem('user', JSON.stringify(driver));
+                });
               }
               localStorage.setItem('isLoggedIn', 'true');
             }

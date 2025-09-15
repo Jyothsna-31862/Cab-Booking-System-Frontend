@@ -51,7 +51,7 @@ export class DriverPortal implements OnInit, OnDestroy {
   isOnline = false; // Initialize to false to match driverData.isAvailable
   showRideRequestModalFlag = false;
   currentRideRequest: any = null;
-  
+
   // Driver statistics
   driverStats = {
     totalRides: 0,
@@ -68,9 +68,9 @@ export class DriverPortal implements OnInit, OnDestroy {
     totalDistance: 0,
     completionRate: 0,
     cancellationRate: 0,
-    avgRating: 0
+    avgRating: 0,
   };
-  
+
   private readonly lgBreakpoint = 1024;
   private rideRequestSubscription?: Subscription;
   private requestCheckInterval?: Subscription;
@@ -128,18 +128,21 @@ export class DriverPortal implements OnInit, OnDestroy {
 
   loadDriverData(): void {
     const driverId = this.driverService.getDriverId();
-    
+
     if (driverId) {
       // Load fresh data from server to get latest availability status
-      this.driverService.getDriverFromServer(driverId).subscribe({
+      this.driverService.getDriverById(driverId).subscribe({
         next: (dri) => {
           this.driverData = dri;
           this.isOnline = dri.isAvailable; // Sync isOnline with fresh server data
-          console.log('Loaded fresh driver data. Availability:', dri.isAvailable);
-          
+          console.log(
+            'Loaded fresh driver data. Availability:',
+            dri.isAvailable
+          );
+
           // Refresh stats with correct driver rating
           this.loadDriverStats();
-          
+
           this.cdr.detectChanges();
         },
         error: (error) => {
@@ -150,7 +153,7 @@ export class DriverPortal implements OnInit, OnDestroy {
             this.isOnline = dri.isAvailable;
             this.cdr.detectChanges();
           });
-        }
+        },
       });
     } else {
       // No driverId available, use cached data
@@ -175,7 +178,7 @@ export class DriverPortal implements OnInit, OnDestroy {
         },
         error: (error) => {
           console.error('Error loading driver stats:', error);
-        }
+        },
       });
     }
   }
@@ -190,18 +193,20 @@ export class DriverPortal implements OnInit, OnDestroy {
   }
 
   checkForNewRequests(): void {
-    this.rideRequestSubscription = this.rideService.getPendingRideRequests().subscribe({
-      next: (requests) => {
-        if (requests && requests.length > 0) {
-          // Get the first available request
-          this.currentRideRequest = requests[0];
-          this.showRideRequestModal();
-        }
-      },
-      error: (error) => {
-        console.error('Error checking for ride requests:', error);
-      }
-    });
+    this.rideRequestSubscription = this.rideService
+      .getPendingRideRequests()
+      .subscribe({
+        next: (requests) => {
+          if (requests && requests.length > 0) {
+            // Get the first available request
+            this.currentRideRequest = requests[0];
+            this.showRideRequestModal();
+          }
+        },
+        error: (error) => {
+          console.error('Error checking for ride requests:', error);
+        },
+      });
   }
 
   onSidebarToggle(): void {
@@ -213,38 +218,41 @@ export class DriverPortal implements OnInit, OnDestroy {
     const newStatus = !this.driverData.isAvailable;
     const driverId = this.driverData.driverId || '';
 
-    console.log('Toggling availability from', this.driverData.isAvailable, 'to', newStatus);
+    console.log(
+      'Toggling availability from',
+      this.driverData.isAvailable,
+      'to',
+      newStatus
+    );
 
-    this.driverService
-      .setAvailability(newStatus, driverId)
-      .subscribe({
-        next: (response) => {
-          console.log(response.message);
-          
-          // Update local state immediately
-          this.driverData.isAvailable = newStatus;
-          this.isOnline = newStatus;
-          
-          // Refresh driver data from server to confirm the update was saved
-          this.driverService.getDriverFromServer(driverId).subscribe({
-            next: (freshDriver) => {
-              console.log('Confirmed server state:', freshDriver.isAvailable);
-              this.driverData = freshDriver;
-              this.isOnline = freshDriver.isAvailable;
-              this.cdr.detectChanges();
-            },
-            error: (error) => {
-              console.error('Error fetching fresh data after toggle:', error);
-            }
-          });
-        },
-        error: (error) => {
-          console.error('Error toggling availability:', error);
-          // Revert local state if update failed
-          this.isOnline = this.driverData.isAvailable;
-          this.cdr.detectChanges();
-        }
-      });
+    this.driverService.setAvailability(newStatus, driverId).subscribe({
+      next: (response) => {
+        console.log(response.message);
+
+        // Update local state immediately
+        this.driverData.isAvailable = newStatus;
+        this.isOnline = newStatus;
+
+        // Refresh driver data from server to confirm the update was saved
+        this.driverService.getDriverById(driverId).subscribe({
+          next: (freshDriver) => {
+            console.log('Confirmed server state:', freshDriver.isAvailable);
+            this.driverData = freshDriver;
+            this.isOnline = freshDriver.isAvailable;
+            this.cdr.detectChanges();
+          },
+          error: (error) => {
+            console.error('Error fetching fresh data after toggle:', error);
+          },
+        });
+      },
+      error: (error) => {
+        console.error('Error toggling availability:', error);
+        // Revert local state if update failed
+        this.isOnline = this.driverData.isAvailable;
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   showRideRequestModal(): void {
@@ -261,47 +269,54 @@ export class DriverPortal implements OnInit, OnDestroy {
   acceptRide(): void {
     if (this.currentRideRequest) {
       const driverId = this.driverService.getDriverId();
-      
+
       if (driverId && this.currentRideRequest.rideId) {
         // Store rideId FIRST before any operations
         const rideId = this.currentRideRequest.rideId;
-        
-        this.rideService.acceptRideRequest(this.currentRideRequest.rideId, driverId).subscribe({
-          next: (response) => {
-            console.log('Ride Accepted from driver portal!', response.message);
-            this.rideService.setRide(this.currentRideRequest);
-            
-            // Clear the current request so it doesn't show again
-            this.currentRideRequest = null;
-            this.hideRideRequestModal();
-            
-            // Navigate to ride confirmation with query params
-            console.log('Navigating with rideId:', rideId);
-            this.router.navigate(['/driver/ride-confirmation'], {
-              queryParams: { rideId: rideId }
-            });
-          },
-          error: (error) => {
-            console.error('Error accepting ride:', error);
-            this.hideRideRequestModal();
-          }
-        });
+
+        this.rideService
+          .acceptRideRequest(this.currentRideRequest.rideId, driverId)
+          .subscribe({
+            next: (response) => {
+              console.log(
+                'Ride Accepted from driver portal!',
+                response.message
+              );
+              this.rideService.setRide(this.currentRideRequest);
+
+              // Clear the current request so it doesn't show again
+              this.currentRideRequest = null;
+              this.hideRideRequestModal();
+
+              // Navigate to ride confirmation with query params
+              console.log('Navigating with rideId:', rideId);
+              this.router.navigate(['/driver/ride-confirmation'], {
+                queryParams: { rideId: rideId },
+              });
+            },
+            error: (error) => {
+              console.error('Error accepting ride:', error);
+              this.hideRideRequestModal();
+            },
+          });
       }
     }
   }
 
   declineRide(): void {
     if (this.currentRideRequest && this.currentRideRequest.rideId) {
-      this.rideService.declineRideRequest(this.currentRideRequest.rideId).subscribe({
-        next: (response) => {
-          console.log('Ride Declined.', response.message);
-          this.hideRideRequestModal();
-        },
-        error: (error) => {
-          console.error('Error declining ride:', error);
-          this.hideRideRequestModal();
-        }
-      });
+      this.rideService
+        .declineRideRequest(this.currentRideRequest.rideId)
+        .subscribe({
+          next: (response) => {
+            console.log('Ride Declined.', response.message);
+            this.hideRideRequestModal();
+          },
+          error: (error) => {
+            console.error('Error declining ride:', error);
+            this.hideRideRequestModal();
+          },
+        });
     }
   }
 
