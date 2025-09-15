@@ -187,46 +187,49 @@ export class UserService {
   updateUserDetails(userId: string, user: User): Observable<ResponseStatus> {
     console.log('Updating user details:', user, userId);
 
-    // return this.getUserByAppId(userId).pipe(
-    //   switchMap((existingUser) => {
-    //     if (!existingUser || !existingUser.id) {
-    //       return of({
-    //         status: 'error',
-    //         message: 'User not found.',
-    //       });
-    //     }
+    return this.getUserById(userId).pipe(
+      switchMap((existingUser) => {
+        if (!existingUser || !existingUser.userId) {
+          return of({
+            status: 'error',
+            message: 'User not found.',
+          });
+        }
 
-    //     return this.http
-    //       .patch<ResponseStatus>(`${this.userUrl}/${existingUser.id}`, user)
-    //       .pipe(
-    //         tap(() => {
-    //           // Update the local user object with the new details
-    //           this.setUser({
-    //             ...existingUser,
-    //             ...user,
-    //           });
-    //         }),
-    //         map(() => {
-    //           return {
-    //             status: 'success',
-    //             message: 'User details updated successfully.',
-    //           };
-    //         }),
-    //         catchError(() =>
-    //           of({
-    //             status: 'error',
-    //             message: 'Failed to update user details.',
-    //           })
-    //         )
-    //       );
-    //   }),
-    //   catchError(() =>
-    //     of({
-    //       status: 'error',
-    //       message: 'Failed to fetch user for update.',
-    //     })
-    //   )
-    // );
+        return this.http
+          .put<ResponseStatus>(
+            `http://localhost:8085/api/users/update/${existingUser.userId}`,
+            user
+          )
+          .pipe(
+            tap(() => {
+              // Update the local user object with the new details
+              this.setUser({
+                ...existingUser,
+                ...user,
+              });
+            }),
+            map(() => {
+              return {
+                status: 'success',
+                message: 'User details updated successfully.',
+              };
+            }),
+            catchError(() =>
+              of({
+                status: 'error',
+                message: 'Failed to update user details.',
+              })
+            )
+          );
+      }),
+      catchError(() =>
+        of({
+          status: 'error',
+          message: 'Failed to fetch user for update.',
+        })
+      )
+    );
 
     return of({
       status: 'success',
