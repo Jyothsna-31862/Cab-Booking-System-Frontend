@@ -182,7 +182,6 @@ export class RideService {
 
         const completeRide: Ride = {
           ...ride,
-          rideId: this.generateUniqueId(),
           driverId,
           userId: this.userService.getUserId(),
         };
@@ -190,19 +189,21 @@ export class RideService {
         console.log('Ride ready to set with driverId:', driverId);
         this.setRide(completeRide);
 
-        return this.http.post<Ride>(this.baseUrl, completeRide).pipe(
-          map(() => ({
-            status: 'success',
-            message: 'Ride booked successfully.',
-          })),
-          catchError((error) => {
-            console.error('Error booking ride:', error);
-            return of({
-              status: 'error',
-              message: 'Failed to book ride.',
-            });
-          })
-        );
+        return this.http
+          .post<Ride>('http://localhost:8083/api/rides/book', completeRide)
+          .pipe(
+            map(() => ({
+              status: 'success',
+              message: 'Ride booked successfully.',
+            })),
+            catchError((error) => {
+              console.error('Error booking ride:', error);
+              return of({
+                status: 'error',
+                message: 'Failed to book ride.',
+              });
+            })
+          );
       })
     );
   }

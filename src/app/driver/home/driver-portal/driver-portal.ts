@@ -225,13 +225,12 @@ export class DriverPortal implements OnInit, OnDestroy {
       newStatus
     );
 
-    this.driverService.setAvailability(newStatus, driverId).subscribe({
+    this.driverService.setAvailability(driverId).subscribe({
       next: (response) => {
         console.log(response.message);
-
-        // Update local state immediately
-        this.driverData.isAvailable = newStatus;
-        this.isOnline = newStatus;
+        this.driverData.isAvailable = !this.driverData.isAvailable;
+        this.isOnline = this.driverData.isAvailable;
+        this.cdr.detectChanges();
 
         // Refresh driver data from server to confirm the update was saved
         this.driverService.getDriverById(driverId).subscribe({

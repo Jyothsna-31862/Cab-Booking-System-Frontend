@@ -11,7 +11,7 @@ import { ResponseStatus } from '../models/response-status';
 export class DriverService {
   private driverUrl = 'http://localhost:3000/drivers';
 
-  private drive = new BehaviorSubject<Driver>({
+  private driver = new BehaviorSubject<Driver>({
     driverId: '',
     fullName: '',
     email: '',
@@ -55,20 +55,34 @@ export class DriverService {
 
   setDriver(driver: Driver) {
     localStorage.setItem('user', JSON.stringify(driver));
-    this.drive.next(driver);
+    this.driver.next(driver);
   }
 
   getDriver(): Observable<Driver> {
-    return this.drive.asObservable();
+    return this.driver.asObservable();
   }
 
   getDriverById(driverId: string): Observable<Driver> {
     return this.http
       .get<Driver>(`http://localhost:8081/api/drivers/${driverId}`)
       .pipe(
+        tap((response) => console.log('Raw response from backend:', response)),
         map((response) => {
           if (response) {
-            return response;
+            return {
+              driverId: response.driverId,
+              fullName: response.fullName,
+              email: response.email,
+              phone: response.phone,
+              carSeater: response.carSeater,
+              isAvailable: response.isAvailable,
+              vehicleNumber: response.vehicleNumber,
+              vehicleName: response.vehicleName,
+              licenceNumber: response.licenceNumber,
+              gender: response.gender,
+              rating: response.rating,
+              role: response.role,
+            };
           } else {
             throw new Error('Driver data missing in response');
           }
@@ -94,102 +108,121 @@ export class DriverService {
       );
   }
 
-  getAvailableDriverId(carSeater: string): Observable<string | undefined> {
-    return this.http.get<Driver[]>(this.driverUrl).pipe(
-      map((drivers) => {
-        const availableDrivers = drivers.filter(
-          (driver) => driver.isAvailable && driver.carSeater === carSeater
-        );
-        const driverId =
-          availableDrivers.length > 0
-            ? availableDrivers[0].driverId
-            : undefined;
-        return driverId;
-      }),
-      catchError((error) => {
-        console.error('Error fetching drivers:', error);
-        return of(undefined);
+  getAvailableDriverId(carSeater: string): Observable<string> {
+    return this.http
+      .get<Driver>(`http://localhost:8081/api/drivers/available`, {
+        params: { carSeater },
       })
-    );
+      .pipe(
+        tap((response) => console.log('Raw response from backend:', response)),
+        map((response) => {
+          if (response && response.driverId) {
+            return response.driverId;
+          }
+          return '';
+        }),
+        catchError((error) => {
+          console.error('Error fetching available driver:', error);
+          return of('');
+        })
+      );
   }
 
   getDriverId(): string {
-    return this.drive.value.driverId || '';
+    return this.driver.value.driverId || '';
   }
 
-  setAvailability(
-    available: boolean,
-    driverId: string
-  ): Observable<ResponseStatus> {
-    console.log('Setting availability to:', available, 'for driver:', driverId);
-    return this.http.get<Driver[]>(this.driverUrl).pipe(
-      switchMap((drivers: Driver[]) => {
-        console.log('Found drivers:', drivers.length);
-        const driver = drivers.find((d) => d.driverId === driverId);
-
-        if (!driver) {
-          console.error('Driver not found with driverId:', driverId);
+  setAvailability(driverId: string): Observable<ResponseStatus> {
+    console.log('for driver:', driverId);
+    return this.http
+      .patch<Driver>(`http://localhost:8081/api/drivers/status/${driverId}`, {})
+      .pipe(
+        tap((response) => {
+          console.log('Raw response from backend:', response);
+          this.setDriver(response);
+        }),
+        map(() => ({
+          status: 'success',
+          message: 'Availability updated successfully.',
+        })),
+        catchError((error) => {
+          console.error('Error updating availability:', error);
           return of({
             status: 'error',
-            message: 'Driver not found.',
+            message: 'Failed to update availability.',
           });
-        }
+        })
+      );
 
-        console.log(
-          'Found driver:',
-          driver.fullName,
-          'with database ID:',
-          driver.id
-        );
-        console.log(
-          'Current availability:',
-          driver.isAvailable,
-          '→ New availability:',
-          available
-        );
+    // console.log('Setting availability to:', available, 'for driver:', driverId);
+    // return this.http.get<Driver[]>(this.driverUrl).pipe(
+    //   switchMap((drivers: Driver[]) => {
+    //     console.log('Found drivers:', drivers.length);
+    //     const driver = drivers.find((d) => d.driverId === driverId);
 
-        return this.http
-          .patch<Driver>(`${this.driverUrl}/${driver.id}`, {
-            isAvailable: available,
-          })
-          .pipe(
-            map((updatedDriver) => {
-              console.log(
-                'Successfully updated driver availability:',
-                updatedDriver
-              );
+    //     if (!driver) {
+    //       console.error('Driver not found with driverId:', driverId);
+    //       return of({
+    //         status: 'error',
+    //         message: 'Driver not found.',
+    //       });
+    //     }
 
-              // Update local driver state after successful API call
-              const currentDriver = this.drive.value;
-              this.drive.next({
-                ...currentDriver,
-                isAvailable: available,
-              });
+    //     console.log(
+    //       'Found driver:',
+    //       driver.fullName,
+    //       'with database ID:',
+    //       driver.id
+    //     );
+    //     console.log(
+    //       'Current availability:',
+    //       driver.isAvailable,
+    //       '→ New availability:',
+    //       available
+    //     );
 
-              return {
-                status: 'success',
-                message: 'Availability updated successfully.',
-              };
-            }),
-            catchError((error) => {
-              console.error('Error updating availability:', error);
-              console.error('PATCH URL was:', `${this.driverUrl}/${driver.id}`);
-              console.error('PATCH payload was:', { isAvailable: available });
-              return of({
-                status: 'error',
-                message: 'Failed to update availability.',
-              });
-            })
-          );
-      }),
-      catchError((error) => {
-        console.error('Error fetching drivers:', error);
-        return of({
-          status: 'error',
-          message: 'Failed to fetch driver data.',
-        });
-      })
-    );
+    //     return this.http
+    //       .patch<Driver>(`${this.driverUrl}/${driver.id}`, {
+    //         isAvailable: available,
+    //       })
+    //       .pipe(
+    //         map((updatedDriver) => {
+    //           console.log(
+    //             'Successfully updated driver availability:',
+    //             updatedDriver
+    //           );
+
+    //           // Update local driver state after successful API call
+    //           const currentDriver = this.driver.value;
+    //           this.driver.next({
+    //             ...currentDriver,
+    //             isAvailable: available,
+    //           });
+
+    //           return {
+    //             status: 'success',
+    //             message: 'Availability updated successfully.',
+    //           };
+    //         }),
+    //         catchError((error) => {
+    //           console.error('Error updating availability:', error);
+    //           console.error('PATCH URL was:', `${this.driverUrl}/${driver.id}`);
+    //           console.error('PATCH payload was:', { isAvailable: available });
+    //           return of({
+    //             status: 'error',
+    //             message: 'Failed to update availability.',
+    //           });
+    //         })
+    //       );
+    //   }),
+    //   catchError((error) => {
+    //     console.error('Error fetching drivers:', error);
+    //     return of({
+    //       status: 'error',
+    //       message: 'Failed to fetch driver data.',
+    //     });
+    //   })
+    // );
   }
 
   getDriverByAppId(driverId: string): Observable<Driver | undefined> {
