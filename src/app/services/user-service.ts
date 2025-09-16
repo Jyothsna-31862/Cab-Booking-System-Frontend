@@ -29,7 +29,10 @@ export class UserService {
 
   registerUser(user: User): Observable<ResponseStatus> {
     return this.http
-      .post<ResponseStatus>('http://localhost:8085/users/register', user)
+      .post<ResponseStatus>(
+        'http://localhost:8082/api/auth/register-user',
+        user
+      )
       .pipe(
         tap((response) => console.log('Raw response from backend:', response)),
         map((response) => ({
@@ -227,11 +230,6 @@ export class UserService {
         })
       )
     );
-
-    return of({
-      status: 'success',
-      message: 'User details updated successfully.',
-    });
   }
 
   deleteUser(userId: string): Observable<ResponseStatus> {

@@ -109,7 +109,7 @@ export class AuthService {
             if (isPlatformBrowser(this.platformId)) {
               localStorage.setItem('token', res.accessToken);
               localStorage.setItem('role', res.role);
-              if (res.user) {
+              if (res.role === 'user') {
                 this.userService.getUserById(res.id).subscribe((user) => {
                   console.log('Storing user data:', user);
                   this.userService.setUser(user);
