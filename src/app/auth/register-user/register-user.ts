@@ -145,8 +145,8 @@ export class RegisterUser {
             this.loadingService.hide();
             this.messageService.add({
               severity: 'success',
-              summary: response.message,
-              detail: 'You have been registered successfully!',
+              summary: 'You have been registered successfully!',
+              detail: response.message,
             });
           }, 1000);
 
@@ -156,9 +156,8 @@ export class RegisterUser {
             this.loadingService.hide();
             this.messageService.add({
               severity: 'error',
-              summary: response.message,
-              detail:
-                response.message || 'Registration failed. Please try again.',
+              summary: 'Registration failed. Please try again.',
+              detail: response.message,
             });
           }, 1000);
         }
@@ -166,8 +165,8 @@ export class RegisterUser {
       error: (err) => {
         console.error('Registration error:', err);
         this.messageService.add({
-          severity: 'error',
-          summary: 'Registration Failed',
+          severity: err.status,
+          summary: err.message,
           detail: 'Something went wrong. Please try again.',
         });
       },

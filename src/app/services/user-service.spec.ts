@@ -14,13 +14,12 @@ describe('UserService', () => {
   let httpMock: HttpTestingController;
 
   const mockUser: User = {
-    id: '7d21',
     fullName: 'Maneesh',
     email: 'qwe@gmail.com',
     phone: '1234567806',
     password: 'ASDqwe123@',
     gender: 'male',
-    code: '1234',
+    code: 1234,
     role: 'user',
     userId: 'user-eo7y4ivaz',
   };

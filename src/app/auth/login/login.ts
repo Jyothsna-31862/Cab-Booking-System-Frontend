@@ -22,8 +22,6 @@ import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
-import { Subject, takeUntil } from 'rxjs';
-import { LoadingView } from '../../shared/loading-view/loading-view';
 import { LoadingService } from '../../services/loading-service';
 
 @Component({
@@ -57,8 +55,6 @@ export class Login implements OnDestroy {
     password: new FormControl('', [Validators.required]),
   });
 
-  private destroy$ = new Subject<void>();
-
   constructor(
     private router: Router,
     private authService: AuthService,
@@ -70,8 +66,6 @@ export class Login implements OnDestroy {
 
   ngOnDestroy(): void {
     this.authService.setLoginPage(false);
-    this.destroy$.next();
-    this.destroy$.complete();
   }
 
   onSubmitLoginForm() {
@@ -88,45 +82,38 @@ export class Login implements OnDestroy {
     this.loadingService.show();
     const email = this.loginForm.get('email')!.value as string;
     const password = this.loginForm.get('password')!.value as string;
-    let role = 'guest';
-    this.authService.getRole().subscribe((r: string) => {
-      role = r;
-    });
 
-    this.authService
-      .authLogin(email, password, role)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (response) => {
-          if (response.status === 'success') {
-            setTimeout(() => {
-              this.loadingService.hide();
-              this.messageService.add({
-                severity: 'success',
-                summary: response.message,
-                detail: 'You have been successfully logged in!',
-              });
-            }, 1000);
-          } else {
-            setTimeout(() => {
-              this.loadingService.hide();
-              this.messageService.add({
-                severity: 'error',
-                summary: response.message,
-                detail:
-                  response.message || 'Invalid credentials. Please try again.',
-              });
-            }, 1000);
-          }
-        },
-        error: (err) => {
-          console.error('Login error:', err);
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Login Failed',
-            detail: 'Something went wrong. Please try again.',
-          });
-        },
-      });
+    this.authService.authLogin(email, password).subscribe({
+      next: (response) => {
+        console.log('Login response received:', response);
+        if (response.status === 'success') {
+          setTimeout(() => {
+            this.loadingService.hide();
+            this.messageService.add({
+              severity: response.status,
+              summary: response.message,
+              detail: 'You have been successfully logged in!',
+            });
+          }, 1000);
+        } else {
+          setTimeout(() => {
+            this.loadingService.hide();
+            this.messageService.add({
+              severity: response.status,
+              summary: 'Login Failed',
+              detail: response.message,
+            });
+          }, 1000);
+        }
+      },
+      error: (err) => {
+        console.error('Login error:', err);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Login Failed',
+          detail: err.error?.message || 'An unexpected error occurred.',
+        });
+      },
+    });
   }
 }

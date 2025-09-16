@@ -100,7 +100,7 @@ export class RideConfirm {
     immediateBooking: false,
   };
 
-  code: string = '';
+  code: number = 0;
   events: any[] = [];
 
   ngOnInit(): void {
@@ -108,7 +108,7 @@ export class RideConfirm {
       this.isLoading = true;
       this.ride = ride;
 
-      this.userService.getUserCode().subscribe((code: string) => {
+      this.userService.getUserCode().subscribe((code: number) => {
         this.code = code;
         console.log('User Code:', this.code);
         this.cdr.detectChanges();
