@@ -57,7 +57,7 @@ export class MapView implements AfterViewInit {
       const rideId = params['rideId'];
 
       if (rideId) {
-        this.rideService.setRideById(rideId).subscribe((ride) => {
+        this.rideService.getRideById(rideId).subscribe((ride) => {
           if (ride) {
             this.alreadyBooked = true;
             const rideLocations = this.rideService.getRideLocations();

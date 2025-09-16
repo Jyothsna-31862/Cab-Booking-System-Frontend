@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { map, catchError, switchMap } from 'rxjs/operators';
+import { map, catchError, switchMap, tap } from 'rxjs/operators';
 import { Ride } from '../models/ride';
 import { ResponseStatus } from '../models/response-status';
 import { UserService } from './user-service';
@@ -43,34 +43,42 @@ export class RideService {
     this.rideSubject.next(ride);
   }
 
-  setRideById(rideId: string): Observable<Ride | null> {
-    return this.http.get<Ride[]>(this.baseUrl).pipe(
-      map((rides) => rides.find((r) => r.rideId === rideId) || null),
-      switchMap((ride) => {
-        if (!ride) {
-          console.warn('Ride not found');
+  getRideById(rideId: string): Observable<Ride | null> {
+    return this.http
+      .get<Ride>('http://localhost:8083/api/rides/' + rideId)
+      .pipe(
+        map((ride) => {
+          if (ride) {
+            this.setRide(ride);
+            return ride;
+          }
+          return null;
+        }),
+        switchMap((ride) => {
+          if (!ride) {
+            console.warn('Ride not found');
+            return of(null);
+          }
+
+          this.setRide(ride);
+
+          return this.getLocationByName(ride.pickupLocation).pipe(
+            switchMap((pickup) => {
+              this.pickupLocation = pickup;
+              return this.getLocationByName(ride.dropLocation).pipe(
+                map((drop) => {
+                  this.destinationLocation = drop;
+                  return ride;
+                })
+              );
+            })
+          );
+        }),
+        catchError((error) => {
+          console.error('Error fetching ride:', error);
           return of(null);
-        }
-
-        this.setRide(ride);
-
-        return this.getLocationByName(ride.pickupLocation).pipe(
-          switchMap((pickup) => {
-            this.pickupLocation = pickup;
-            return this.getLocationByName(ride.dropLocation).pipe(
-              map((drop) => {
-                this.destinationLocation = drop;
-                return ride;
-              })
-            );
-          })
-        );
-      }),
-      catchError((error) => {
-        console.error('Error fetching ride:', error);
-        return of(null);
-      })
-    );
+        })
+      );
   }
 
   setRideLocations(pickup: [number, number], drop: [number, number]): void {
@@ -125,34 +133,10 @@ export class RideService {
           return of([]);
         })
       );
-    // return this.http.get<Location[]>(`http://localhost:8086/locations`).pipe(
-    //   map((locations) =>
-    //     locations.map((location) => ({
-    //       locationId: location.locationId,
-    //       area: location.area,
-    //       location: location.location,
-    //       latitude: location.latitude,
-    //       longitude: location.longitude,
-    //     }))
-    //   )
-    // );
   }
 
   getLocationByName(name: string): Observable<[number, number]> {
     const formattedName = name.trim().toLocaleLowerCase();
-    // return this.getLocations().pipe(
-    //   map((locations) => {
-    //     const location = locations.find(
-    //       (loc) =>
-    //         loc.location.toLocaleLowerCase() === formattedName ||
-    //         loc.area.toLocaleLowerCase() === formattedName
-    //     );
-    //     if (location) {
-    //       return [location.longitude, location.latitude] as [number, number];
-    //     }
-    //     return [0, 0] as [number, number];
-    //   })
-    // );
 
     return this.http
       .get<Location>(
@@ -192,6 +176,10 @@ export class RideService {
         return this.http
           .post<Ride>('http://localhost:8083/api/rides/book', completeRide)
           .pipe(
+            tap((response) => {
+              console.log('Raw response from backend:', response);
+              this.setRide(response);
+            }),
             map(() => ({
               status: 'success',
               message: 'Ride booked successfully.',
@@ -208,70 +196,42 @@ export class RideService {
     );
   }
 
-  // bookRide(ride: Ride): Observable<ResponseStatus> {
-  //   return this.driverService.getAvailableDriverId(ride.carSeater).pipe(
-  //     map((driverId) => {
-  //       if (!driverId) {
-  //         console.error('No available driver found');
-  //         return of({
-  //           status: 'error',
-  //           message: 'No available driver found',
-  //         });
-  //       }
-
-  //       const completeRide: Ride = {
-  //         ...ride,
-  //         rideId: this.generateUniqueId(),
-  //         driverId,
-  //         userId: this.userService.getUserId(),
-  //       };
-
-  //       console.log('Ride ready to set with driverId:', driverId);
-  //       this.setRide(completeRide);
-  //       return completeRide;
-  //     }),
-  //     switchMap((rideWithDriverId) =>
-  //       this.http.post<Ride>(this.baseUrl, rideWithDriverId).pipe(
-  //         map(() => ({
-  //           status: 'success',
-  //           message: 'Ride booked successfully.',
-  //         })),
-  //         catchError((error) => {
-  //           console.error('Error booking ride:', error);
-  //           return of({
-  //             status: 'error',
-  //             message: 'Failed to book ride.',
-  //           });
-  //         })
-  //       )
-  //     )
-  //   );
-  // }
-
   getRides(): Observable<Ride[]> {
-    return this.http.get<Ride[]>(this.baseUrl).pipe(
-      map((rides) =>
-        rides.filter((ride) => ride.userId === this.userService.getUserId())
-      ),
-      catchError((error) => {
-        console.error('Error fetching rides:', error);
-        return of([]);
-      })
-    );
+    return this.http
+      .get<Ride[]>(
+        'http://localhost:8083/api/rides/user/' + this.userService.getUserId()
+      )
+      .pipe(
+        map((rides) => {
+          if (rides) {
+            return rides;
+          }
+          throw new Error('No rides found');
+        }),
+        catchError((error) => {
+          console.error('Error fetching rides:', error);
+          return of([]);
+        })
+      );
   }
 
   getRidesForDriver(): Observable<Ride[]> {
-    return this.http.get<Ride[]>(this.baseUrl).pipe(
-      map((rides) =>
-        rides.filter(
-          (ride) => ride.driverId === this.driverService.getDriverId()
-        )
-      ),
-      catchError((error) => {
-        console.error('Error fetching rides:', error);
-        return of([]);
-      })
-    );
+    return this.http
+      .get<Ride[]>(
+        'http://localhost:8083/api/rides/driver/' +
+          this.driverService.getDriverId()
+      )
+      .pipe(
+        map((rides) =>
+          rides.filter(
+            (ride) => ride.driverId === this.driverService.getDriverId()
+          )
+        ),
+        catchError((error) => {
+          console.error('Error fetching rides:', error);
+          return of([]);
+        })
+      );
   }
 
   // Get pending ride requests for drivers
@@ -365,22 +325,21 @@ export class RideService {
   }
 
   getRideByRideId(rideId: string): Observable<Ride> {
-    return this.http.get<Ride[]>(this.baseUrl).pipe(
-      map((rides) => {
-        const ride = rides.find((r) => r.rideId === rideId);
-        if (ride) {
-          console.log('Ride found:', ride);
-          this.setRide(ride);
-          return ride;
-        } else {
-          console.error(
-            'Ride not found with ID:',
-            this.rideSubject.value.rideId
-          );
+    return this.http
+      .get<Ride>('http://localhost:8083/api/rides/' + rideId)
+      .pipe(
+        map((ride) => {
+          if (ride) {
+            this.setRide(ride);
+            return ride;
+          }
           throw new Error('Ride not found');
-        }
-      })
-    );
+        }),
+        catchError((error) => {
+          console.error('Error fetching ride:', error);
+          throw error;
+        })
+      );
   }
 
   cancelRideById(rideId: string): Observable<ResponseStatus> {
