@@ -183,7 +183,7 @@ export class RideConfirm {
           userId: '',
           carSeater: '',
           bookingDate: '',
-          status: 'pending',
+          status: 'PENDING',
           bookingTime: '',
           immediateBooking: false,
         };

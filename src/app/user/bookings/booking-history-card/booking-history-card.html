@@ -2,7 +2,7 @@
   class="card ride-mini-card border-2 shadow-sm mb-3 cursor-pointer p-4 w-100"
   [ngClass]="{
     'border-success': ride.status === 'completed',
-    'border-info': ride.status === 'pending',
+    'border-info': ride.status === 'PENDING',
     'border-danger': ride.status === 'cancelled'
   }"
 >

@@ -27,7 +27,7 @@ export class RideService {
     bookingTime: '',
     immediateBooking: false,
     carSeater: '',
-    status: 'pending',
+    status: 'PENDING',
     fare: 0,
     distance: 0,
   });
@@ -108,7 +108,7 @@ export class RideService {
       bookingTime: '',
       immediateBooking: false,
       carSeater: '',
-      status: 'pending',
+      status: 'PENDING',
       fare: 0,
       distance: 0,
     } as Ride);
@@ -237,7 +237,7 @@ export class RideService {
   // Get pending ride requests for drivers
   getPendingRideRequests(): Observable<Ride[]> {
     return this.http.get<Ride[]>(this.baseUrl).pipe(
-      map((rides) => rides.filter((ride) => ride.status === 'pending')),
+      map((rides) => rides.filter((ride) => ride.status === 'PENDING')),
       catchError((error) => {
         console.error('Error fetching pending ride requests:', error);
         return of([]);
@@ -247,17 +247,22 @@ export class RideService {
 
   // Get accepted but not completed rides for ride requests page
   getAcceptedRides(driverId: string): Observable<Ride[]> {
-    return this.http.get<Ride[]>(this.baseUrl).pipe(
-      map((rides) =>
-        rides.filter(
-          (ride) => ride.status === 'accepted' && ride.driverId === driverId
-        )
-      ),
-      catchError((error) => {
-        console.error('Error fetching accepted rides:', error);
-        return of([]);
-      })
-    );
+    return this.http
+      .get<Ride[]>(
+        `http://localhost:8083/api/rides/driver/${driverId}?status=PENDING`
+      )
+      .pipe(
+        map((rides) => {
+          if (rides) {
+            return rides;
+          }
+          throw new Error('No rides found');
+        }),
+        catchError((error) => {
+          console.error('Error fetching accepted rides:', error);
+          return of([]);
+        })
+      );
   }
 
   // Accept a ride request by driver
@@ -346,8 +351,8 @@ export class RideService {
     return this.getRideByRideId(rideId).pipe(
       switchMap((ride) => {
         return this.http
-          .patch(`${this.baseUrl}/${ride.id}`, {
-            status: 'cancelled',
+          .patch(`http://localhost:8083/api/rides/status/${rideId}`, {
+            status: 'CANCELLED',
           })
           .pipe(
             map(() => ({
@@ -370,10 +375,14 @@ export class RideService {
     return this.getRideByRideId(rideId).pipe(
       switchMap((ride) => {
         return this.http
-          .patch<ResponseStatus>(`${this.baseUrl}/${ride.id}`, {
-            status: 'ongoing',
-          })
+          .patch<ResponseStatus>(
+            `http://localhost:8083/api/rides/status/${rideId}`,
+            {
+              status: 'ONGOING',
+            }
+          )
           .pipe(
+            tap((response) => console.log('Start ride response:', response)),
             map((response) => ({
               status: 'success',
               message: 'Ride started successfully.',

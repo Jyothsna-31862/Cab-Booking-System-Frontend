@@ -78,7 +78,7 @@ export class DriveConfirm {
 
   apiStatus = {
     success: 'success',
-    pending: 'pending',
+    pending: 'PENDING',
     initial: 'initial',
   };
   status: string = this.apiStatus.initial;
@@ -147,7 +147,7 @@ export class DriveConfirm {
     this.status = this.apiStatus.pending;
     this.userService
       .validateCode(
-        this.codeForm.value.otp || '',
+        this.codeForm.value.otp || '0000',
         this.rideDetails.userId || ''
       )
       .subscribe({

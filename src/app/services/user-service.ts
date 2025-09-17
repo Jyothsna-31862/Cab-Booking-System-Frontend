@@ -156,18 +156,41 @@ export class UserService {
   ///need change once start backend this to be in user service.ts
 
   validateCode(code: string, userId: string): Observable<ResponseStatus> {
-    const userData = this.http.get<User[]>(this.userUrl);
-    const userCode = userData.pipe(
-      map((users) => {
-        const user = users.find((u) => u.userId === userId);
-        if (user) {
-          return { status: 'success', message: 'Code verified successfully.' };
-        } else {
-          return { status: 'error', message: 'Invalid Code.' };
-        }
-      })
-    );
-    return userCode;
+    // const userData = this.http.get<User[]>(this.userUrl);
+    // const userCode = userData.pipe(
+    //   map((users) => {
+    //     const user = users.find(
+    //       (u) => u.userId === userId && u.code === parseInt(code)
+    //     );
+    //     if (user) {
+    //       return { status: 'success', message: 'Code verified successfully.' };
+    //     } else {
+    //       return { status: 'error', message: 'Invalid Code.' };
+    //     }
+    //   })
+    // );
+    // return userCode;
+
+    return this.http
+      .get<{ status: string; message: string }>(
+        `http://localhost:8085/api/users/verify-otp/${userId}/${code}`
+      )
+      .pipe(
+        map((response) => {
+          if (response) {
+            return {
+              status: 'success',
+              message: 'Code verified successfully.',
+            };
+          } else {
+            return { status: 'error', message: 'Invalid Code.' };
+          }
+        }),
+        catchError((error) => {
+          console.error('Error verifying code:', error);
+          return of({ status: 'error', message: 'Error verifying code.' });
+        })
+      );
   }
 
   // getUserByAppId(userId: string): Observable<User> {
@@ -235,39 +258,37 @@ export class UserService {
   deleteUser(userId: string): Observable<ResponseStatus> {
     console.log('Deleting user:', userId);
 
-    // return this.getUserByAppId(userId).pipe(
-    //   switchMap((existingUser) => {
-    //     if (!existingUser || !existingUser.id) {
-    //       return of({
-    //         status: 'error',
-    //         message: 'User not found.',
-    //       });
-    //     }
+    return this.getUserById(userId).pipe(
+      switchMap((existingUser) => {
+        if (!existingUser || !existingUser.userId) {
+          return of({
+            status: 'error',
+            message: 'User not found.',
+          });
+        }
 
-    //     // We use existingUser.id here because that's the ID the backend uses.
-    //     return this.http.delete(`${this.userUrl}/${existingUser.id}`).pipe(
-    //       map(() => ({
-    //         status: 'success',
-    //         message: 'User deleted successfully.',
-    //       })),
-    //       catchError(() =>
-    //         of({
-    //           status: 'error',
-    //           message: 'Failed to delete user.',
-    //         })
-    //       )
-    //     );
-    //   }),
-    //   catchError(() =>
-    //     of({
-    //       status: 'error',
-    //       message: 'Failed to fetch user for deletion.',
-    //     })
-    //   )
-    // );
-    return of({
-      status: 'success',
-      message: 'User deleted successfully.',
-    });
+        // We use existingUser.id here because that's the ID the backend uses.
+        return this.http
+          .delete(`http://localhost:8082/api/auth/delete/${existingUser.email}`)
+          .pipe(
+            map(() => ({
+              status: 'success',
+              message: 'User deleted successfully.',
+            })),
+            catchError(() =>
+              of({
+                status: 'error',
+                message: 'Failed to delete user.',
+              })
+            )
+          );
+      }),
+      catchError(() =>
+        of({
+          status: 'error',
+          message: 'Failed to fetch user for deletion.',
+        })
+      )
+    );
   }
 }

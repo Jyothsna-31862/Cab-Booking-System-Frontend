@@ -26,7 +26,7 @@ export class BookingConfirmationModal {
     distance: 0,
     userId: '',
     carSeater: '',
-    status: 'pending',
+    status: 'PENDING',
     bookingDate: '',
     bookingTime: '',
     immediateBooking: false,
@@ -113,7 +113,7 @@ export class BookingConfirmationModal {
       userId: '',
       carSeater: '',
       bookingDate: '',
-      status: 'pending',
+      status: 'PENDING',
       bookingTime: '',
       immediateBooking: false,
     };

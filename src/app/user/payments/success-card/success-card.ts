@@ -28,7 +28,7 @@ export class SuccessCard {
     userId: '',
     amount: 0,
     method: 'card',
-    status: 'pending',
+    status: 'PENDING',
     rideId: '',
   };
   isLoading = false;
