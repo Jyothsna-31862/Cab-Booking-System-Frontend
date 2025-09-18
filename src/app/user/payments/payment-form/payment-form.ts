@@ -22,6 +22,8 @@ import {
 } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { Subject, takeUntil, filter, switchMap, catchError, of } from 'rxjs';
+import { Payment } from '../../../models/payment';
+import { UserService } from '../../../services/user-service';
 
 function expiryDateValidator(
   control: AbstractControl
@@ -80,6 +82,7 @@ export class PaymentForm implements OnDestroy {
     private rideService: RideService,
     private activeRoute: ActivatedRoute,
     private cdr: ChangeDetectorRef,
+    private userService: UserService,
     private router: Router
   ) {}
 
@@ -154,9 +157,14 @@ export class PaymentForm implements OnDestroy {
     this.isLoading = true;
     this.successfulTransactionData = null;
 
-    const paymentDetailsToSend = {
+    const rideId = this.rideService.getRideId();
+    const userId = this.userService.getUserId();
+
+    const paymentDetailsToSend: Payment = {
       ...this.paymentForm.value,
       method: 'card',
+      rideId: rideId,
+      userId: userId,
     };
 
     this.paymentService.processPayment(paymentDetailsToSend).subscribe({
