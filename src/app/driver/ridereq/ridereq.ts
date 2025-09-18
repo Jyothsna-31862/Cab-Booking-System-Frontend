@@ -37,38 +37,36 @@ export class Ridereq implements OnInit, OnDestroy {
 
   loadRequests(): void {
     const driverId = this.driverService.getDriverId();
-    
+
     if (!driverId) {
       console.error('Driver ID not found');
       this.rideRequests = [];
       return;
     }
 
-    const loadSub = this.rideService.getAcceptedRides(driverId).subscribe({
+    const loadSub = this.rideService.getPendingRideRequests().subscribe({
       next: (requests: Ride[]) => {
         this.rideRequests = requests;
-        console.log('Loaded accepted rides:', this.rideRequests.length);
+        console.log('Loaded pending rides:', this.rideRequests.length);
       },
       error: (error) => {
-        console.error('Error loading accepted rides:', error);
+        console.error('Error loading pending rides:', error);
         this.rideRequests = [];
-      }
+      },
     });
     this.subscriptions.add(loadSub);
   }
 
   continueRide(index: number): void {
     const ride = this.rideRequests[index];
-    
+
     if (!ride.rideId) {
       console.error('Ride ID not found');
       return;
     }
 
-    // Set the ride in the service for the confirmation flow
     this.rideService.setRide(ride);
-    
-    // Navigate to the drive confirmation page (map + OTP)
+
     setTimeout(() => {
       this.router.navigate(['/driver/ride-confirmation'], {
         queryParams: { rideId: ride.rideId },
@@ -78,28 +76,33 @@ export class Ridereq implements OnInit, OnDestroy {
 
   cancelRide(index: number): void {
     const ride = this.rideRequests[index];
-    
+
     if (!ride.rideId) {
       console.error('Ride ID not found');
       return;
     }
-    
-    const cancelSub = this.rideService.declineRideRequest(ride.rideId).subscribe({
-      next: (response) => {
-        console.log('Ride cancelled:', response.message);
-        // Remove the cancelled request from the list
-        this.rideRequests.splice(index, 1);
-      },
-      error: (error) => {
-        console.error('Error cancelling ride:', error);
-      }
-    });
+
+    const cancelSub = this.rideService
+      .declineRideRequest(ride.rideId)
+      .subscribe({
+        next: (response) => {
+          console.log('Ride cancelled:', response.message);
+          // Remove the cancelled request from the list
+          this.rideRequests.splice(index, 1);
+        },
+        error: (error) => {
+          console.error('Error cancelling ride:', error);
+        },
+      });
     this.subscriptions.add(cancelSub);
   }
 
   onSidebarToggle(): void {
     this.isSidebarOpen = !this.isSidebarOpen;
-    console.log('DASHBOARD: onSidebarToggle called. isSidebarOpen is now:', this.isSidebarOpen);
+    console.log(
+      'DASHBOARD: onSidebarToggle called. isSidebarOpen is now:',
+      this.isSidebarOpen
+    );
     // Direct document access like other driver components
     document.body.style.overflow = this.isSidebarOpen ? 'hidden' : '';
   }

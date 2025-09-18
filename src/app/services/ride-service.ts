@@ -236,7 +236,6 @@ export class RideService {
       );
   }
 
-  // Get pending ride requests for drivers
   getPendingRideRequests(): Observable<Ride[]> {
     return this.http.get<Ride[]>(this.baseUrl).pipe(
       map((rides) => rides.filter((ride) => ride.status === 'PENDING')),
@@ -247,7 +246,6 @@ export class RideService {
     );
   }
 
-  // Get accepted but not completed rides for ride requests page
   getAcceptedRides(driverId: string): Observable<Ride[]> {
     return this.http
       .get<Ride[]>(
@@ -300,7 +298,6 @@ export class RideService {
     );
   }
 
-  // Decline a ride request by driver
   declineRideRequest(rideId: string): Observable<ResponseStatus> {
     return this.http.get<Ride[]>(this.baseUrl).pipe(
       map((rides) => rides.find((r) => r.rideId === rideId)),
