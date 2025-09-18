@@ -6,13 +6,15 @@ import { Ride } from '../models/ride';
 import { ResponseStatus } from '../models/response-status';
 import { UserService } from './user-service';
 import { DriverService } from './driver-service';
+import { AuthService } from './auth-service';
 
 @Injectable({ providedIn: 'root' })
 export class RideService {
   constructor(
     private http: HttpClient,
     private userService: UserService,
-    private driverService: DriverService
+    private driverService: DriverService,
+    private authService: AuthService
   ) {}
 
   private baseUrl = 'http://localhost:3000/rides';
@@ -265,7 +267,6 @@ export class RideService {
       );
   }
 
-  // Accept a ride request by driver
   acceptRideRequest(
     rideId: string,
     driverId: string
@@ -347,87 +348,84 @@ export class RideService {
       );
   }
 
-  cancelRideById(rideId: string): Observable<ResponseStatus> {
-    return this.getRideByRideId(rideId).pipe(
-      switchMap((ride) => {
-        return this.http
-          .patch(`http://localhost:8083/api/rides/status/${rideId}`, {
-            status: 'CANCELLED',
-          })
-          .pipe(
-            map(() => ({
-              status: 'success',
-              message: 'Ride cancelled successfully.',
-            })),
-            catchError((error) => {
-              console.error('Error cancelling ride:', error);
-              return of({
-                status: 'error',
-                message: 'Failed to cancel ride.',
-              });
-            })
-          );
+  cancelRideById(rideId: string, reason: string): Observable<ResponseStatus> {
+    let role = 'user';
+    this.authService.getRole().subscribe((r) => (role = r));
+    console.log(role);
+    return this.http
+      .patch(`http://localhost:8083/api/rides/cancel/${rideId}`, {
+        status: 'CANCELLED',
+        reason: reason,
+        cancelledBy: role,
       })
-    );
+      .pipe(
+        tap((response) => console.log('Cancel ride response:', response)),
+        map(() => ({
+          status: 'success',
+          message: 'Ride cancelled successfully.',
+        })),
+        catchError((error) => {
+          console.error('Error cancelling ride:', error);
+          return of({
+            status: 'error',
+            message: 'Failed to cancel ride.',
+          });
+        })
+      );
   }
 
   startRide(rideId: string): Observable<ResponseStatus> {
-    return this.getRideByRideId(rideId).pipe(
-      switchMap((ride) => {
-        return this.http
-          .patch<ResponseStatus>(
-            `http://localhost:8083/api/rides/status/${rideId}`,
-            {
-              status: 'ONGOING',
-            }
-          )
-          .pipe(
-            tap((response) => console.log('Start ride response:', response)),
-            map((response) => ({
-              status: 'success',
-              message: 'Ride started successfully.',
-            })),
-            catchError((error) => {
-              console.error('Error starting ride:', error);
-              return of({
-                status: 'error',
-                message: 'Failed to start ride.',
-              });
-            })
-          );
-      })
-    );
+    return this.http
+      .patch<ResponseStatus>(
+        `http://localhost:8083/api/rides/status/${rideId}`,
+        {
+          status: 'ONGOING',
+        }
+      )
+      .pipe(
+        tap((response) => console.log('Start ride response:', response)),
+        map((response) => ({
+          status: 'success',
+          message: 'Ride started successfully.',
+        })),
+        catchError((error) => {
+          console.error('Error starting ride:', error);
+          return of({
+            status: 'error',
+            message: 'Failed to start ride.',
+          });
+        })
+      );
   }
 
   endRide(rideId: string): Observable<ResponseStatus> {
-    return this.getRideByRideId(rideId).pipe(
-      switchMap((ride) => {
-        return this.http
-          .patch<ResponseStatus>(`${this.baseUrl}/${ride.id}`, {
-            status: 'completed',
-          })
-          .pipe(
-            map((response) => ({
-              status: 'success',
-              message: 'Ride ended successfully.',
-            })),
-            catchError((error) => {
-              console.error('Error ending ride:', error);
-              return of({
-                status: 'error',
-                message: 'Failed to end ride.',
-              });
-            })
-          );
-      })
-    );
+    return this.http
+      .patch<ResponseStatus>(
+        `http://localhost:8083/api/rides/status/${rideId}`,
+        {
+          status: 'COMPLETED',
+        }
+      )
+      .pipe(
+        tap((response) => console.log('Start ride response:', response)),
+        map((response) => ({
+          status: 'success',
+          message: 'Ride started successfully.',
+        })),
+        catchError((error) => {
+          console.error('Error starting ride:', error);
+          return of({
+            status: 'error',
+            message: 'Failed to start ride.',
+          });
+        })
+      );
   }
 
   getRideId(): string {
     return this.rideSubject.value.rideId || '';
   }
 
-  // Get all rides for a specific driver
   getDriverRides(driverId: string): Observable<Ride[]> {
     return this.http.get<Ride[]>(this.baseUrl).pipe(
       map((rides) => rides.filter((ride) => ride.driverId === driverId)),

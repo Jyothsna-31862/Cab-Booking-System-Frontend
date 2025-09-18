@@ -167,7 +167,7 @@ export class RideConfirm {
       return;
     }
 
-    this.rideService.cancelRideById(this.ride.rideId || '').subscribe({
+    this.rideService.cancelRideById(this.ride.rideId || '', this.selectedReason).subscribe({
       next: () => {
         this.messageService.add({
           severity: 'success',

@@ -100,11 +100,11 @@ export class DriveConfirm {
         this.rideDetails = rideDetailsList;
 
         if (
-          this.rideDetails.status === 'ongoing' ||
-          this.rideDetails.status === 'completed'
+          this.rideDetails.status === 'ONGOING' ||
+          this.rideDetails.status === 'COMPLETED'
         ) {
           this.status = this.apiStatus.success;
-          this.isRideOngoing = this.rideDetails.status === 'ongoing';
+          this.isRideOngoing = this.rideDetails.status === 'ONGOING';
         } else {
           this.status = this.apiStatus.initial;
         }
@@ -158,7 +158,7 @@ export class DriveConfirm {
               .subscribe({
                 next: (response) => {
                   this.status = this.apiStatus.success;
-                  this.rideDetails.status = 'ongoing';
+                  this.rideDetails.status = 'ONGOING';
                   this.isRideOngoing = true;
                   this.messageService.add({
                     severity: 'success',
@@ -205,7 +205,7 @@ export class DriveConfirm {
     this.paymentService.paymentDone(this.rideDetails.rideId || '').subscribe({
       next: (response) => {
         if (response.status === 'success') {
-          this.rideDetails.status = 'completed';
+          this.rideDetails.status = 'COMPLETED';
           this.isRideOngoing = false;
           this.messageService.add({
             severity: 'success',
@@ -237,7 +237,7 @@ export class DriveConfirm {
     this.rideService.endRide(this.rideDetails.rideId || '').subscribe({
       next: (response: ResponseStatus) => {
         if (response.status === 'success') {
-          this.rideDetails.status = 'completed';
+          this.rideDetails.status = 'COMPLETED';
           this.isRideOngoing = false;
           this.messageService.add({
             severity: 'success',
