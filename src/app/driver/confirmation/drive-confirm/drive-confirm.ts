@@ -24,6 +24,8 @@ import { UserService } from '../../../services/user-service';
 import { User } from '../../../models/user';
 import { ResponseStatus } from '../../../models/response-status';
 import { PaymentService } from '../../../services/payment-service';
+import { DrawerModule } from 'primeng/drawer';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-drive-confirm',
@@ -41,6 +43,7 @@ import { PaymentService } from '../../../services/payment-service';
     DividerModule,
     SkeletonModule,
     ToastModule,
+    DrawerModule,
   ],
   templateUrl: './drive-confirm.html',
   styleUrl: './drive-confirm.scss',
@@ -51,7 +54,8 @@ export class DriveConfirm {
     private cdr: ChangeDetectorRef,
     private messageService: MessageService,
     private userService: UserService,
-    private paymentService: PaymentService
+    private paymentService: PaymentService,
+    private router: Router
   ) {}
 
   rideDetails: Ride = {
@@ -75,6 +79,18 @@ export class DriveConfirm {
     phone: '',
     gender: '',
   };
+
+  visibility: boolean = false;
+
+  selectedReason = '';
+  reasons = [
+    'Too Low cost',
+    'User did not show up',
+    'User was rude',
+    'User not came to pickup point',
+    'Unexpected emergency',
+    'Other',
+  ];
 
   apiStatus = {
     success: 'success',
@@ -105,6 +121,13 @@ export class DriveConfirm {
         ) {
           this.status = this.apiStatus.success;
           this.isRideOngoing = this.rideDetails.status === 'ONGOING';
+        } else if (this.rideDetails.status === 'CANCELLED') {
+          this.messageService.add({
+            severity: 'info',
+            summary: 'Ride Cancelled',
+            detail: 'This ride has been cancelled.',
+          });
+          this.router.navigate(['/driver']);
         } else {
           this.status = this.apiStatus.initial;
         }
@@ -263,5 +286,47 @@ export class DriveConfirm {
         this.cdr.detectChanges();
       },
     });
+  }
+
+  cancelRide() {
+    this.visibility = true;
+    this.cdr.detectChanges();
+  }
+
+  confirmCancel() {
+    if (!this.selectedReason) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Select Reason',
+        detail: 'Reason for cancellation is missing',
+      });
+      return;
+    }
+
+    this.rideService
+      .cancelRideById(this.rideDetails.rideId || '', this.selectedReason)
+      .subscribe({
+        next: () => {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Booking Cancelled',
+            detail: 'Your booking has been cancelled.',
+          });
+          this.visibility = false;
+          this.cdr.detectChanges();
+          setTimeout(() => {
+            this.messageService.clear();
+            this.router.navigate(['/user']);
+          }, 2000);
+        },
+        error: (error) => {
+          console.error('Error cancelling ride:', error);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Cancellation Failed',
+            detail: 'There was an error cancelling your booking.',
+          });
+        },
+      });
   }
 }

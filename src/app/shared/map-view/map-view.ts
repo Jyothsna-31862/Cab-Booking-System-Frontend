@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import maplibregl from 'maplibre-gl';
 import { RideService } from '../../services/ride-service';
 import { AuthService } from '../../services/auth-service';
@@ -34,7 +34,6 @@ export class MapView implements AfterViewInit {
 
   private map!: maplibregl.Map;
   private markers: { type: string; marker: maplibregl.Marker }[] = [];
-  private isMapInitialized = false;
   private alreadyBooked = false;
   private role!: string;
 
@@ -43,6 +42,7 @@ export class MapView implements AfterViewInit {
     private rideService: RideService,
     private authService: AuthService,
     private route: ActivatedRoute,
+    private router: Router,
     @Inject(PLATFORM_ID) private platformId: object
   ) {}
 
@@ -60,6 +60,10 @@ export class MapView implements AfterViewInit {
         this.rideService.getRideById(rideId).subscribe((ride) => {
           if (ride) {
             this.alreadyBooked = true;
+            if (ride.status === 'CANCELLED' && this.role === 'user') {
+              this.alreadyBooked = false;
+              this.router.navigate(['/user']);
+            }
             const rideLocations = this.rideService.getRideLocations();
             if (rideLocations) {
               this.pickupLocation = rideLocations.pickupLocation;
@@ -88,7 +92,6 @@ export class MapView implements AfterViewInit {
     });
 
     this.map.on('load', () => {
-      this.isMapInitialized = true;
       this.renderMarkers();
     });
 

@@ -48,22 +48,6 @@ export class UserService {
       );
   }
 
-  // getUserById(userId: string): Observable<User> {
-  //   console.log('Fetching user by ID:', userId);
-
-  //   return this.http.get<User[]>(this.userUrl).pipe(
-  //     map((users) => {
-  //       const user = users.find((u) => u.userId === userId);
-  //       if (user) {
-  //         return user;
-  //       } else {
-  //         console.error('User not found with ID:', userId);
-  //         throw new Error('User not found');
-  //       }
-  //     })
-  //   );
-  // }
-
   getUserById(userId: string): Observable<User> {
     console.log('Fetching user by ID:', userId);
 
@@ -103,10 +87,6 @@ export class UserService {
     return this.user.asObservable();
   }
 
-  // generateCode(): string {
-  //   return Math.floor(1000 + Math.random() * 9000).toString();
-  // }
-
   setUser(user: User): void {
     localStorage.setItem('user', JSON.stringify(user));
     this.user.next(user);
@@ -115,10 +95,6 @@ export class UserService {
   getUserCode(): Observable<number> {
     return this.user.pipe(map((user) => user.code || 0));
   }
-
-  // generateUniqueId(): string {
-  //   return 'user-' + Math.random().toString(36).substr(2, 9);
-  // }
 
   getUserId(): string {
     return this.user.value.userId || '';
@@ -153,24 +129,7 @@ export class UserService {
       );
   }
 
-  ///need change once start backend this to be in user service.ts
-
   validateCode(code: string, userId: string): Observable<ResponseStatus> {
-    // const userData = this.http.get<User[]>(this.userUrl);
-    // const userCode = userData.pipe(
-    //   map((users) => {
-    //     const user = users.find(
-    //       (u) => u.userId === userId && u.code === parseInt(code)
-    //     );
-    //     if (user) {
-    //       return { status: 'success', message: 'Code verified successfully.' };
-    //     } else {
-    //       return { status: 'error', message: 'Invalid Code.' };
-    //     }
-    //   })
-    // );
-    // return userCode;
-
     return this.http
       .get<{ status: string; message: string }>(
         `http://localhost:8085/api/users/verify-otp/${userId}/${code}`
@@ -193,20 +152,6 @@ export class UserService {
       );
   }
 
-  // getUserByAppId(userId: string): Observable<User> {
-  //   console.log('Fetching user by app ID:', userId);
-  //   return this.http.get<User[]>(`${this.userUrl}?userId=${userId}`).pipe(
-  //     map((users) => {
-  //       if (users.length > 0) {
-  //         return users[0];
-  //       } else {
-  //         console.error('User not found with app ID:', userId);
-  //         throw new Error('User not found');
-  //       }
-  //     })
-  //   );
-  // }
-
   updateUserDetails(userId: string, user: User): Observable<ResponseStatus> {
     console.log('Updating user details:', user, userId);
 
@@ -226,7 +171,6 @@ export class UserService {
           )
           .pipe(
             tap(() => {
-              // Update the local user object with the new details
               this.setUser({
                 ...existingUser,
                 ...user,
@@ -267,7 +211,6 @@ export class UserService {
           });
         }
 
-        // We use existingUser.id here because that's the ID the backend uses.
         return this.http
           .delete(`http://localhost:8082/api/auth/delete/${existingUser.email}`)
           .pipe(
