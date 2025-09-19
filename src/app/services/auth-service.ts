@@ -141,4 +141,32 @@ export class AuthService {
         })
       );
   }
+
+  resetPassword(
+    formData: Partial<{
+      email: string | null;
+      newPassword: string | null;
+      confirmPassword: string | null;
+    }>
+  ) {
+    return this.http
+      .put<{ status: string; message: string }>(
+        'http://localhost:8082/api/auth/forgot-password',
+        formData
+      )
+      .pipe(
+        tap((res) => console.log('resetPassword response:', res)),
+        map((res) => {
+          if (res.status === 'success') {
+            return res;
+          } else {
+            throw new Error(res.message);
+          }
+        }),
+        catchError((error) => {
+          console.error('Error in resetPassword:', error);
+          throw error;
+        })
+      );
+  }
 }
