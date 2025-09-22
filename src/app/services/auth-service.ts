@@ -20,6 +20,8 @@ export class AuthService {
   userRole$ = this.userRoleSubject.asObservable();
   isLoginPage$ = this.isLoginPageSubject.asObservable();
 
+  private authUrl = 'http://localhost:8088/api/auth';
+
   constructor(
     private router: Router,
     private http: HttpClient,
@@ -101,7 +103,7 @@ export class AuthService {
     };
 
     return this.http
-      .post<any>('http://localhost:8082/api/auth/login', { email, password })
+      .post<any>(`${this.authUrl}/login`, { email, password })
       .pipe(
         tap((res) => console.log('Login response:', res)),
         switchMap((res) => {
@@ -142,17 +144,11 @@ export class AuthService {
       );
   }
 
-  resetPassword(
-    formData: Partial<{
-      email: string | null;
-      newPassword: string | null;
-      confirmPassword: string | null;
-    }>
-  ) {
+  resetPassword(email: string, newPassword: string) {
     return this.http
       .put<{ status: string; message: string }>(
-        'http://localhost:8082/api/auth/forgot-password',
-        formData
+        `${this.authUrl}/forgot-password`,
+        { email, newPassword }
       )
       .pipe(
         tap((res) => console.log('resetPassword response:', res)),

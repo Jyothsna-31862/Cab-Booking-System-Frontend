@@ -9,8 +9,8 @@ import { ResponseStatus } from '../models/response-status';
   providedIn: 'root',
 })
 export class DriverService {
-  private baseUrl = 'http://localhost:8081/api/drivers';
-  private authUrl = 'http://localhost:8082/api/auth';
+  private baseUrl = 'http://localhost:8088/api/drivers';
+  private authUrl = 'http://localhost:8088/api/auth';
 
   private driver = new BehaviorSubject<Driver>({
     driverId: '',

@@ -84,32 +84,41 @@ export class ForgotPassword {
     if (this.checkValidations()) {
       const formData = this.forgotPasswordForm.value;
       console.log('Form submitted successfully', formData);
-      this.authService.resetPassword(formData).subscribe(
-        (response) => {
-          if (response.status === 'success') {
-            console.log('Password reset successful', response);
-            this.messageService.add({
-              severity: 'success',
-              summary: response.status,
-              detail: response.message,
-            });
-            this.forgotPasswordForm.reset();
-            setTimeout(() => {
-              this.router.navigate(['auth/login']);
-            }, 2000);
-          } else {
-            console.error('Password reset failed', response);
-            this.messageService.add({
-              severity: 'error',
-              summary: response.status,
-              detail: response.message,
-            });
+      if (!formData.email || !formData.newPassword) {
+        console.error('Email or New Password is missing');
+        return;
+      }
+      this.authService
+        .resetPassword(formData.email, formData.newPassword)
+        .subscribe(
+          (response) => {
+            if (response.status === 'success') {
+              console.log('Password reset successful', response);
+
+              this.forgotPasswordForm.reset();
+              setTimeout(() => {
+                this.messageService.add({
+                  severity: 'success',
+                  summary: response.status,
+                  detail: response.message,
+                });
+                this.router.navigate(['auth/login']);
+              }, 2000);
+            } else {
+              console.error('Password reset failed', response);
+              setTimeout(() => {
+                this.messageService.add({
+                  severity: 'error',
+                  summary: response.status,
+                  detail: response.message,
+                });
+              }, 2000);
+            }
+          },
+          (error) => {
+            console.error('Error resetting password', error);
           }
-        },
-        (error) => {
-          console.error('Error resetting password', error);
-        }
-      );
+        );
 
       this.forgotPasswordForm.reset();
     } else {

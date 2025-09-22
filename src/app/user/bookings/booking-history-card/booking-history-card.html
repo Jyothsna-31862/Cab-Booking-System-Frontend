@@ -1,9 +1,9 @@
 <div
   class="card ride-mini-card border-2 shadow-sm mb-3 cursor-pointer p-4 w-100"
   [ngClass]="{
-    'border-success': ride.status === 'completed',
+    'border-success': ride.status === 'COMPLETED',
     'border-info': ride.status === 'PENDING',
-    'border-danger': ride.status === 'cancelled'
+    'border-danger': ride.status === 'CANCELLED'
   }"
 >
   <div
@@ -36,7 +36,7 @@
           label="View on Map"
           icon="pi pi-map"
           (click)="openMap(ride.rideId || '')"
-          [disabled]="ride.status === 'cancelled'"
+          [disabled]="ride.status === 'CANCELLED'"
           styleClass="p-button-sm p-button-info"
         ></p-button>
 
@@ -45,7 +45,7 @@
           icon="pi pi-star"
           (click)="openRating(ride.rideId || '', ride.driverId || '', $event)"
           styleClass="p-button-sm p-button-info"
-          [disabled]="ride.status !== 'completed'"
+          [disabled]="ride.status !== 'COMPLETED'"
         ></p-button>
       </div>
     </div>

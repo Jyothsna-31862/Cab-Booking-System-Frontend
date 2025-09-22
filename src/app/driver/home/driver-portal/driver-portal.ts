@@ -48,11 +48,10 @@ export class DriverPortal implements OnInit, OnDestroy {
     isAvailable: false,
     role: 'string',
   };
-  isOnline = false; // Initialize to false to match driverData.isAvailable
+  isOnline = false;
   showRideRequestModalFlag = false;
   currentRideRequest: any = null;
 
-  // Driver statistics
   driverStats = {
     totalRides: 0,
     completedRides: 0,
@@ -194,7 +193,7 @@ export class DriverPortal implements OnInit, OnDestroy {
 
   checkForNewRequests(): void {
     this.rideRequestSubscription = this.rideService
-      .getPendingRideRequests()
+      .getAcceptedRides(this.driverService.getDriverId())
       .subscribe({
         next: (requests) => {
           if (requests && requests.length > 0) {
@@ -274,7 +273,7 @@ export class DriverPortal implements OnInit, OnDestroy {
         const rideId = this.currentRideRequest.rideId;
 
         this.rideService
-          .acceptRideRequest(this.currentRideRequest.rideId, driverId)
+          .acceptRideRequest(this.currentRideRequest.rideId)
           .subscribe({
             next: (response) => {
               console.log(

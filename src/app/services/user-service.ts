@@ -24,56 +24,49 @@ export class UserService {
     gender: '',
   });
 
-  private userUrl = 'http://localhost:3000/users';
-  private baseUrl = 'http://localhost:3000';
+  private userUrl = 'http://localhost:8088/api/users';
+  private registerUrl = 'http://localhost:8088/api/auth/register-user';
 
   registerUser(user: User): Observable<ResponseStatus> {
-    return this.http
-      .post<ResponseStatus>(
-        'http://localhost:8082/api/auth/register-user',
-        user
-      )
-      .pipe(
-        tap((response) => console.log('Raw response from backend:', response)),
-        map((response) => ({
+    return this.http.post<ResponseStatus>(this.registerUrl, user).pipe(
+      tap((response) => console.log('Raw response from backend:', response)),
+      map((response) => ({
+        status: response.status,
+        message: response.message,
+      })),
+      catchError((response) =>
+        of({
           status: response.status,
-          message: response.message,
-        })),
-        catchError((response) =>
-          of({
-            status: response.status,
-            message: response.error.message,
-          })
-        )
-      );
+          message: response.error.message,
+        })
+      )
+    );
   }
 
   getUserById(userId: string): Observable<User> {
     console.log('Fetching user by ID:', userId);
 
-    return this.http
-      .get<User>(`http://localhost:8085/api/users/${userId}`)
-      .pipe(
-        map((response) => {
-          if (response) {
-            return response;
-          } else {
-            throw new Error('User data missing in response');
-          }
-        }),
-        tap((user) => console.log('User fetched successfully:', user)),
-        catchError((error) => {
-          console.error('Error fetching user with ID:', userId, error);
-          return of({
-            userId: '',
-            fullName: '',
-            email: '',
-            phone: '',
-            code: 0,
-            gender: '',
-          });
-        })
-      );
+    return this.http.get<User>(`${this.userUrl}/${userId}`).pipe(
+      map((response) => {
+        if (response) {
+          return response;
+        } else {
+          throw new Error('User data missing in response');
+        }
+      }),
+      tap((user) => console.log('User fetched successfully:', user)),
+      catchError((error) => {
+        console.error('Error fetching user with ID:', userId, error);
+        return of({
+          userId: '',
+          fullName: '',
+          email: '',
+          phone: '',
+          code: 0,
+          gender: '',
+        });
+      })
+    );
   }
 
   getUser(): Observable<User> {
@@ -103,18 +96,18 @@ export class UserService {
   rateDriver(
     driverId: string,
     rideId: string,
-    rating: number,
-    feedback: string
+    score: number,
+    comment: string
   ): Observable<ResponseStatus> {
     const ratingEntry = {
       driverId,
       rideId,
-      rating,
-      feedback,
+      score,
+      comment,
     };
 
     return this.http
-      .post<ResponseStatus>(`${this.baseUrl}/ratings`, ratingEntry)
+      .post<ResponseStatus>(`http://localhost:8088/api/rating`, ratingEntry)
       .pipe(
         map((response) => ({
           status: 'success',
@@ -132,7 +125,7 @@ export class UserService {
   validateCode(code: string, userId: string): Observable<ResponseStatus> {
     return this.http
       .get<{ status: string; message: string }>(
-        `http://localhost:8085/api/users/verify-otp/${userId}/${code}`
+        `${this.userUrl}/verify-otp/${userId}/${code}`
       )
       .pipe(
         map((response) => {
@@ -166,7 +159,7 @@ export class UserService {
 
         return this.http
           .put<ResponseStatus>(
-            `http://localhost:8085/api/users/update/${existingUser.userId}`,
+            `${this.userUrl}/update/${existingUser.userId}`,
             user
           )
           .pipe(
@@ -212,7 +205,7 @@ export class UserService {
         }
 
         return this.http
-          .delete(`http://localhost:8082/api/auth/delete/${existingUser.email}`)
+          .delete(`${this.userUrl}/delete/${existingUser.email}`)
           .pipe(
             map(() => ({
               status: 'success',

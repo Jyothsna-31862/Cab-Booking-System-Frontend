@@ -13,13 +13,9 @@ import { response } from 'express';
   providedIn: 'root',
 })
 export class PaymentService {
-  private paymentUrl = 'http://localhost:8084/api/payments';
+  private paymentUrl = 'http://localhost:8088/api/payments';
 
-  constructor(
-    private http: HttpClient,
-    private userService: UserService,
-    private rideService: RideService
-  ) {}
+  constructor(private http: HttpClient) {}
 
   processPayment(paymentDetails: Payment): Observable<PaymentResponse> {
     console.log(paymentDetails);

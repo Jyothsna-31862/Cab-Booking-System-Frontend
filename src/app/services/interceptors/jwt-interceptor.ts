@@ -25,14 +25,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
     token = localStorage.getItem('token') || '';
   } catch {}
 
-  const shouldAttach =
-    !!token &&
-    (req.url.startsWith('http://localhost:8081/') ||
-      req.url.startsWith('http://localhost:8082/') ||
-      req.url.startsWith('http://localhost:8083/') ||
-      req.url.startsWith('http://localhost:8084/') ||
-      req.url.startsWith('http://localhost:8085/') ||
-      req.url.startsWith('http://localhost:8086/'));
+  const shouldAttach = !!token && req.url.startsWith('http://localhost:8088/');
 
   const authReq = shouldAttach
     ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
