@@ -28,7 +28,7 @@ export class SuccessCard {
     userId: '',
     amount: 0,
     method: 'card',
-    status: 'pending',
+    status: 'PENDING',
     rideId: '',
   };
   isLoading = false;
@@ -76,41 +76,52 @@ export class SuccessCard {
   }
 
   downloadReceiptAsImage(): void {
-    if (this.receiptCardElement && this.payment) {
-      // Check if domtoimage is available
-      if (typeof domtoimage === 'undefined') {
-        console.error(
-          'dom-to-image library is not loaded. Please include it in your index.html'
-        );
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Download Failed',
-          detail:
-            'Receipt download feature requires dom-to-image library. Please contact administrator.',
-        });
-        return;
-      }
+    this.paymentService
+      .downloadPaymentReceipt(this.payment.paymentId)
+      .subscribe((blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'payment-receipt.pdf';
+        a.click();
+        window.URL.revokeObjectURL(url);
+      });
 
-      domtoimage
-        .toPng(this.receiptCardElement.nativeElement)
-        .then((dataUrl: string) => {
-          const link = document.createElement('a');
-          link.download = `receipt_${this.payment?.paymentId || 'payment'}.png`;
-          link.href = dataUrl;
-          link.click();
-        })
-        .catch((error: any) => {
-          console.error('Error generating receipt image:', error);
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Download Failed',
-            detail: 'Could not generate receipt image. Please try again later.',
-          });
-        });
-    } else {
-      console.warn(
-        'Could not find the receipt card element or payment data to download.'
-      );
-    }
+    // if (this.receiptCardElement && this.payment) {
+    //   // Check if domtoimage is available
+    //   if (typeof domtoimage === 'undefined') {
+    //     console.error(
+    //       'dom-to-image library is not loaded. Please include it in your index.html'
+    //     );
+    //     this.messageService.add({
+    //       severity: 'error',
+    //       summary: 'Download Failed',
+    //       detail:
+    //         'Receipt download feature requires dom-to-image library. Please contact administrator.',
+    //     });
+    //     return;
+    //   }
+
+    //   domtoimage
+    //     .toPng(this.receiptCardElement.nativeElement)
+    //     .then((dataUrl: string) => {
+    //       const link = document.createElement('a');
+    //       link.download = `receipt_${this.payment?.paymentId || 'payment'}.png`;
+    //       link.href = dataUrl;
+    //       link.click();
+    //     })
+    //     .catch((error: any) => {
+    //       console.error('Error generating receipt image:', error);
+    //       this.messageService.add({
+    //         severity: 'error',
+    //         summary: 'Download Failed',
+    //         detail: 'Could not generate receipt image. Please try again later.',
+    //       });
+    //     });
+    // } else {
+    //   console.warn(
+    //     'Could not find the receipt card element or payment data to download.'
+    //   );
+    // }
   }
 }

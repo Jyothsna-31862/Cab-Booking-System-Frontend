@@ -167,48 +167,50 @@ export class RideConfirm {
       return;
     }
 
-    this.rideService.cancelRideById(this.ride.rideId || '').subscribe({
-      next: () => {
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Booking Cancelled',
-          detail: 'Your booking has been cancelled.',
-        });
-        this.rideService.resetRide();
-        this.ride = {
-          pickupLocation: '',
-          dropLocation: '',
-          fare: 0,
-          distance: 0,
-          userId: '',
-          carSeater: '',
-          bookingDate: '',
-          status: 'pending',
-          bookingTime: '',
-          immediateBooking: false,
-        };
-        this.visibility = false;
-        this.cdr.detectChanges();
-        setTimeout(() => {
-          this.messageService.clear();
-          this.router.navigate(['/user']);
-        }, 2000);
-      },
-      error: (error) => {
-        console.error('Error cancelling ride:', error);
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Cancellation Failed',
-          detail: 'There was an error cancelling your booking.',
-        });
-      },
-    });
+    this.rideService
+      .cancelRideById(this.ride.rideId || '', this.selectedReason)
+      .subscribe({
+        next: () => {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Booking Cancelled',
+            detail: 'Your booking has been cancelled.',
+          });
+          this.rideService.resetRide();
+          this.ride = {
+            pickupLocation: '',
+            dropLocation: '',
+            fare: 0,
+            distance: 0,
+            userId: '',
+            carSeater: '',
+            bookingDate: '',
+            status: 'PENDING',
+            bookingTime: '',
+            immediateBooking: false,
+          };
+          this.visibility = false;
+          this.cdr.detectChanges();
+          setTimeout(() => {
+            this.messageService.clear();
+            this.router.navigate(['/user']);
+          }, 2000);
+        },
+        error: (error) => {
+          console.error('Error cancelling ride:', error);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Cancellation Failed',
+            detail: 'There was an error cancelling your booking.',
+          });
+        },
+      });
   }
 
   rateDriver() {
     setTimeout(() => {
       this.router.navigate(['/user/rating'], {
-        queryParams: { rideId: this.ride.rideId, driverId: this.driver.id },
+        queryParams: { rideId: this.ride.rideId, driverId: this.ride.driverId },
       });
     }, 1000);
   }

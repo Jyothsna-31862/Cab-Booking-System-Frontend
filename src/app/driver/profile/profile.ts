@@ -13,6 +13,7 @@ import { FileUploadModule } from 'primeng/fileupload';
 import { SideBar } from '../../components/side-bar/side-bar';
 import { DriverService } from '../../services/driver-service';
 import { Driver } from '../../models/driver';
+import { AuthService } from '../../services/auth-service';
 
 @Component({
   selector: 'app-driver-profile',
@@ -37,6 +38,7 @@ export class Profile {
   isSidebarOpen = false;
   private readonly lgBreakpoint = 1024;
   editMode = false;
+  driverId = '';
   errorMsg = '';
   genderOptions = ['Male', 'Female', 'Other'];
   carSeaterOptions = ['5', '7', '4'];
@@ -63,14 +65,17 @@ export class Profile {
   constructor(
     private messageService: MessageService,
     private driverService: DriverService,
-    private crd: ChangeDetectorRef
+    private crd: ChangeDetectorRef,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
     this.isSidebarOpen = window.innerWidth >= this.lgBreakpoint;
+
     this.driverService.getDriver().subscribe({
       next: (driver) => {
         this.driver = driver;
+        this.driverId = driver.driverId || '';
         this.updatedDriver = { ...driver };
       },
     });
@@ -151,7 +156,24 @@ export class Profile {
     return true;
   }
 
-  enableEdit(): void {
-    // Add any specific logic here if needed
+  deleteAccount() {
+    this.driverService.deleteDriver(this.driver.email).subscribe({
+      next: () => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Account Deleted',
+          detail: 'Your account has been successfully deleted.',
+        });
+        this.authService.logout();
+      },
+      error: (err) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Delete Failed',
+          detail: 'There was a problem deleting your account.',
+        });
+        console.error(err);
+      },
+    });
   }
 }

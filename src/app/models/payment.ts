@@ -1,5 +1,4 @@
 export interface Payment {
-  id?: string;
   paymentId: string;
   rideId: string;
   userId: string;

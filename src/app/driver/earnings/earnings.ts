@@ -1,4 +1,11 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  AfterViewInit,
+  ElementRef,
+  ViewChild,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SideBar } from '../../components/side-bar/side-bar';
 import { RideService } from '../../services/ride-service';
@@ -15,10 +22,10 @@ declare var Chart: any; // For Chart.js
 })
 export class Earnings implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('chartCanvas', { static: false }) chartCanvas!: ElementRef;
-  
+
   isSidebarOpen: boolean = false;
   private subscriptions = new Subscription();
-  
+
   // Dynamic earnings data
   driverStats = {
     totalRides: 0,
@@ -35,9 +42,9 @@ export class Earnings implements OnInit, OnDestroy, AfterViewInit {
     totalDistance: 0,
     completionRate: 0,
     cancellationRate: 0,
-    avgRating: 0
+    avgRating: 0,
   };
-  
+
   // Chart data
   earningsChart: any;
   chartData: any[] = [];
@@ -76,12 +83,12 @@ export class Earnings implements OnInit, OnDestroy, AfterViewInit {
         },
         error: (error) => {
           console.error('Error loading earnings data:', error);
-        }
+        },
       });
       this.subscriptions.add(statsSub);
 
       // Load detailed earnings for chart
-      const ridesSub = this.rideService.getDriverRides(driverId).subscribe({
+      const ridesSub = this.rideService.getRidesForDriver().subscribe({
         next: (rides) => {
           this.processChartData(rides);
           // Create chart after data is processed
@@ -89,7 +96,7 @@ export class Earnings implements OnInit, OnDestroy, AfterViewInit {
         },
         error: (error) => {
           console.error('Error loading rides for chart:', error);
-        }
+        },
       });
       this.subscriptions.add(ridesSub);
     }
@@ -97,7 +104,7 @@ export class Earnings implements OnInit, OnDestroy, AfterViewInit {
 
   processChartData(rides: any[]): void {
     // Process rides for last 7 days earnings chart
-    const completedRides = rides.filter(ride => ride.status === 'completed');
+    const completedRides = rides.filter((ride) => ride.status === 'completed');
     const today = new Date();
     const chartData = [];
 
@@ -107,12 +114,16 @@ export class Earnings implements OnInit, OnDestroy, AfterViewInit {
       const dateString = date.toISOString().split('T')[0]; // YYYY-MM-DD format
 
       const dayEarnings = completedRides
-        .filter(ride => ride.bookingDate === dateString)
+        .filter((ride) => ride.bookingDate === dateString)
         .reduce((sum, ride) => sum + (ride.fare || 0), 0);
 
       chartData.push({
-        date: date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
-        earnings: Math.round(dayEarnings * 100) / 100
+        date: date.toLocaleDateString('en-US', {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric',
+        }),
+        earnings: Math.round(dayEarnings * 100) / 100,
       });
     }
 
@@ -127,7 +138,7 @@ export class Earnings implements OnInit, OnDestroy, AfterViewInit {
     }
 
     const ctx = this.chartCanvas.nativeElement.getContext('2d');
-    
+
     // Simple chart implementation without external library
     this.drawSimpleChart(ctx);
   }
@@ -136,24 +147,29 @@ export class Earnings implements OnInit, OnDestroy, AfterViewInit {
     const canvas = ctx.canvas;
     canvas.width = 800;
     canvas.height = 400;
-    
+
     const padding = 50;
     const chartWidth = canvas.width - 2 * padding;
     const chartHeight = canvas.height - 2 * padding;
-    
+
     // Clear canvas
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    
+
     if (this.chartData.length === 0) {
       ctx.fillStyle = '#666';
       ctx.font = '16px Arial';
       ctx.textAlign = 'center';
-      ctx.fillText('No earnings data available', canvas.width / 2, canvas.height / 2);
+      ctx.fillText(
+        'No earnings data available',
+        canvas.width / 2,
+        canvas.height / 2
+      );
       return;
     }
 
-    const maxEarnings = Math.max(...this.chartData.map(d => d.earnings)) || 100;
+    const maxEarnings =
+      Math.max(...this.chartData.map((d) => d.earnings)) || 100;
     const stepX = chartWidth / (this.chartData.length - 1);
     const stepY = chartHeight / maxEarnings;
 
@@ -180,17 +196,17 @@ export class Earnings implements OnInit, OnDestroy, AfterViewInit {
     ctx.strokeStyle = '#4CAF50';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    
+
     this.chartData.forEach((data, index) => {
       const x = padding + stepX * index;
-      const y = canvas.height - padding - (data.earnings * stepY);
-      
+      const y = canvas.height - padding - data.earnings * stepY;
+
       if (index === 0) {
         ctx.moveTo(x, y);
       } else {
         ctx.lineTo(x, y);
       }
-      
+
       // Draw points
       ctx.fillStyle = '#4CAF50';
       ctx.beginPath();
@@ -203,13 +219,17 @@ export class Earnings implements OnInit, OnDestroy, AfterViewInit {
     ctx.fillStyle = '#666';
     ctx.font = '12px Arial';
     ctx.textAlign = 'center';
-    
+
     this.chartData.forEach((data, index) => {
       const x = padding + stepX * index;
       // Date labels
       ctx.fillText(data.date, x, canvas.height - padding + 20);
       // Earnings labels
-      ctx.fillText(`₹${data.earnings}`, x, canvas.height - padding - (data.earnings * stepY) - 10);
+      ctx.fillText(
+        `₹${data.earnings}`,
+        x,
+        canvas.height - padding - data.earnings * stepY - 10
+      );
     });
 
     // Y-axis labels
@@ -229,7 +249,10 @@ export class Earnings implements OnInit, OnDestroy, AfterViewInit {
 
   onSidebarToggle(): void {
     this.isSidebarOpen = !this.isSidebarOpen;
-    console.log('EARNINGS: onSidebarToggle called. isSidebarOpen is now:', this.isSidebarOpen);
+    console.log(
+      'EARNINGS: onSidebarToggle called. isSidebarOpen is now:',
+      this.isSidebarOpen
+    );
     document.body.style.overflow = this.isSidebarOpen ? 'hidden' : '';
   }
 }

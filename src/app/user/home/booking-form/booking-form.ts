@@ -174,7 +174,7 @@ export class BookingForm implements OnInit, OnDestroy {
         bookingTime: bookingData.bookingTime,
         carSeater: bookingData.carSeater,
         userId: '',
-        status: 'pending',
+        status: 'PENDING',
         immediateBooking: bookingData.immediateBooking,
       });
 

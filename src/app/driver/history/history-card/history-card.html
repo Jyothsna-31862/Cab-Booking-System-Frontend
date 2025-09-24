@@ -39,12 +39,14 @@
             </div>
 
             <strong>{{ ride.pickupLocation }} → {{ ride.dropLocation }}</strong>
-            <small class="text-muted">{{ ride.bookingTime }} {{ ride.bookingDate }}</small>
+            <small class="text-muted"
+              >{{ ride.bookingTime }} {{ ride.bookingDate }}</small
+            >
             <span
               class="ride-price ms-auto"
               [ngClass]="{
                 positive: ride.status === 'completed',
-                'border-info': ride.status === 'pending',
+                'border-info': ride.status === 'PENDING',
                 negative: ride.status === 'cancelled'
               }"
             >
@@ -55,12 +57,20 @@
       </div>
 
       <!-- Expanded Card (shows inline) -->
-      <div *ngIf="selectedRideIndex === i" class="card ride-full-card border-2 border-blue shadow-md mb-3">
-        <div class="card-header bg-light d-flex justify-content-between align-items-center">
-          <strong><h3 class="mb-0 text-primary ">
-            <i class="fas fa-info-circle"></i> Ride Details
-          </h3></strong>
-          <button class="btn-close" (click)="closeModal()" aria-label="Close">X
+      <div
+        *ngIf="selectedRideIndex === i"
+        class="card ride-full-card border-2 border-blue shadow-md mb-3"
+      >
+        <div
+          class="card-header bg-light d-flex justify-content-between align-items-center"
+        >
+          <strong
+            ><h3 class="mb-0 text-primary">
+              <i class="fas fa-info-circle"></i> Ride Details
+            </h3></strong
+          >
+          <button class="btn-close" (click)="closeModal()" aria-label="Close">
+            X
             <i class="fas fa-times"></i>
           </button>
         </div>
@@ -72,36 +82,41 @@
             <span class="badge bg-gradient text-white px-3 py-1 mb-3">
               {{ ride.bookingDate }} • {{ ride.bookingTime }}
             </span>
-            
+
             <ul class="list-unstyled ride-details mt-3">
               <li><strong>🛺 Pickup:</strong> {{ ride.pickupLocation }}</li>
               <li><strong>📍 Drop:</strong> {{ ride.dropLocation }}</li>
               <li><strong>📏 Distance:</strong> {{ ride.distance }} km</li>
               <li>
                 <strong>🚦 Status:</strong>
-                <span [ngClass]="{
-                  'text-success': ride.status === 'completed',
-                  'text-info': ride.status === 'pending',
-                  'text-danger': ride.status === 'cancelled'
-                }">
+                <span
+                  [ngClass]="{
+                    'text-success': ride.status === 'completed',
+                    'text-info': ride.status === 'PENDING',
+                    'text-danger': ride.status === 'cancelled'
+                  }"
+                >
                   {{ ride.status }}
                 </span>
               </li>
               <li>
                 <strong>💰 Fare:</strong>
-                <span class="ride-price" [ngClass]="{
-                  positive: ride.status === 'completed',
-                  'border-info': ride.status === 'pending',
-                  negative: ride.status === 'cancelled'
-                }">
+                <span
+                  class="ride-price"
+                  [ngClass]="{
+                    positive: ride.status === 'completed',
+                    'border-info': ride.status === 'PENDING',
+                    negative: ride.status === 'cancelled'
+                  }"
+                >
                   ₹{{ ride.fare | number : "1.2-2" }}
                 </span>
               </li>
             </ul>
           </div>
-          
+
           <div class="text-center">
-            <button 
+            <button
               class="btn btn-info d-flex align-items-center justify-content-center mx-auto"
               (click)="openMap(ride.rideId || '')"
               [disabled]="ride.status === 'cancelled'"
@@ -118,7 +133,7 @@
   <!-- Show More Button (direct redirect to history page) -->
   <div *ngIf="rideHistory.length > 4" class="text-center mt-3">
     <button class="btn btn-outline-primary btn-sm" (click)="showMor()">
-      <i class="fas fa-chevron-right"></i> 
+      <i class="fas fa-chevron-right"></i>
       View All History
     </button>
   </div>

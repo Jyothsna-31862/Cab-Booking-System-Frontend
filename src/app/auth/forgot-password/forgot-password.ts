@@ -18,6 +18,9 @@ import {
 
 import { InputMaskModule } from 'primeng/inputmask';
 import { ToastModule } from 'primeng/toast';
+import { AuthService } from '../../services/auth-service';
+import { Router } from '@angular/router';
+import { MessageService } from 'primeng/api';
 
 @Component({
   selector: 'app-forgot-password',
@@ -41,6 +44,11 @@ import { ToastModule } from 'primeng/toast';
   styleUrl: './forgot-password.scss',
 })
 export class ForgotPassword {
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+    private messageService: MessageService
+  ) {}
   passwordErrMsg: string = '';
 
   forgotPasswordForm = new FormGroup({
@@ -76,6 +84,42 @@ export class ForgotPassword {
     if (this.checkValidations()) {
       const formData = this.forgotPasswordForm.value;
       console.log('Form submitted successfully', formData);
+      if (!formData.email || !formData.newPassword) {
+        console.error('Email or New Password is missing');
+        return;
+      }
+      this.authService
+        .resetPassword(formData.email, formData.newPassword)
+        .subscribe(
+          (response) => {
+            if (response.status === 'success') {
+              console.log('Password reset successful', response);
+
+              this.forgotPasswordForm.reset();
+              setTimeout(() => {
+                this.messageService.add({
+                  severity: 'success',
+                  summary: response.status,
+                  detail: response.message,
+                });
+                this.router.navigate(['auth/login']);
+              }, 2000);
+            } else {
+              console.error('Password reset failed', response);
+              setTimeout(() => {
+                this.messageService.add({
+                  severity: 'error',
+                  summary: response.status,
+                  detail: response.message,
+                });
+              }, 2000);
+            }
+          },
+          (error) => {
+            console.error('Error resetting password', error);
+          }
+        );
+
       this.forgotPasswordForm.reset();
     } else {
       console.error('Form is invalid or passwords do not match');

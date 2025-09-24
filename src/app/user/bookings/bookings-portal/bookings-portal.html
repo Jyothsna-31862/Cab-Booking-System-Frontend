@@ -35,9 +35,9 @@
               class="card ride-mini-card border-2 shadow-sm mb-3 cursor-pointer w-100"
               (click)="toggleRide(i)"
               [ngClass]="{
-                'border-success': ride.status === 'completed',
-                'border-info': ride.status === 'pending',
-                'border-danger text-black': ride.status === 'cancelled'
+                'border-success': ride.status === 'COMPLETED',
+                'border-info': ride.status === 'PENDING',
+                'border-danger text-black': ride.status === 'CANCELLED'
               }"
             >
               <div class="card-body d-flex flex-wrap align-items-center gap-3">
