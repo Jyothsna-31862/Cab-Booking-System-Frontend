@@ -157,7 +157,7 @@ export class Profile {
   }
 
   deleteAccount() {
-    this.driverService.deleteDriver(this.driverId).subscribe({
+    this.driverService.deleteDriver(this.driver.email).subscribe({
       next: () => {
         this.messageService.add({
           severity: 'success',

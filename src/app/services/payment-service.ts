@@ -4,10 +4,7 @@ import { PaymentResponse } from '../models/payment-response';
 import { catchError, delay, map, switchMap, tap } from 'rxjs/operators';
 import { Observable, of, throwError } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { UserService } from './user-service';
-import { RideService } from './ride-service';
 import { ResponseStatus } from '../models/response-status';
-import { response } from 'express';
 
 @Injectable({
   providedIn: 'root',
@@ -50,47 +47,23 @@ export class PaymentService {
     );
   }
 
-  private getPaymentIdByRideId(rideId: string): Observable<string> {
-    return this.http.get<Payment[]>(`${this.paymentUrl}?rideId=${rideId}`).pipe(
-      map((payments) => {
-        if (payments.length) {
-          return 'iudiffo';
-        }
-        throw new Error('Payment not found for this rideId.');
-      }),
-      catchError((error) => {
-        console.error('Error fetching payment:', error);
-        return throwError(() => new Error('Failed to find payment by rideId.'));
-      })
-    );
-  }
-
   paymentDone(rideId: string): Observable<ResponseStatus> {
-    return this.getPaymentIdByRideId(rideId).pipe(
-      switchMap((internalId) => {
-        return this.http
-          .patch<any>(`${this.paymentUrl}/${internalId}`, { status: 'done' })
-          .pipe(
-            map(() => ({
-              status: 'success',
-              message: 'Payment status updated to done.',
-            })),
-            catchError((error) => {
-              console.error('Error updating payment status:', error);
-              return of({
-                status: 'error',
-                message: 'Failed to update payment status.',
-              });
-            })
-          );
-      }),
-      catchError((error) => {
-        return of({
-          status: 'error',
-          message: error.message || 'Payment not found for ride.',
-        });
-      })
-    );
+    return this.http
+      .patch<any>(`${this.paymentUrl}/${rideId}/status`, { status: 'done' })
+      .pipe(
+        tap((response) => console.log(response, 'payment status updated')),
+        map((response) => ({
+          status: response.status,
+          message: response.message,
+        })),
+        catchError((error) => {
+          console.error('Error updating payment status:', error);
+          return of({
+            status: 'error',
+            message: 'Failed to update payment status.',
+          });
+        })
+      );
   }
 
   downloadPaymentReceipt(paymentId: string): Observable<Blob> {

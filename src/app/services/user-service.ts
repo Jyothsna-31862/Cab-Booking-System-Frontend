@@ -1,3 +1,4 @@
+import { response } from 'express';
 import { User } from './../models/user';
 import { ResponseStatus } from './../models/response-status';
 import { HttpClient } from '@angular/common/http';
@@ -106,9 +107,12 @@ export class UserService {
       comment,
     };
 
+    console.log('Submitting rating entry:', ratingEntry);
+
     return this.http
-      .post<ResponseStatus>(`http://localhost:8088/api/rating`, ratingEntry)
+      .post<ResponseStatus>(`http://localhost:8088/api/ratings`, ratingEntry)
       .pipe(
+        tap((response) => console.log('Rating response:', response)),
         map((response) => ({
           status: 'success',
           message: 'Rating submitted successfully.',

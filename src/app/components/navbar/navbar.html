@@ -132,7 +132,7 @@
           label="Account"
           icon="pi pi-user"
           class="w-full"
-          routerLink="/user-profile"
+          [routerLink]="role === 'driver' ? '/driver/profile' : '/user-profile'"
           routerLinkActive="active"
           outlined
           styleClass="p-button-info"

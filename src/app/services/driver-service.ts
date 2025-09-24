@@ -110,8 +110,8 @@ export class DriverService {
     );
   }
 
-  deleteDriver(driverId: string): Observable<any> {
-    return this.http.delete<any>(`${this.baseUrl}/${driverId}`).pipe(
+  deleteDriver(email: string): Observable<any> {
+    return this.http.delete<any>(`${this.authUrl}/delete/${email}`).pipe(
       tap((res) => console.log('Driver deleted', res)),
       catchError((error) => {
         console.log('Failed to delete driver', error);

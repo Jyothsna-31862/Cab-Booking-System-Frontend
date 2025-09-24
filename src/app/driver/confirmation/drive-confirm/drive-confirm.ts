@@ -230,11 +230,14 @@ export class DriveConfirm {
         if (response.status === 'success') {
           this.rideDetails.status = 'COMPLETED';
           this.isRideOngoing = false;
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Payment Successful',
-            detail: 'Payment and ride status updated successfully!',
-          });
+          setTimeout(() => {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'Payment Successful',
+              detail: 'Payment and ride status updated successfully!',
+            });
+            this.router.navigate(['/driver']);
+          }, 2000);
         } else {
           this.messageService.add({
             severity: 'error',
