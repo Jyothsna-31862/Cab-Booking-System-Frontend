@@ -140,30 +140,21 @@ export class RegisterUser {
     };
     this.userService.registerUser(this.newUser).subscribe({
       next: (response) => {
-        if (response.status === 'success') {
-          setTimeout(() => {
-            this.loadingService.hide();
-            this.messageService.add({
-              severity: 'success',
-              summary: 'You have been registered successfully!',
-              detail: response.message,
-            });
-          }, 1000);
-
+        this.userForm.reset();
+        this.messageService.add({
+          severity: 'success',
+          summary: 'You have been registered successfully!',
+          detail: response.message,
+        });
+        this.loadingService.hide();
+        setTimeout(() => {
           this.router.navigate(['auth/login']);
-        } else {
-          setTimeout(() => {
-            this.loadingService.hide();
-            this.messageService.add({
-              severity: 'error',
-              summary: 'Registration failed. Please try again.',
-              detail: response.message,
-            });
-          }, 1000);
-        }
+        }, 1000);
       },
       error: (err) => {
         console.error('Registration error:', err);
+        this.userForm.reset();
+        this.loadingService.hide();
         this.messageService.add({
           severity: err.status,
           summary: err.message,
@@ -171,7 +162,5 @@ export class RegisterUser {
         });
       },
     });
-    this.messageService.clear();
-    this.userForm.reset();
   }
 }

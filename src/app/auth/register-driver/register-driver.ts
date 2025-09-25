@@ -178,33 +178,20 @@ export class RegisterDriver {
 
     this.driverService.registerDriver(this.newDriver).subscribe({
       next: (response) => {
-        if (response.status === 'success') {
-          setTimeout(() => {
-            this.loadingService.hide();
-            this.messageService.add({
-              severity: 'success',
-              summary: response.message,
-              detail: 'You have been successfully registered as a driver!',
-            });
-          }, 1000);
-
+        this.loadingService.hide();
+        this.messageService.add({
+          severity: 'success',
+          summary: response.message,
+          detail: 'You have been successfully registered as a driver!',
+        });
+        setTimeout(() => {
           this.router.navigate(['/auth/login']);
-          this.messageService.clear();
-          this.driverForm.reset();
-        } else {
-          setTimeout(() => {
-            this.loadingService.hide();
-            this.messageService.add({
-              severity: 'error',
-              summary: response.message,
-              detail:
-                response.message || 'Registration failed. Please try again.',
-            });
-          }, 1000);
-        }
+        }, 1000);
+        this.driverForm.reset();
       },
       error: (err) => {
         console.error('Registration error:', err);
+        this.loadingService.hide();
         this.messageService.add({
           severity: 'error',
           summary: 'Registration Failed',
@@ -212,7 +199,6 @@ export class RegisterDriver {
         });
       },
     });
-    this.messageService.clear();
     this.driverForm.reset();
   }
 }

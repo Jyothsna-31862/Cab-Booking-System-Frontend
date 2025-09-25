@@ -109,7 +109,7 @@ export class Login implements OnDestroy {
       error: (err) => {
         console.error('Login error:', err);
         this.messageService.add({
-          severity: 'error',
+          severity: err.error?.status || 'error',
           summary: 'Login Failed',
           detail: err.error?.message || 'An unexpected error occurred.',
         });

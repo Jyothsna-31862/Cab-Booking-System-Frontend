@@ -14,19 +14,19 @@ export class PaymentService {
 
   constructor(private http: HttpClient) {}
 
-  processPayment(paymentDetails: Payment): Observable<PaymentResponse> {
-    console.log(paymentDetails);
-    return this.http.post<any>(this.paymentUrl, paymentDetails).pipe(
-      tap((response) => console.log(response, 'payment response')),
-      map((response) => {
-        return {
-          status: response?.status ?? 'unknown',
-          message: response?.message ?? 'No message provided',
-          transactionId: response?.data?.paymentId ?? 'gddkdk',
-        } as PaymentResponse;
-      })
-    );
-  }
+  // processPayment(paymentDetails: Payment): Observable<PaymentResponse> {
+  //   console.log(paymentDetails);
+  //   return this.http.post<any>(this.paymentUrl, paymentDetails).pipe(
+  //     tap((response) => console.log(response, 'payment response')),
+  //     map((response) => {
+  //       return {
+  //         status: response?.status ?? 'unknown',
+  //         message: response?.message ?? 'No message provided',
+  //         transactionId: response?.data?.paymentId ?? 'gddkdk',
+  //       } as PaymentResponse;
+  //     })
+  //   );
+  // }
 
   getPaymentById(id: string): Observable<Payment> {
     console.log('Fetching payment with ID:', id);
@@ -47,22 +47,57 @@ export class PaymentService {
     );
   }
 
+  // paymentDone(rideId: string): Observable<ResponseStatus> {
+  //   return this.http
+  //     .patch<any>(`${this.paymentUrl}/${rideId}/status`, { status: 'done' })
+  //     .pipe(
+  //       tap((response) => console.log(response, 'payment status updated')),
+  //       map((response) => ({
+  //         status: response.status,
+  //         message: response.message,
+  //       })),
+  //       catchError((error) => {
+  //         console.error('Error updating payment status:', error);
+  //         return of({
+  //           status: 'error',
+  //           message: 'Failed to update payment status.',
+  //         });
+  //       })
+  //     );
+  // }
+
+  processPayment(paymentDetails: Payment): Observable<PaymentResponse> {
+    return this.http.post<any>(this.paymentUrl, paymentDetails).pipe(
+      map((response) => ({
+        status: response?.status ?? 'success',
+        message: response?.message ?? 'Payment processed.',
+        transactionId: response?.data?.paymentId ?? response?.paymentId ?? '',
+      })),
+      catchError((error) =>
+        of({
+          status: 'error',
+          message: error?.error?.message ?? 'Payment failed.',
+          transactionId: '',
+        })
+      )
+    );
+  }
+
   paymentDone(rideId: string): Observable<ResponseStatus> {
     return this.http
       .patch<any>(`${this.paymentUrl}/${rideId}/status`, { status: 'done' })
       .pipe(
-        tap((response) => console.log(response, 'payment status updated')),
         map((response) => ({
-          status: response.status,
-          message: response.message,
+          status: response?.status ?? 'success',
+          message: response?.message ?? 'Payment status updated to done.',
         })),
-        catchError((error) => {
-          console.error('Error updating payment status:', error);
-          return of({
+        catchError((error) =>
+          of({
             status: 'error',
-            message: 'Failed to update payment status.',
-          });
-        })
+            message:
+              error?.error?.message ?? 'Failed to update payment status.',
+          })
+        )
       );
   }
 

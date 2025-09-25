@@ -28,17 +28,33 @@ export class UserService {
   private userUrl = 'http://localhost:8088/api/users';
   private registerUrl = 'http://localhost:8088/api/auth/register-user';
 
+  // registerUser(user: User): Observable<ResponseStatus> {
+  //   return this.http.post<ResponseStatus>(this.registerUrl, user).pipe(
+  //     tap((response) => console.log('Raw response from backend:', response)),
+  //     map((response) => ({
+  //       status: response.status,
+  //       message: response.message,
+  //     })),
+  //     catchError((response) =>
+  //       of({
+  //         status: response.status,
+  //         message: response.error.message,
+  //       })
+  //     )
+  //   );
+  // }
+
   registerUser(user: User): Observable<ResponseStatus> {
-    return this.http.post<ResponseStatus>(this.registerUrl, user).pipe(
+    return this.http.post<any>(this.registerUrl, user).pipe(
       tap((response) => console.log('Raw response from backend:', response)),
       map((response) => ({
-        status: response.status,
-        message: response.message,
+        status: response?.status ?? 'success',
+        message: response?.message ?? 'User registered successfully.',
       })),
-      catchError((response) =>
+      catchError((error) =>
         of({
-          status: response.status,
-          message: response.error.message,
+          status: 'error',
+          message: error?.error?.message ?? 'User registration failed.',
         })
       )
     );
@@ -94,139 +110,246 @@ export class UserService {
     return this.user.value.userId || '';
   }
 
+  // rateDriver(
+  //   driverId: string,
+  //   rideId: string,
+  //   score: number,
+  //   comment: string
+  // ): Observable<ResponseStatus> {
+  //   const ratingEntry = {
+  //     driverId,
+  //     rideId,
+  //     score,
+  //     comment,
+  //   };
+
+  //   console.log('Submitting rating entry:', ratingEntry);
+
+  //   return this.http
+  //     .post<ResponseStatus>(`http://localhost:8088/api/ratings`, ratingEntry)
+  //     .pipe(
+  //       tap((response) => console.log('Rating response:', response)),
+  //       map((response) => ({
+  //         status: 'success',
+  //         message: 'Rating submitted successfully.',
+  //       })),
+  //       catchError(() =>
+  //         of({
+  //           status: 'error',
+  //           message: 'Failed to submit rating. Please try again later.',
+  //         })
+  //       )
+  //     );
+  // }
+
   rateDriver(
+    userId: string,
     driverId: string,
     rideId: string,
     score: number,
     comment: string
   ): Observable<ResponseStatus> {
-    const ratingEntry = {
-      driverId,
-      rideId,
-      score,
-      comment,
-    };
-
-    console.log('Submitting rating entry:', ratingEntry);
-
+    const ratingEntry = { userId, driverId, rideId, score, comment };
     return this.http
-      .post<ResponseStatus>(`http://localhost:8088/api/ratings`, ratingEntry)
+      .post<any>(`http://localhost:8088/api/ratings`, ratingEntry)
       .pipe(
-        tap((response) => console.log('Rating response:', response)),
         map((response) => ({
-          status: 'success',
-          message: 'Rating submitted successfully.',
+          status: response?.status ?? 'success',
+          message: response?.message ?? 'Rating submitted successfully.',
         })),
-        catchError(() =>
+        catchError((error) =>
           of({
             status: 'error',
-            message: 'Failed to submit rating. Please try again later.',
+            message:
+              error?.error?.message ??
+              'Failed to submit rating. Please try again later.',
           })
         )
       );
   }
 
+  // validateCode(code: string, userId: string): Observable<ResponseStatus> {
+  //   return this.http
+  //     .get<{ status: string; message: string }>(
+  //       `${this.userUrl}/verify-otp/${userId}/${code}`
+  //     )
+  //     .pipe(
+  //       map((response) => {
+  //         if (response) {
+  //           return {
+  //             status: 'success',
+  //             message: 'Code verified successfully.',
+  //           };
+  //         } else {
+  //           return { status: 'error', message: 'Invalid Code.' };
+  //         }
+  //       }),
+  //       catchError((error) => {
+  //         console.error('Error verifying code:', error);
+  //         return of({ status: 'error', message: 'Error verifying code.' });
+  //       })
+  //     );
+  // }
+
   validateCode(code: string, userId: string): Observable<ResponseStatus> {
     return this.http
-      .get<{ status: string; message: string }>(
-        `${this.userUrl}/verify-otp/${userId}/${code}`
-      )
+      .get<any>(`${this.userUrl}/verify-otp/${userId}/${code}`)
       .pipe(
-        map((response) => {
-          if (response) {
-            return {
-              status: 'success',
-              message: 'Code verified successfully.',
-            };
-          } else {
-            return { status: 'error', message: 'Invalid Code.' };
-          }
-        }),
-        catchError((error) => {
-          console.error('Error verifying code:', error);
-          return of({ status: 'error', message: 'Error verifying code.' });
-        })
+        map((response) => ({
+          status: response?.status ?? 'success',
+          message: response?.message ?? 'Code verified successfully.',
+        })),
+        catchError((error) =>
+          of({
+            status: 'error',
+            message: error?.error?.message ?? 'Error verifying code.',
+          })
+        )
       );
   }
 
-  updateUserDetails(userId: string, user: User): Observable<ResponseStatus> {
-    console.log('Updating user details:', user, userId);
+  // updateUserDetails(userId: string, user: User): Observable<ResponseStatus> {
+  //   console.log('Updating user details:', user, userId);
 
+  //   return this.getUserById(userId).pipe(
+  //     switchMap((existingUser) => {
+  //       if (!existingUser || !existingUser.userId) {
+  //         return of({
+  //           status: 'error',
+  //           message: 'User not found.',
+  //         });
+  //       }
+
+  //       return this.http
+  //         .put<ResponseStatus>(
+  //           `${this.userUrl}/update/${existingUser.userId}`,
+  //           user
+  //         )
+  //         .pipe(
+  //           tap(() => {
+  //             this.setUser({
+  //               ...existingUser,
+  //               ...user,
+  //             });
+  //           }),
+  //           map(() => {
+  //             return {
+  //               status: 'success',
+  //               message: 'User details updated successfully.',
+  //             };
+  //           }),
+  //           catchError(() =>
+  //             of({
+  //               status: 'error',
+  //               message: 'Failed to update user details.',
+  //             })
+  //           )
+  //         );
+  //     }),
+  //     catchError(() =>
+  //       of({
+  //         status: 'error',
+  //         message: 'Failed to fetch user for update.',
+  //       })
+  //     )
+  //   );
+  // }
+
+  // deleteUser(userId: string): Observable<ResponseStatus> {
+  //   console.log('Deleting user:', userId);
+
+  //   return this.getUserById(userId).pipe(
+  //     switchMap((existingUser) => {
+  //       if (!existingUser || !existingUser.userId) {
+  //         return of({
+  //           status: 'error',
+  //           message: 'User not found.',
+  //         });
+  //       }
+
+  //       return this.http
+  //         .delete(`${this.userUrl}/delete/${existingUser.email}`)
+  //         .pipe(
+  //           map(() => ({
+  //             status: 'success',
+  //             message: 'User deleted successfully.',
+  //           })),
+  //           catchError(() =>
+  //             of({
+  //               status: 'error',
+  //               message: 'Failed to delete user.',
+  //             })
+  //           )
+  //         );
+  //     }),
+  //     catchError(() =>
+  //       of({
+  //         status: 'error',
+  //         message: 'Failed to fetch user for deletion.',
+  //       })
+  //     )
+  //   );
+  // }
+
+  updateUserDetails(userId: string, user: User): Observable<ResponseStatus> {
     return this.getUserById(userId).pipe(
       switchMap((existingUser) => {
-        if (!existingUser || !existingUser.userId) {
-          return of({
-            status: 'error',
-            message: 'User not found.',
-          });
+        if (!existingUser?.userId) {
+          return of({ status: 'error', message: 'User not found.' });
         }
-
         return this.http
-          .put<ResponseStatus>(
-            `${this.userUrl}/update/${existingUser.userId}`,
-            user
-          )
+          .put<any>(`${this.userUrl}/update/${existingUser.userId}`, user)
           .pipe(
-            tap(() => {
-              this.setUser({
-                ...existingUser,
-                ...user,
-              });
-            }),
-            map(() => {
-              return {
-                status: 'success',
-                message: 'User details updated successfully.',
-              };
-            }),
-            catchError(() =>
+            tap(() => this.setUser({ ...existingUser, ...user })),
+            map((response) => ({
+              status: response?.status ?? 'success',
+              message:
+                response?.message ?? 'User details updated successfully.',
+            })),
+            catchError((error) =>
               of({
                 status: 'error',
-                message: 'Failed to update user details.',
+                message:
+                  error?.error?.message ?? 'Failed to update user details.',
               })
             )
           );
       }),
-      catchError(() =>
+      catchError((error) =>
         of({
           status: 'error',
-          message: 'Failed to fetch user for update.',
+          message: error?.error?.message ?? 'Failed to fetch user for update.',
         })
       )
     );
   }
 
   deleteUser(userId: string): Observable<ResponseStatus> {
-    console.log('Deleting user:', userId);
-
     return this.getUserById(userId).pipe(
       switchMap((existingUser) => {
-        if (!existingUser || !existingUser.userId) {
-          return of({
-            status: 'error',
-            message: 'User not found.',
-          });
+        if (!existingUser?.userId) {
+          return of({ status: 'error', message: 'User not found.' });
         }
-
         return this.http
-          .delete(`${this.userUrl}/delete/${existingUser.email}`)
+          .delete<any>(`${this.userUrl}/delete/${existingUser.email}`)
           .pipe(
-            map(() => ({
-              status: 'success',
-              message: 'User deleted successfully.',
+            map((response) => ({
+              status: response?.status ?? 'success',
+              message: response?.message ?? 'User deleted successfully.',
             })),
-            catchError(() =>
+            catchError((error) =>
               of({
                 status: 'error',
-                message: 'Failed to delete user.',
+                message: error?.error?.message ?? 'Failed to delete user.',
               })
             )
           );
       }),
-      catchError(() =>
+      catchError((error) =>
         of({
           status: 'error',
-          message: 'Failed to fetch user for deletion.',
+          message:
+            error?.error?.message ?? 'Failed to fetch user for deletion.',
         })
       )
     );

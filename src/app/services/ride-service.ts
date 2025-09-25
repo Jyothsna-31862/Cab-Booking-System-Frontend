@@ -150,43 +150,79 @@ export class RideService {
       );
   }
 
+  // bookRide(ride: Ride): Observable<ResponseStatus> {
+  //   return this.driverService.getAvailableDriverId(ride.carSeater).pipe(
+  //     switchMap((driverId) => {
+  //       if (!driverId) {
+  //         return of({
+  //           status: 'error',
+  //           message: 'No available driver found',
+  //         });
+  //       }
+
+  //       const completeRide: Ride = {
+  //         ...ride,
+  //         driverId,
+  //         userId: this.userService.getUserId(),
+  //       };
+
+  //       console.log('Ride ready to set with driverId:', driverId);
+  //       this.setRide(completeRide);
+
+  //       return this.http
+  //         .post<Ride>(`${this.baseUrl}rides/book`, completeRide)
+  //         .pipe(
+  //           tap((response) => {
+  //             console.log('Raw response from backend:', response);
+  //             this.setRide(response);
+  //           }),
+  //           map(() => ({
+  //             status: 'success',
+  //             message: 'Ride booked successfully.',
+  //           })),
+  //           catchError((error) => {
+  //             console.error('Error booking ride:', error);
+  //             return of({
+  //               status: 'error',
+  //               message: 'Failed to book ride.',
+  //             });
+  //           })
+  //         );
+  //     })
+  //   );
+  // }
+
   bookRide(ride: Ride): Observable<ResponseStatus> {
     return this.driverService.getAvailableDriverId(ride.carSeater).pipe(
       switchMap((driverId) => {
         if (!driverId) {
-          return of({
-            status: 'error',
-            message: 'No available driver found',
-          });
+          return of({ status: 'error', message: 'No available driver found' });
         }
-
         const completeRide: Ride = {
           ...ride,
           driverId,
           userId: this.userService.getUserId(),
         };
-
-        console.log('Ride ready to set with driverId:', driverId);
         this.setRide(completeRide);
-
         return this.http
-          .post<Ride>(`${this.baseUrl}rides/book`, completeRide)
+          .post<any>(`${this.baseUrl}rides/book`, completeRide)
           .pipe(
             tap((response) => {
               console.log('Raw response from backend:', response);
-              this.setRide(response);
+              // if (response) {
+              //   this.setRide(response);
+              // }
             }),
-            map(() => ({
-              status: 'success',
-              message: 'Ride booked successfully.',
+            map((response) => ({
+              status: response?.status ?? 'success',
+              message: response?.message ?? 'Ride booked successfully.',
             })),
-            catchError((error) => {
-              console.error('Error booking ride:', error);
-              return of({
+            catchError((error) =>
+              of({
                 status: 'error',
-                message: 'Failed to book ride.',
-              });
-            })
+                message: error?.error?.message ?? 'Failed to book ride.',
+              })
+            )
           );
       })
     );
@@ -260,129 +296,44 @@ export class RideService {
       );
   }
 
+  // acceptRideRequest(rideId: string): Observable<ResponseStatus> {
+  //   return this.http
+  //     .patch<ResponseStatus>(`${this.baseUrl}rides/status/${rideId}`, {
+  //       status: 'ONGOING',
+  //     })
+  //     .pipe(
+  //       tap((response) => console.log('Accept ride response:', response)),
+  //       map(() => ({
+  //         status: 'success',
+  //         message: 'Ride accepted successfully.',
+  //       })),
+  //       catchError((error) => {
+  //         console.error('Error accepting ride:', error);
+  //         return of({
+  //           status: 'error',
+  //           message: 'Failed to accept ride.',
+  //         });
+  //       })
+  //     );
+  // }
+
   acceptRideRequest(rideId: string): Observable<ResponseStatus> {
     return this.http
-      .patch<ResponseStatus>(`${this.baseUrl}rides/status/${rideId}`, {
+      .patch<any>(`${this.baseUrl}rides/status/${rideId}`, {
         status: 'ONGOING',
       })
       .pipe(
         tap((response) => console.log('Accept ride response:', response)),
-        map(() => ({
-          status: 'success',
-          message: 'Ride accepted successfully.',
-        })),
-        catchError((error) => {
-          console.error('Error accepting ride:', error);
-          return of({
-            status: 'error',
-            message: 'Failed to accept ride.',
-          });
-        })
-      );
-  }
-
-  startRide(rideId: string): Observable<ResponseStatus> {
-    return this.http
-      .patch<ResponseStatus>(`${this.baseUrl}rides/status/${rideId}`, {
-        status: 'ONGOING',
-      })
-      .pipe(
-        tap((response) => console.log('Start ride response:', response)),
         map((response) => ({
-          status: 'success',
-          message: 'Ride started successfully.',
+          status: response?.status ?? 'success',
+          message: response?.message ?? 'Ride accepted successfully.',
         })),
-        catchError((error) => {
-          console.error('Error starting ride:', error);
-          return of({
+        catchError((error) =>
+          of({
             status: 'error',
-            message: 'Failed to start ride.',
-          });
-        })
-      );
-  }
-
-  endRide(rideId: string): Observable<ResponseStatus> {
-    return this.http
-      .patch<ResponseStatus>(`${this.baseUrl}rides/status/${rideId}`, {
-        status: 'COMPLETED',
-      })
-      .pipe(
-        tap((response) => console.log('End ride response:', response)),
-        map((response) => ({
-          status: 'success',
-          message: 'Ride started successfully.',
-        })),
-        catchError((error) => {
-          console.error('Error starting ride:', error);
-          return of({
-            status: 'error',
-            message: 'Failed to start ride.',
-          });
-        })
-      );
-  }
-
-  declineRideRequest(rideId: string): Observable<ResponseStatus> {
-    return this.http
-      .patch<ResponseStatus>(`${this.baseUrl}rides/status/${rideId}`, {
-        status: 'DECLINED',
-      })
-      .pipe(
-        tap((response) => console.log('Decline ride response:', response)),
-        map((response) => ({
-          status: 'success',
-          message: 'Ride declined successfully.',
-        })),
-        catchError((error) => {
-          console.error('Error declining ride:', error);
-          return of({
-            status: 'error',
-            message: 'Failed to decline ride.',
-          });
-        })
-      );
-  }
-
-  getRideByRideId(rideId: string): Observable<Ride> {
-    return this.http.get<Ride>(`${this.baseUrl}rides/${rideId}`).pipe(
-      map((ride) => {
-        if (ride) {
-          this.setRide(ride);
-          return ride;
-        }
-        throw new Error('Ride not found');
-      }),
-      catchError((error) => {
-        console.error('Error fetching ride:', error);
-        throw error;
-      })
-    );
-  }
-
-  cancelRideById(rideId: string, reason: string): Observable<ResponseStatus> {
-    let role = 'user';
-    this.authService.getRole().subscribe((r) => (role = r));
-    console.log(role);
-    return this.http
-      .patch(`${this.baseUrl}rides/cancel/${rideId}`, {
-        status: 'CANCELLED',
-        reason: reason,
-        cancelledBy: role,
-      })
-      .pipe(
-        tap((response) => console.log('Cancel ride response:', response)),
-        map(() => ({
-          status: 'success',
-          message: 'Ride cancelled successfully.',
-        })),
-        catchError((error) => {
-          console.error('Error cancelling ride:', error);
-          return of({
-            status: 'error',
-            message: 'Failed to cancel ride.',
-          });
-        })
+            message: error?.error?.message ?? 'Failed to accept ride.',
+          })
+        )
       );
   }
 
@@ -407,13 +358,33 @@ export class RideService {
   //     );
   // }
 
+  startRide(rideId: string): Observable<ResponseStatus> {
+    return this.http
+      .patch<any>(`${this.baseUrl}rides/status/${rideId}`, {
+        status: 'ONGOING',
+      })
+      .pipe(
+        tap((response) => console.log('Start ride response:', response)),
+        map((response) => ({
+          status: response?.status ?? 'success',
+          message: response?.message ?? 'Ride started successfully.',
+        })),
+        catchError((error) =>
+          of({
+            status: 'error',
+            message: error?.error?.message ?? 'Failed to start ride.',
+          })
+        )
+      );
+  }
+
   // endRide(rideId: string): Observable<ResponseStatus> {
   //   return this.http
   //     .patch<ResponseStatus>(`${this.baseUrl}rides/status/${rideId}`, {
   //       status: 'COMPLETED',
   //     })
   //     .pipe(
-  //       tap((response) => console.log('Start ride response:', response)),
+  //       tap((response) => console.log('End ride response:', response)),
   //       map((response) => ({
   //         status: 'success',
   //         message: 'Ride started successfully.',
@@ -427,6 +398,132 @@ export class RideService {
   //       })
   //     );
   // }
+
+  endRide(rideId: string): Observable<ResponseStatus> {
+    return this.http
+      .patch<any>(`${this.baseUrl}rides/status/${rideId}`, {
+        status: 'COMPLETED',
+      })
+      .pipe(
+        tap((response) => console.log('End ride response:', response)),
+        map((response) => ({
+          status: response?.status ?? 'success',
+          message: response?.message ?? 'Ride ended successfully.',
+        })),
+        catchError((error) =>
+          of({
+            status: 'error',
+            message: error?.error?.message ?? 'Failed to end ride.',
+          })
+        )
+      );
+  }
+
+  // declineRideRequest(rideId: string): Observable<ResponseStatus> {
+  //   return this.http
+  //     .patch<ResponseStatus>(`${this.baseUrl}rides/status/${rideId}`, {
+  //       status: 'DECLINED',
+  //     })
+  //     .pipe(
+  //       tap((response) => console.log('Decline ride response:', response)),
+  //       map((response) => ({
+  //         status: 'success',
+  //         message: 'Ride declined successfully.',
+  //       })),
+  //       catchError((error) => {
+  //         console.error('Error declining ride:', error);
+  //         return of({
+  //           status: 'error',
+  //           message: 'Failed to decline ride.',
+  //         });
+  //       })
+  //     );
+  // }
+
+  declineRideRequest(rideId: string): Observable<ResponseStatus> {
+    return this.http
+      .patch<any>(`${this.baseUrl}rides/status/${rideId}`, {
+        status: 'DECLINED',
+      })
+      .pipe(
+        map((response) => ({
+          status: response?.status ?? 'success',
+          message: response?.message ?? 'Ride declined successfully.',
+        })),
+        catchError((error) =>
+          of({
+            status: 'error',
+            message: error?.error?.message ?? 'Failed to decline ride.',
+          })
+        )
+      );
+  }
+
+  getRideByRideId(rideId: string): Observable<Ride> {
+    return this.http.get<Ride>(`${this.baseUrl}rides/${rideId}`).pipe(
+      map((ride) => {
+        if (ride) {
+          this.setRide(ride);
+          return ride;
+        }
+        throw new Error('Ride not found');
+      }),
+      catchError((error) => {
+        console.error('Error fetching ride:', error);
+        throw error;
+      })
+    );
+  }
+
+  // cancelRideById(rideId: string, reason: string): Observable<ResponseStatus> {
+  //   let role = 'user';
+  //   this.authService.getRole().subscribe((r) => (role = r));
+  //   console.log(role);
+  //   return this.http
+  //     .patch(`${this.baseUrl}rides/cancel/${rideId}`, {
+  //       status: 'CANCELLED',
+  //       reason: reason,
+  //       cancelledBy: role,
+  //     })
+  //     .pipe(
+  //       tap((response) => console.log('Cancel ride response:', response)),
+  //       map(() => ({
+  //         status: 'success',
+  //         message: 'Ride cancelled successfully.',
+  //       })),
+  //       catchError((error) => {
+  //         console.error('Error cancelling ride:', error);
+  //         return of({
+  //           status: 'error',
+  //           message: 'Failed to cancel ride.',
+  //         });
+  //       })
+  //     );
+  // }
+
+  cancelRideById(rideId: string, reason: string): Observable<ResponseStatus> {
+    let role = 'user';
+    this.authService.getRole().subscribe((r) => (role = r));
+    return this.http
+      .patch<any>(`${this.baseUrl}rides/cancel/${rideId}`, {
+        status: 'CANCELLED',
+        reason,
+        cancelledBy: role,
+      })
+      .pipe(
+        tap((response) => console.log('Cancel ride response:', response)),
+        map((response) => ({
+          status: response?.status ?? 'success',
+          message: response?.message ?? 'Ride cancelled successfully.',
+        })),
+        catchError((error) =>
+          of({
+            status: 'error',
+            message: error?.error?.message ?? 'Failed to cancel ride.',
+          })
+        )
+      );
+  }
 
   getRideId(): string {
     return this.rideSubject.value.rideId || '';
