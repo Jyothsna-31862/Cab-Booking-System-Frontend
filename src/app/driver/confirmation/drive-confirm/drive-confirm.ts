@@ -59,7 +59,6 @@ export class DriveConfirm {
   ) {}
 
   rideDetails: Ride = {
-    id: '',
     bookingDate: '',
     bookingTime: '',
     carSeater: '',

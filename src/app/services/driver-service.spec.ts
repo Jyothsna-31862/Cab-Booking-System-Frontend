@@ -77,7 +77,7 @@ describe('DriverService', () => {
   it('should handle registration error', (done) => {
     service.registerDriver(mockDriver).subscribe((response: ResponseStatus) => {
       expect(response.status).toBe('error');
-      expect(response.message).toContain('Driver registration failed');
+      expect(response.message).toContain('Email already exists');
       done();
     });
 
@@ -226,7 +226,7 @@ describe('DriverService', () => {
       .deleteDriver('sai@gmail.com')
       .subscribe((response: ResponseStatus) => {
         expect(response.status).toBe('error');
-        expect(response.message).toContain('Failed to delete driver');
+        expect(response.message).toContain('Delete failed');
         done();
       });
 

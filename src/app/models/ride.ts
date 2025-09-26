@@ -1,5 +1,4 @@
 export interface Ride {
-  id?: string;
   rideId?: string;
   userId: string;
   driverId?: string;

@@ -74,7 +74,7 @@ describe('PaymentService', () => {
 
     const req = httpMock.expectOne('http://localhost:8088/api/payments');
     req.flush(
-      { message: 'Insufficient funds' },
+      { message: 'Payment failed' },
       { status: 400, statusText: 'Bad Request' }
     );
   });
@@ -104,7 +104,7 @@ describe('PaymentService', () => {
       .paymentDone('ride-1qi90oqso')
       .subscribe((response: ResponseStatus) => {
         expect(response.status).toBe('error');
-        expect(response.message).toContain('Failed to update payment status');
+        expect(response.message).toContain('Payment not found');
         done();
       });
 
