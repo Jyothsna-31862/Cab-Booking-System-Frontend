@@ -49,96 +49,44 @@ export class BookingConfirmationModal {
     this.loading = true;
   }
 
-  // confirmBooking(): void {
-  //   this.loading = true;
-  //   this.rideService.bookRide(this.ride).subscribe({
-  //     next: (response: ResponseStatus) => {
-  //       console.log('Booking response:', response);
-  //       if (response.status === 'success') {
-  //         this.messageService.add({
-  //           severity: 'success',
-  //           summary: response.message,
-  //           detail: 'Your ride has been booked successfully!',
-  //         });
-  //         console.log(
-  //           'Redirecting to ride confirmation page...',
-  //           this.ride.rideId
-  //         );
-  //         this.router.navigate(['/user/ride-confirmation'], {
-  //           queryParams: { rideId: this.ride.rideId },
-  //         });
-  //         console.log('Navigation command executed.');
-  //       }
-  //       this.closeModal();
-  //       this.cdr.detectChanges();
-  //     },
-  //     error: (err) => {
-  //       console.error('Booking error:', err);
-  //       setTimeout(() => {
-  //         this.messageService.add({
-  //           severity: 'error',
-  //           summary: 'Booking failed',
-  //           detail:
-  //             (err.error && err.error.message) ||
-  //             'There was an error booking your ride.',
-  //         });
-  //         this.rideService.resetRide();
-  //         this.closeModal();
-  //         this.router.navigate(['/user']);
-  //         this.cdr.detectChanges();
-  //       }, 1000);
-  //     },
-  //     complete: () => {
-  //       this.loading = false;
-  //       this.cdr.detectChanges();
-  //     },
-  //   });
-  // }
-
-  // ...existing code...
   confirmBooking(): void {
     this.loading = true;
-
     this.rideService.bookRide(this.ride).subscribe({
       next: (response: ResponseStatus) => {
         console.log('Booking response:', response);
-
-        const success = response.status === 'success';
-        const message =
-          response.message || (success ? 'Ride booked' : 'Booking failed');
-
-        this.messageService.add({
-          severity: response.status,
-          summary: message,
-          detail: response.message,
-        });
-
-        if (success) {
+        if (response.status === 'success') {
+          this.messageService.add({
+            severity: 'success',
+            summary: response.message,
+            detail: 'Your ride has been booked successfully!',
+          });
+          console.log(
+            'Redirecting to ride confirmation page...',
+            this.ride.rideId
+          );
           this.router.navigate(['/user/ride-confirmation'], {
             queryParams: { rideId: this.ride.rideId },
           });
-        } else {
-          this.rideService.resetRide();
-          this.router.navigate(['/user']);
+          console.log('Navigation command executed.');
         }
-
         this.closeModal();
         this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Booking error:', err);
-        const errMsg = err?.error?.message || err?.message || 'Booking failed';
-
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Booking failed',
-          detail: errMsg,
-        });
-
-        this.rideService.resetRide();
-        this.closeModal();
-        this.router.navigate(['/user']);
-        this.cdr.detectChanges();
+        setTimeout(() => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'Booking failed',
+            detail:
+              (err.error && err.error.message) ||
+              'There was an error booking your ride.',
+          });
+          this.rideService.resetRide();
+          this.closeModal();
+          this.router.navigate(['/user']);
+          this.cdr.detectChanges();
+        }, 1000);
       },
       complete: () => {
         this.loading = false;
@@ -146,6 +94,58 @@ export class BookingConfirmationModal {
       },
     });
   }
+
+  // ...existing code...
+  // confirmBooking(): void {
+  //   this.loading = true;
+
+  //   this.rideService.bookRide(this.ride).subscribe({
+  //     next: (response: ResponseStatus) => {
+  //       console.log('Booking response:', response);
+
+  //       const success = response.status === 'success';
+  //       const message =
+  //         response.message || (success ? 'Ride booked' : 'Booking failed');
+
+  //       this.messageService.add({
+  //         severity: response.status,
+  //         summary: message,
+  //         detail: response.message,
+  //       });
+
+  //       if (success) {
+  //         this.router.navigate(['/user/ride-confirmation'], {
+  //           queryParams: { rideId: this.ride.rideId },
+  //         });
+  //       } else {
+  //         this.rideService.resetRide();
+  //         this.router.navigate(['/user']);
+  //       }
+
+  //       this.closeModal();
+  //       this.cdr.detectChanges();
+  //     },
+  //     error: (err) => {
+  //       console.error('Booking error:', err);
+  //       const errMsg = err?.error?.message || err?.message || 'Booking failed';
+
+  //       this.messageService.add({
+  //         severity: 'error',
+  //         summary: 'Booking failed',
+  //         detail: errMsg,
+  //       });
+
+  //       this.rideService.resetRide();
+  //       this.closeModal();
+  //       this.router.navigate(['/user']);
+  //       this.cdr.detectChanges();
+  //     },
+  //     complete: () => {
+  //       this.loading = false;
+  //       this.cdr.detectChanges();
+  //     },
+  //   });
+  // }
 
   // ...existing code...
 
