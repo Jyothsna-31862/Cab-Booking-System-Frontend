@@ -9,6 +9,7 @@ import { Router } from '@angular/router';
 import { ToastModule } from 'primeng/toast';
 import { Dialog } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'app-booking-confirmation-modal',
@@ -55,8 +56,11 @@ export class BookingConfirmationModal {
       next: (response: ResponseStatus) => {
         console.log('Booking response:', response);
         if (response.status === 'success') {
+          this.rideService.getRide().subscribe((ride) => {
+            this.ride = ride;
+          });
           this.messageService.add({
-            severity: 'success',
+            severity: response.status,
             summary: response.message,
             detail: 'Your ride has been booked successfully!',
           });
@@ -74,19 +78,20 @@ export class BookingConfirmationModal {
       },
       error: (err) => {
         console.error('Booking error:', err);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Booking failed',
+          detail:
+            (err.error && err.error.message) ||
+            'There was an error booking your ride.',
+        });
+        this.rideService.resetRide();
+        this.closeModal();
         setTimeout(() => {
-          this.messageService.add({
-            severity: 'error',
-            summary: 'Booking failed',
-            detail:
-              (err.error && err.error.message) ||
-              'There was an error booking your ride.',
-          });
-          this.rideService.resetRide();
-          this.closeModal();
           this.router.navigate(['/user']);
-          this.cdr.detectChanges();
-        }, 1000);
+        }, 1500);
+        this.loading = false;
+        this.cdr.detectChanges();
       },
       complete: () => {
         this.loading = false;
@@ -181,7 +186,7 @@ export class BookingConfirmationModal {
 
   showModal(distance: number): void {
     this.ngZone.runOutsideAngular(() => {
-      this.rideService.ride$.subscribe((ride: Ride) => {
+      this.rideService.ride$.pipe(take(1)).subscribe((ride: Ride) => {
         this.ngZone.run(() => {
           this.ride = ride;
           this.ride.distance = distance;

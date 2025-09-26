@@ -253,9 +253,8 @@ export class RideConfirm {
             this.visibility = false;
             this.cdr.detectChanges();
             setTimeout(() => {
-              this.messageService.clear();
               this.router.navigate(['/user']);
-            }, 1500);
+            }, 1000);
           }
         },
         error: (error) => {

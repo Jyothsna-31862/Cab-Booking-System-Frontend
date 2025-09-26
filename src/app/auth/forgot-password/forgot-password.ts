@@ -96,23 +96,21 @@ export class ForgotPassword {
               console.log('Password reset successful', response);
 
               this.forgotPasswordForm.reset();
+              this.messageService.add({
+                severity: 'success',
+                summary: response.status,
+                detail: response.message,
+              });
               setTimeout(() => {
-                this.messageService.add({
-                  severity: 'success',
-                  summary: response.status,
-                  detail: response.message,
-                });
                 this.router.navigate(['auth/login']);
-              }, 2000);
+              }, 1000);
             } else {
               console.error('Password reset failed', response);
-              setTimeout(() => {
-                this.messageService.add({
-                  severity: 'error',
-                  summary: response.status,
-                  detail: response.message,
-                });
-              }, 2000);
+              this.messageService.add({
+                severity: 'error',
+                summary: response.status,
+                detail: response.message,
+              });
             }
           },
           (error) => {

@@ -7,13 +7,15 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { MessageModule } from 'primeng/message';
 import { FileUploadModule } from 'primeng/fileupload';
 import { SideBar } from '../../components/side-bar/side-bar';
 import { DriverService } from '../../services/driver-service';
 import { Driver } from '../../models/driver';
 import { AuthService } from '../../services/auth-service';
+import { ConfirmDialog, ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ToastModule } from 'primeng/toast';
 
 @Component({
   selector: 'app-driver-profile',
@@ -30,9 +32,12 @@ import { AuthService } from '../../services/auth-service';
     ButtonModule,
     MessageModule,
     SideBar,
+    ConfirmDialogModule,
+    ToastModule,
   ],
   templateUrl: './profile.html',
   styleUrls: ['./profile.scss'],
+  providers: [MessageService, ConfirmationService],
 })
 export class Profile {
   isSidebarOpen = false;
@@ -46,15 +51,15 @@ export class Profile {
   profilePicUrl =
     'https://primefaces.org/cdn/primeng/images/demo/avatar/amyelsner.png';
   driver: Driver = {
-    fullName: 'Yelamma Jones',
-    email: 'yelamma@gmail.com',
+    fullName: '',
+    email: '',
     gender: '',
-    phone: '9978543265',
-    password: 'Yelamma@123',
-    vehicleName: 'Toyota Innova',
-    vehicleNumber: 'TN25AB1234',
+    phone: '',
+    password: '',
+    vehicleName: '',
+    vehicleNumber: '',
     carSeater: '',
-    licenceNumber: 'TN2024DR1234567',
+    licenceNumber: '',
     rating: 4.5,
     isAvailable: true,
     role: 'driver',
@@ -66,7 +71,8 @@ export class Profile {
     private messageService: MessageService,
     private driverService: DriverService,
     private crd: ChangeDetectorRef,
-    private authService: AuthService
+    private authService: AuthService,
+    private confirmationService: ConfirmationService
   ) {}
 
   ngOnInit(): void {
@@ -154,6 +160,28 @@ export class Profile {
 
     this.errorMsg = '';
     return true;
+  }
+
+  confirmDelete() {
+    this.confirmationService.confirm({
+      message:
+        'Are you sure you want to delete your account? This action cannot be undone.',
+      header: 'Delete Account',
+      icon: 'pi pi-exclamation-triangle',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-secondary',
+
+      accept: () => {
+        this.deleteAccount();
+      },
+      reject: () => {
+        this.messageService.add({
+          severity: 'info',
+          summary: 'Canceled',
+          detail: 'Account deletion has been canceled.',
+        });
+      },
+    });
   }
 
   deleteAccount() {

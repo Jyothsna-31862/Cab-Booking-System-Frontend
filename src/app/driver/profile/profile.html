@@ -6,6 +6,8 @@
   (click)="onSidebarToggle()"
 ></div>
 
+<p-toast></p-toast>
+
 <!-- Dashboard Layout -->
 <div class="dashboard-content flex">
   <!-- Sidebar -->
@@ -191,8 +193,9 @@
         label="Delete Account"
         icon="pi pi-trash"
         styleClass="p-button-danger"
-        (click)="deleteAccount()"
+        (click)="confirmDelete()"
       ></p-button>
     </div>
   </div>
 </div>
+<p-confirmDialog></p-confirmDialog>
