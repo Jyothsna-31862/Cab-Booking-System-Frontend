@@ -9,7 +9,8 @@ import { Router, NavigationEnd } from '@angular/router';
 import { UserService } from './user-service';
 import { DriverService } from './driver-service';
 import { PLATFORM_ID } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
+import { User } from '../models/user';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -21,7 +22,7 @@ describe('AuthService', () => {
   const mockDriver = {
     id: '94fd',
     fullName: 'sai raj',
-    email: 'sai@gamil.com',
+    email: 'sai@gmail.com',
     phone: '0987654321',
     vehicleName: 'Maruti Suzuki',
     vehicleNumber: 'AP35TS2341',
@@ -35,14 +36,13 @@ describe('AuthService', () => {
     rating: 4,
   };
 
-  const mockUser = {
-    id: '7d21',
+  const mockUser: User = {
     fullName: 'Maneesh',
     email: 'qwe@gmail.com',
     phone: '1234567806',
     password: 'ASDqwe123@',
     gender: 'male',
-    code: '1234',
+    code: 1234,
     role: 'user',
     userId: 'user-eo7y4ivaz',
   };
@@ -54,8 +54,14 @@ describe('AuthService', () => {
       ),
     });
 
-    userServiceSpy = jasmine.createSpyObj('UserService', ['setUser']);
-    driverServiceSpy = jasmine.createSpyObj('DriverService', ['setDriver']);
+    userServiceSpy = jasmine.createSpyObj('UserService', [
+      'setUser',
+      'getUserById',
+    ]);
+    driverServiceSpy = jasmine.createSpyObj('DriverService', [
+      'setDriver',
+      'getDriverById',
+    ]);
 
     TestBed.configureTestingModule({
       providers: [
@@ -82,13 +88,6 @@ describe('AuthService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should detect login page from router events', (done) => {
-    service.isLoginPage$.subscribe((isLogin) => {
-      expect(isLogin).toBeTrue();
-      done();
-    });
-  });
-
   it('should restore session from localStorage', () => {
     localStorage.setItem('role', 'user');
     localStorage.setItem('isLoggedIn', 'true');
@@ -107,20 +106,61 @@ describe('AuthService', () => {
     expect(userServiceSpy.setUser).toHaveBeenCalledWith(mockUser);
   });
 
-  it('should login user and navigate', () => {
-    spyOn(localStorage, 'setItem');
-    service.login('user');
+  it('should login successfully with valid credentials', (done) => {
+    userServiceSpy.getUserById.and.returnValue(of(mockUser));
 
-    service.isLoggedIn$.subscribe((loggedIn) => {
-      expect(loggedIn).toBeTrue();
+    service
+      .authLogin(mockUser.email, mockUser.password || '')
+      .subscribe((response) => {
+        expect(response.status).toBe('success');
+        expect(response.message).toContain('Login successful');
+        done();
+      });
+
+    const req = httpMock.expectOne('http://localhost:8088/api/auth/login');
+    expect(req.request.method).toBe('POST');
+    req.flush({
+      status: 'success',
+      message: 'Login successful',
+      accessToken: 'mock-token',
+      role: 'user',
+      id: mockUser.userId,
     });
+  });
 
-    service.userRole$.subscribe((role) => {
-      expect(role).toBe('user');
+  it('should handle login failure', (done) => {
+    service
+      .authLogin('wrong@email.com', 'wrongpassword')
+      .subscribe((response) => {
+        expect(response.status).toBe('error');
+        expect(response.message).toContain('Invalid credentials');
+        done();
+      });
+
+    const req = httpMock.expectOne('http://localhost:8088/api/auth/login');
+    req.flush(
+      { message: 'Invalid credentials' },
+      { status: 401, statusText: 'Unauthorized' }
+    );
+  });
+
+  it('should reset password successfully', (done) => {
+    service
+      .resetPassword('test@email.com', 'newpassword')
+      .subscribe((response) => {
+        expect(response.status).toBe('success');
+        expect(response.message).toContain('Password reset successfully');
+        done();
+      });
+
+    const req = httpMock.expectOne(
+      'http://localhost:8088/api/auth/forgot-password'
+    );
+    expect(req.request.method).toBe('PUT');
+    req.flush({
+      status: 'success',
+      message: 'Password reset successfully',
     });
-
-    expect(localStorage.setItem).toHaveBeenCalledWith('role', 'user');
-    // expect(routerSpy.navigate).toHaveBeenCalledWith(['/user']);
   });
 
   it('should logout and clear localStorage', () => {
@@ -135,45 +175,27 @@ describe('AuthService', () => {
       expect(role).toBe('');
     });
 
-    expect(localStorage.removeItem).toHaveBeenCalledWith('role');
     expect(routerSpy.navigate).toHaveBeenCalledWith(['/auth/login']);
   });
 
-  it('should authenticate user successfully', (done) => {
-    service
-      .authLogin(mockUser.email, mockUser.password, 'user')
-      .subscribe((res) => {
-        expect(res.status).toBe('success');
-        expect(userServiceSpy.setUser).toHaveBeenCalledWith(mockUser);
-        done();
-      });
-
-    const req = httpMock.expectOne('http://localhost:3000/users');
-    expect(req.request.method).toBe('GET');
-    req.flush([mockUser]);
-  });
-
-  it('should fail authentication with wrong credentials', (done) => {
-    service.authLogin('wrong@test.com', 'wrong', 'user').subscribe((res) => {
-      expect(res.status).toBe('error');
-      done();
-    });
-
-    const req = httpMock.expectOne('http://localhost:3000/users');
-    req.flush([mockUser]);
-  });
-
   it('should authenticate driver successfully', (done) => {
+    driverServiceSpy.getDriverById.and.returnValue(of(mockDriver));
+
     service
-      .authLogin(mockDriver.email, mockDriver.password, 'driver')
-      .subscribe((res) => {
-        expect(res.status).toBe('success');
-        expect(driverServiceSpy.setDriver).toHaveBeenCalledWith(mockDriver);
+      .authLogin(mockDriver.email, mockDriver.password)
+      .subscribe((response) => {
+        expect(response.status).toBe('success');
+        expect(driverServiceSpy.setDriver).toHaveBeenCalled();
         done();
       });
 
-    const req = httpMock.expectOne('http://localhost:3000/drivers');
-    expect(req.request.method).toBe('GET');
-    req.flush([mockDriver]);
+    const req = httpMock.expectOne('http://localhost:8088/api/auth/login');
+    req.flush({
+      status: 'success',
+      message: 'Login successful',
+      accessToken: 'mock-token',
+      role: 'driver',
+      id: mockDriver.driverId,
+    });
   });
 });

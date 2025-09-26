@@ -8,6 +8,7 @@ import {
 import { PLATFORM_ID } from '@angular/core';
 import { User } from '../models/user';
 import { ResponseStatus } from '../models/response-status';
+import { of, throwError } from 'rxjs';
 
 describe('UserService', () => {
   let service: UserService;
@@ -46,97 +47,228 @@ describe('UserService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should register a user', () => {
-    service.registerUser(mockUser).subscribe((res: ResponseStatus) => {
-      expect(res.status).toBe('success');
-      expect(res.message).toBe('User registered successfully.');
+  it('should register a user successfully', (done) => {
+    service.registerUser(mockUser).subscribe((response: ResponseStatus) => {
+      expect(response.status).toBe('success');
+      expect(response.message).toContain('User registered successfully');
+      done();
     });
 
-    const req = httpMock.expectOne('http://localhost:3000/users');
+    const req = httpMock.expectOne(
+      'http://localhost:8088/api/auth/register-user'
+    );
     expect(req.request.method).toBe('POST');
-    req.flush({});
+    req.flush({
+      status: 'success',
+      message: 'User registered successfully',
+    });
   });
 
-  it('should fetch user by ID', () => {
+  it('should handle registration failure', (done) => {
+    service.registerUser(mockUser).subscribe((response: ResponseStatus) => {
+      expect(response.status).toBe('error');
+      expect(response.message).toBe('Email already exists'); // Expect actual backend message
+      done();
+    });
+
+    const req = httpMock.expectOne(
+      'http://localhost:8088/api/auth/register-user'
+    );
+    req.flush(
+      { message: 'Email already exists' },
+      { status: 400, statusText: 'Bad Request' }
+    );
+  });
+
+  it('should fetch user by ID', (done) => {
     service.getUserById(mockUser.userId || '').subscribe((user) => {
       expect(user.email).toBe(mockUser.email);
       expect(user.fullName).toBe(mockUser.fullName);
+      done();
     });
 
-    const req = httpMock.expectOne('http://localhost:3000/users');
-    req.flush([mockUser]);
+    const req = httpMock.expectOne(
+      `http://localhost:8088/api/users/${mockUser.userId}`
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush(mockUser);
   });
 
-  it('should validate correct code', () => {
-    service.validateCode('1234', mockUser.userId || '').subscribe((res) => {
-      expect(res.status).toBe('success');
-      expect(res.message).toBe('Code verified successfully.');
-    });
-
-    const req = httpMock.expectOne('http://localhost:3000/users');
-    req.flush([mockUser]);
-  });
-
-  it('should return error for invalid code', () => {
-    service.validateCode('0000', mockUser.userId || '').subscribe((res) => {
-      expect(res.status).toBe('error');
-      expect(res.message).toBe('Invalid Code.');
-    });
-
-    const req = httpMock.expectOne('http://localhost:3000/users');
-    req.flush([mockUser]);
-  });
-
-  it('should submit driver rating', () => {
+  it('should validate correct OTP code', (done) => {
     service
-      .rateDriver('driver-1', 'ride-1', 5, 'Excellent!')
-      .subscribe((res) => {
-        expect(res.status).toBe('success');
-        expect(res.message).toBe('Rating submitted successfully.');
+      .validateCode('1234', mockUser.userId || '')
+      .subscribe((response) => {
+        expect(response.status).toBe('success');
+        expect(response.message).toContain('Code verified successfully');
+        done();
       });
 
-    const req = httpMock.expectOne('http://localhost:3000/ratings');
-    expect(req.request.method).toBe('POST');
-    req.flush({});
+    const req = httpMock.expectOne(
+      `http://localhost:8088/api/users/verify-otp/${mockUser.userId}/1234`
+    );
+    expect(req.request.method).toBe('GET');
+    req.flush({
+      status: 'success',
+      message: 'Code verified successfully',
+    });
   });
 
-  it('should update user details', () => {
+  it('should return error for invalid OTP code', (done) => {
+    service
+      .validateCode('0000', mockUser.userId || '')
+      .subscribe((response) => {
+        expect(response.status).toBe('error');
+        expect(response.message).toBe('Invalid OTP'); // Expect actual backend message
+        done();
+      });
+
+    const req = httpMock.expectOne(
+      `http://localhost:8088/api/users/verify-otp/${mockUser.userId}/0000`
+    );
+    req.flush(
+      { message: 'Invalid OTP' },
+      { status: 400, statusText: 'Bad Request' }
+    );
+  });
+
+  it('should update user details successfully', (done) => {
     const updatedUser = { ...mockUser, fullName: 'Maneesh Updated' };
+
+    // Mock getUserById to return Observable
+    spyOn(service, 'getUserById').and.returnValue(of(mockUser));
 
     service
       .updateUserDetails(mockUser.userId || '', updatedUser)
-      .subscribe((res) => {
-        expect(res.status).toBe('success');
-        expect(res.message).toBe('User details updated successfully.');
+      .subscribe((response) => {
+        expect(response.status).toBe('success');
+        expect(response.message).toContain('User details updated successfully');
+        done();
       });
 
-    const getReq = httpMock.expectOne(
-      `http://localhost:3000/users?userId=${mockUser.userId}`
+    const req = httpMock.expectOne(
+      `http://localhost:8088/api/users/update/${mockUser.userId}`
     );
-    getReq.flush([mockUser]);
-
-    const patchReq = httpMock.expectOne(
-      `http://localhost:3000/users/${mockUser.id}`
-    );
-    expect(patchReq.request.method).toBe('PATCH');
-    patchReq.flush({});
+    expect(req.request.method).toBe('PUT');
+    req.flush({
+      status: 'success',
+      message: 'User details updated successfully',
+    });
   });
 
-  it('should delete user', () => {
-    service.deleteUser(mockUser.userId || '').subscribe((res) => {
-      expect(res.status).toBe('success');
-      expect(res.message).toBe('User deleted successfully.');
+  it('should handle update user details failure when user not found', (done) => {
+    // Mock getUserById to return user without userId
+    spyOn(service, 'getUserById').and.returnValue(
+      of({ ...mockUser, userId: undefined })
+    );
+
+    service.updateUserDetails('invalid-id', mockUser).subscribe((response) => {
+      expect(response.status).toBe('error');
+      expect(response.message).toBe('User not found.');
+      done();
+    });
+  });
+
+  it('should delete user successfully', (done) => {
+    // Mock getUserById to return Observable
+    spyOn(service, 'getUserById').and.returnValue(of(mockUser));
+
+    service.deleteUser(mockUser.userId || '').subscribe((response) => {
+      expect(response.status).toBe('success');
+      expect(response.message).toContain('User deleted successfully');
+      done();
     });
 
-    const getReq = httpMock.expectOne(
-      `http://localhost:3000/users?userId=${mockUser.userId}`
+    const req = httpMock.expectOne(
+      `http://localhost:8088/api/users/delete/${mockUser.email}`
     );
-    getReq.flush([mockUser]);
+    expect(req.request.method).toBe('DELETE');
+    req.flush({
+      status: 'success',
+      message: 'User deleted successfully',
+    });
+  });
 
-    const deleteReq = httpMock.expectOne(
-      `http://localhost:3000/users/${mockUser.id}`
+  it('should handle delete user failure when user not found', (done) => {
+    // Mock getUserById to return user without userId
+    spyOn(service, 'getUserById').and.returnValue(
+      of({ ...mockUser, userId: undefined })
     );
-    expect(deleteReq.request.method).toBe('DELETE');
-    deleteReq.flush({});
+
+    service.deleteUser('invalid-id').subscribe((response) => {
+      expect(response.status).toBe('error');
+      expect(response.message).toBe('User not found.');
+      done();
+    });
+  });
+
+  it('should submit driver rating successfully', (done) => {
+    service
+      .rateDriver('user-1', 'driver-1', 'ride-1', 5, 'Excellent!')
+      .subscribe((response) => {
+        expect(response.status).toBe('success');
+        expect(response.message).toContain('Rating submitted successfully');
+        done();
+      });
+
+    const req = httpMock.expectOne('http://localhost:8088/api/ratings');
+    expect(req.request.method).toBe('POST');
+    req.flush({
+      status: 'success',
+      message: 'Rating submitted successfully',
+    });
+  });
+
+  it('should handle rating submission failure', (done) => {
+    service
+      .rateDriver('user-1', 'driver-1', 'ride-1', 5, 'Excellent!')
+      .subscribe((response) => {
+        expect(response.status).toBe('error');
+        expect(response.message).toBe('Rating failed'); // Expect actual backend message
+        done();
+      });
+
+    const req = httpMock.expectOne('http://localhost:8088/api/ratings');
+    req.flush(
+      { message: 'Rating failed' },
+      { status: 500, statusText: 'Internal Server Error' }
+    );
+  });
+
+  it('should handle update user details HTTP error', (done) => {
+    spyOn(service, 'getUserById').and.returnValue(of(mockUser));
+
+    service
+      .updateUserDetails(mockUser.userId || '', mockUser)
+      .subscribe((response) => {
+        expect(response.status).toBe('error');
+        expect(response.message).toBe('Update failed'); // Expect actual backend message
+        done();
+      });
+
+    const req = httpMock.expectOne(
+      `http://localhost:8088/api/users/update/${mockUser.userId}`
+    );
+    req.flush(
+      { message: 'Update failed' },
+      { status: 400, statusText: 'Bad Request' }
+    );
+  });
+
+  it('should handle delete user HTTP error', (done) => {
+    spyOn(service, 'getUserById').and.returnValue(of(mockUser));
+
+    service.deleteUser(mockUser.userId || '').subscribe((response) => {
+      expect(response.status).toBe('error');
+      expect(response.message).toBe('Delete failed'); // Expect actual backend message
+      done();
+    });
+
+    const req = httpMock.expectOne(
+      `http://localhost:8088/api/users/delete/${mockUser.email}`
+    );
+    req.flush(
+      { message: 'Delete failed' },
+      { status: 500, statusText: 'Internal Server Error' }
+    );
   });
 });

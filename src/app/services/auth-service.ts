@@ -81,7 +81,7 @@ export class AuthService {
     this.userRoleSubject.next(role);
     setTimeout(() => {
       this.router.navigate([`/${role}`]);
-    }, 1000);
+    }, 1500);
   }
 
   logout() {

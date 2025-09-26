@@ -14,7 +14,7 @@ import { SideBar } from '../../components/side-bar/side-bar';
 import { DriverService } from '../../services/driver-service';
 import { Driver } from '../../models/driver';
 import { AuthService } from '../../services/auth-service';
-import { ConfirmDialog, ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ToastModule } from 'primeng/toast';
 
 @Component({

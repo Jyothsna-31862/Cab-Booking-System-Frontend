@@ -1,7 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { PaymentService } from './payment-service';
-import { UserService } from './user-service';
-import { RideService } from './ride-service';
 import { provideHttpClient } from '@angular/common/http';
 import {
   provideHttpClientTesting,
@@ -10,35 +8,26 @@ import {
 import { Payment } from '../models/payment';
 import { PaymentResponse } from '../models/payment-response';
 import { ResponseStatus } from '../models/response-status';
-import { of } from 'rxjs';
 
 describe('PaymentService', () => {
   let service: PaymentService;
   let httpMock: HttpTestingController;
-  let userServiceSpy: jasmine.SpyObj<UserService>;
-  let rideServiceSpy: jasmine.SpyObj<RideService>;
 
   const mockPayment: Payment = {
     paymentId: 'TXN175450745625159',
     userId: 'user-eo7y4ivaz',
     rideId: 'ride-1qi90oqso',
     amount: 215,
-    status: 'done',
+    status: 'pending',
     method: 'card',
-    id: '366b',
   };
 
   beforeEach(() => {
-    userServiceSpy = jasmine.createSpyObj('UserService', ['getUserId']);
-    rideServiceSpy = jasmine.createSpyObj('RideService', ['getRideId']);
-
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         PaymentService,
-        { provide: UserService, useValue: userServiceSpy },
-        { provide: RideService, useValue: rideServiceSpy },
       ],
     });
 
@@ -54,90 +43,77 @@ describe('PaymentService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should process payment and save transaction', (done) => {
-    const paymentDetails = { amount: 215, method: 'card' };
-    userServiceSpy.getUserId.and.returnValue(mockPayment.userId);
-    rideServiceSpy.getRideId.and.returnValue(mockPayment.rideId);
-
+  it('should process payment successfully', (done) => {
     service
-      .processPayment(paymentDetails)
+      .processPayment(mockPayment)
       .subscribe((response: PaymentResponse) => {
         expect(response.status).toBe('success');
-        expect(response.transactionId).toContain('TXN');
-        expect(response.savedTransaction).toEqual({
-          id: mockPayment.id,
-          status: 'pending',
-        });
+        expect(response.message).toContain('Payment processed');
+        expect(response.transactionId).toBeDefined();
         done();
       });
 
-    setTimeout(() => {
-      const req = httpMock.expectOne('http://localhost:3000/payments');
-      expect(req.request.method).toBe('POST');
-      req.flush({ id: mockPayment.id, status: 'pending' });
-    }, 1600);
-  });
-
-  it('should return payment by ID', (done) => {
-    service.getPaymentById(mockPayment.paymentId).subscribe((payment) => {
-      expect(payment).toEqual(mockPayment);
-      done();
+    const req = httpMock.expectOne('http://localhost:8088/api/payments');
+    expect(req.request.method).toBe('POST');
+    req.flush({
+      status: 'success',
+      message: 'Payment processed successfully',
+      data: { paymentId: 'TXN175450745625159' },
     });
-
-    const req = httpMock.expectOne('http://localhost:3000/payments');
-    expect(req.request.method).toBe('GET');
-    req.flush([mockPayment]);
   });
 
-  it('should throw error if payment not found', (done) => {
-    service.getPaymentById('invalid-id').subscribe({
-      error: (err) => {
-        expect(err.message).toBe('Payment not found');
+  it('should handle payment failure', (done) => {
+    service
+      .processPayment(mockPayment)
+      .subscribe((response: PaymentResponse) => {
+        expect(response.status).toBe('error');
+        expect(response.message).toContain('Payment failed');
+        expect(response.transactionId).toBe('');
         done();
-      },
-    });
+      });
 
-    const req = httpMock.expectOne('http://localhost:3000/payments');
-    req.flush([]);
+    const req = httpMock.expectOne('http://localhost:8088/api/payments');
+    req.flush(
+      { message: 'Insufficient funds' },
+      { status: 400, statusText: 'Bad Request' }
+    );
   });
 
   it('should update payment status to done', (done) => {
-    service['getPaymentIdByRideId'] = jasmine
-      .createSpy()
-      .and.returnValue(of(mockPayment.id));
-
     service
-      .paymentDone(mockPayment.rideId)
+      .paymentDone('ride-1qi90oqso')
       .subscribe((response: ResponseStatus) => {
         expect(response.status).toBe('success');
-        expect(response.message).toBe('Payment status updated to done.');
+        expect(response.message).toContain('Payment status updated to done');
         done();
       });
 
     const req = httpMock.expectOne(
-      `http://localhost:3000/payments/${mockPayment.id}`
+      'http://localhost:8088/api/payments/ride-1qi90oqso/status'
     );
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({ status: 'done' });
-    req.flush({});
+    req.flush({
+      status: 'success',
+      message: 'Payment status updated to done',
+    });
   });
 
-  it('should handle error when updating payment status fails', (done) => {
-    service['getPaymentIdByRideId'] = jasmine
-      .createSpy()
-      .and.returnValue(of(mockPayment.id));
-
+  it('should handle payment status update failure', (done) => {
     service
-      .paymentDone(mockPayment.rideId)
+      .paymentDone('ride-1qi90oqso')
       .subscribe((response: ResponseStatus) => {
         expect(response.status).toBe('error');
-        expect(response.message).toBe('Failed to update payment status.');
+        expect(response.message).toContain('Failed to update payment status');
         done();
       });
 
     const req = httpMock.expectOne(
-      `http://localhost:3000/payments/${mockPayment.id}`
+      'http://localhost:8088/api/payments/ride-1qi90oqso/status'
     );
-    req.flush('Error', { status: 500, statusText: 'Server Error' });
+    req.flush(
+      { message: 'Payment not found' },
+      { status: 404, statusText: 'Not Found' }
+    );
   });
 });
