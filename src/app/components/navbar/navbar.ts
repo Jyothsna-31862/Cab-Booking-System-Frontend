@@ -11,6 +11,7 @@ import { SideBar } from '../side-bar/side-bar';
 
 @Component({
   selector: 'app-navbar',
+  standalone: true,
   imports: [
     CommonModule,
     RouterLink,
@@ -39,12 +40,6 @@ export class Navbar {
 
   navItems = {
     guest: [
-      {
-        label: 'Home',
-        icon: 'bi-house-door',
-        path: '/user',
-        hoverClass: 'text-danger',
-      },
       {
         label: 'Register as User',
         icon: 'bi-person-plus',

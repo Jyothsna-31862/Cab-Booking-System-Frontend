@@ -73,10 +73,6 @@ export class AuthService {
   }
 
   login(role: string) {
-    this.getRole().subscribe((r) => {
-      console.log('Setting role:', r);
-    });
-
     this.isLoggedInSubject.next(true);
     this.userRoleSubject.next(role);
     setTimeout(() => {

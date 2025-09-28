@@ -1,5 +1,4 @@
 export interface Rating {
-  id?: string;
   ratingId: string;
   rideId: string;
   userId: string;

@@ -34,10 +34,18 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   return next(authReq).pipe(
     catchError((err) => {
       if (err.status === 401) {
-        try {
-          authService.logout();
-        } catch {}
-        router.navigate(['/auth/login']);
+        // Check if it's a critical auth endpoint that should trigger logout
+        const isCriticalAuth =
+          req.url.includes('/api/auth/') ||
+          req.url.includes('/api/user/profile') ||
+          req.url.includes('/api/driver/profile');
+
+        if (isCriticalAuth) {
+          try {
+            authService.logout();
+          } catch {}
+          router.navigate(['/auth/login']);
+        }
       }
       return throwError(() => err);
     })

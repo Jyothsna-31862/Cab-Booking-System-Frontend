@@ -6,7 +6,7 @@ import { Router, NavigationEnd } from '@angular/router';
 import { ChangeDetectorRef } from '@angular/core';
 import { InplaceModule } from 'primeng/inplace';
 import { Ride } from '../../../models/ride';
-import { filter } from 'rxjs/operators';
+import { filter, take } from 'rxjs/operators';
 import { RideService } from '../../../services/ride-service';
 import { ButtonModule } from 'primeng/button';
 import { BookingHistoryCard } from '../booking-history-card/booking-history-card';
@@ -35,7 +35,9 @@ export class BookingsPortal {
 
   loadrides(): void {
     this.rideState = 'loading';
-    this.rideService.getRides().subscribe({
+    this.rideService.getRides()
+    .pipe(take(1))
+    .subscribe({
       next: (data: Ride[]) => {
         this.rideHistory = data;
         this.rideState = data.length === 0 ? 'empty' : 'ready';

@@ -13,7 +13,6 @@ import { RouterLink } from '@angular/router';
   selector: 'app-page-not-found',
   imports: [RouterLink],
   animations: [
-    // Fade in and slide up for general text elements
     trigger('fadeInUp', [
       state('void', style({ opacity: 0, transform: 'translateY(20px)' })),
       transition('void => *', [
@@ -23,7 +22,7 @@ import { RouterLink } from '@angular/router';
         ),
       ]),
     ]),
-    // Glitch-like effect for the 404 numbers
+
     trigger('numberGlitch', [
       state('void', style({ opacity: 0, transform: 'scale(0.8)' })),
       transition('void => *', [
@@ -49,23 +48,22 @@ import { RouterLink } from '@angular/router';
         ),
       ]),
     ]),
-    // Button hover animation
     trigger('buttonHover', [
       state(
         'default',
         style({
           transform: 'scale(1)',
-          backgroundColor: '#2596be', // Primary button color
-          color: '#f8f9fa', // Light text on button
+          backgroundColor: '#2596be',
+          color: '#f8f9fa',
         })
       ),
       state(
         'hover',
         style({
           transform: 'scale(1.05)',
-          backgroundColor: '#1a7fb5', // A slightly darker shade of #2596be for hover
+          backgroundColor: '#1a7fb5',
           color: '#f8f9fa',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.2)', // Keep a subtle shadow
+          boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
         })
       ),
       transition('default <=> hover', [animate('0.5s ease-in-out')]),

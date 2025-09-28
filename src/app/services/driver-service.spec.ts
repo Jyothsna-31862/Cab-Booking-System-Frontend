@@ -26,7 +26,6 @@ describe('DriverService', () => {
     gender: 'male',
     rating: 4,
     role: 'driver',
-    id: '94fd',
   };
 
   beforeEach(() => {
@@ -54,7 +53,7 @@ describe('DriverService', () => {
 
   it('should register driver successfully', (done) => {
     const driverToRegister = { ...mockDriver };
-    delete driverToRegister.id;
+    delete driverToRegister.driverId;
 
     service
       .registerDriver(driverToRegister)
