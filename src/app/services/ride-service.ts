@@ -320,7 +320,7 @@ export class RideService {
   acceptRideRequest(rideId: string): Observable<ResponseStatus> {
     return this.http
       .patch<any>(`${this.baseUrl}rides/status/${rideId}`, {
-        status: 'ONGOING',
+        status: 'ACCEPTED',
       })
       .pipe(
         tap((response) => console.log('Accept ride response:', response)),
@@ -539,16 +539,16 @@ export class RideService {
 
         // Filter rides by status
         const completedRides = rides.filter(
-          (ride) => ride.status === 'completed'
+          (ride) => ride.status === 'COMPLETED'
         );
         const cancelledRides = rides.filter(
-          (ride) => ride.status === 'cancelled'
+          (ride) => ride.status === 'CANCELLED'
         );
         const declinedRides = rides.filter(
           (ride) => ride.status === 'declined'
         );
         const ongoingRides = rides.filter(
-          (ride) => ride.status === 'ongoing' || ride.status === 'accepted'
+          (ride) => ride.status === 'ONGOING' || ride.status === 'ACCEPTED'
         );
 
         // This month calculations
@@ -560,7 +560,7 @@ export class RideService {
           );
         });
         const thisMonthCompleted = thisMonthRides.filter(
-          (ride) => ride.status === 'completed'
+          (ride) => ride.status === 'COMPLETED'
         );
 
         // Last 7 days calculations
@@ -569,10 +569,10 @@ export class RideService {
           return rideDate >= sevenDaysAgo;
         });
         const last7DaysCompleted = last7DaysRides.filter(
-          (ride) => ride.status === 'completed'
+          (ride) => ride.status === 'COMPLETED'
         );
 
-        // Calculate earnings (only from completed rides)
+        // Calculate earnings (only from COMPLETED rides)
         const totalEarnings = completedRides.reduce(
           (sum, ride) => sum + (ride.fare || 0),
           0
@@ -586,13 +586,13 @@ export class RideService {
           0
         );
 
-        // Calculate distances (only from completed rides)
+        // Calculate distances (only from COMPLETED rides)
         const totalDistance = completedRides.reduce(
           (sum, ride) => sum + (ride.distance || 0),
           0
         );
 
-        // Calculate average earnings per completed ride
+        // Calculate average earnings per COMPLETED ride
         const avgEarningsPerRide =
           completedRides.length > 0 ? totalEarnings / completedRides.length : 0;
 
@@ -618,7 +618,7 @@ export class RideService {
           thisMonthCompleted: thisMonthCompleted.length,
           thisMonthEarnings: Math.round(thisMonthEarnings * 100) / 100,
 
-          // Earnings (only from completed rides)
+          // Earnings (only from COMPLETED rides)
           totalEarnings: Math.round(totalEarnings * 100) / 100,
           last7DaysEarnings: Math.round(last7DaysEarnings * 100) / 100,
           avgEarningsPerRide: Math.round(avgEarningsPerRide * 100) / 100,

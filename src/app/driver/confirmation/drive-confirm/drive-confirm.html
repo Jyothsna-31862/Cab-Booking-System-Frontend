@@ -6,7 +6,7 @@
   >
     <h4>Your Drive Details</h4>
   </div>
-  @switch( status ){ @case ( apiStatus.initial ){
+  @switch( status ){ @case ( apiStatus.initial || apiStatus.accepted ){
   <div>
     <p style="color: #2596be; text-align: center">
       be on time passenger waiting for you...

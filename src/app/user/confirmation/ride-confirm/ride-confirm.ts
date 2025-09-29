@@ -271,8 +271,6 @@ export class RideConfirm {
       });
   }
 
-  // ...existing code...
-
   rateDriver() {
     setTimeout(() => {
       this.router.navigate(['/user/rating'], {

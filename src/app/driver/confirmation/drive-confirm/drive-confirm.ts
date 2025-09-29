@@ -94,6 +94,7 @@ export class DriveConfirm {
   apiStatus = {
     success: 'success',
     pending: 'PENDING',
+    accepted: 'ACCEPTED',
     initial: 'initial',
   };
   status: string = this.apiStatus.initial;
@@ -229,14 +230,14 @@ export class DriveConfirm {
         if (response.status === 'success') {
           this.rideDetails.status = 'COMPLETED';
           this.isRideOngoing = false;
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Payment Successful',
+            detail: 'Payment and ride status updated successfully!',
+          });
           setTimeout(() => {
-            this.messageService.add({
-              severity: 'success',
-              summary: 'Payment Successful',
-              detail: 'Payment and ride status updated successfully!',
-            });
             this.router.navigate(['/driver']);
-          }, 2000);
+          }, 1500);
         } else {
           this.messageService.add({
             severity: 'error',
