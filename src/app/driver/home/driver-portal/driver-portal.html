@@ -123,13 +123,52 @@
         <h2 class="text-xl font-semibold text-gray-700 mb-2">Ride History</h2>
         <app-history-card></app-history-card>
       </div>
-
       <div class="dashboard-card p-6 col-span-1">
-        <h2 class="text-xl font-semibold text-gray-700 mb-4">Live Map</h2>
-        <div
-          class="bg-gray-200 h-64 rounded-md flex items-center justify-center text-gray-500"
-        >
-          Map Integration Here
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-semibold text-gray-700">Live Map</h2>
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-gray-600">Location:</span>
+            <button
+              (click)="toggleLocationSharing()"
+              class="text-xs px-2 py-1 rounded-full font-semibold transition-colors"
+              [ngClass]="{
+                'bg-green-100 text-green-700': isLocationEnabled,
+                'bg-red-100 text-red-700': !isLocationEnabled
+              }"
+            >
+              {{ isLocationEnabled ? "On" : "Off" }}
+            </button>
+          </div>
+        </div>
+        <div class="h-64 rounded-md overflow-hidden bg-gray-100">
+          <app-driver-map
+            [driverLocation]="driverLocation"
+            [isLocationEnabled]="isLocationEnabled"
+          >
+          </app-driver-map>
+        </div>
+        <div class="mt-2 flex justify-between items-center text-xs">
+          <div class="text-gray-500" *ngIf="driverLocation">
+            <i class="fas fa-map-pin mr-1"></i>
+            {{ driverLocation.lat | number : "1.4-4" }},
+            {{ driverLocation.lng | number : "1.4-4" }}
+          </div>
+          <div
+            *ngIf="isLocationEnabled"
+            class="flex items-center text-green-600"
+          >
+            <div
+              class="w-2 h-2 bg-green-500 rounded-full mr-1 animate-pulse"
+            ></div>
+            <span>Live</span>
+          </div>
+          <div
+            *ngIf="!isLocationEnabled"
+            class="flex items-center text-red-600"
+          >
+            <i class="fas fa-exclamation-circle mr-1"></i>
+            <span>Offline</span>
+          </div>
         </div>
       </div>
 

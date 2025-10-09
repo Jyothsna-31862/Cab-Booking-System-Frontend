@@ -1,0 +1,15 @@
+<div class="driver-map-container w-full h-full relative">
+  <div #mapContainer class="w-full h-full rounded-md"></div>
+
+  <!-- Location disabled state -->
+  <div
+    *ngIf="!isLocationEnabled"
+    class="absolute inset-0 flex flex-col items-center justify-center bg-gray-100 text-gray-500 text-center p-4 rounded-md"
+  >
+    <i class="fas fa-map-marker-alt text-2xl mb-2 text-gray-400"></i>
+    <p class="text-sm font-medium">Location sharing is disabled</p>
+    <small class="text-xs"
+      >Enable location to see your position on the map</small
+    >
+  </div>
+</div>
