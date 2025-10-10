@@ -1,33 +1,29 @@
 import {
   AfterViewInit,
   Component,
-  ElementRef,
   Inject,
   OnDestroy,
   OnInit,
   PLATFORM_ID,
-  ViewChild,
 } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { RouterLink, Router } from '@angular/router';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
   trigger,
   state,
   style,
   animate,
   transition,
-  keyframes,
   query,
   stagger,
 } from '@angular/animations';
 
 @Component({
   selector: 'app-hero',
-  imports: [RouterLink],
   templateUrl: './hero.html',
   styleUrl: './hero.scss',
+  imports: [RouterLink, RouterLinkActive, CommonModule],
   animations: [
-    // Fade in from bottom animation for the hero content
     trigger('fadeInUp', [
       state(
         'hidden',
@@ -46,14 +42,12 @@ import {
       transition('hidden => visible', animate('800ms ease-out')),
     ]),
 
-    // Pulse animation for the button
     trigger('pulse', [
       state('normal', style({ transform: 'scale(1)' })),
       state('pulsed', style({ transform: 'scale(1.05)' })),
       transition('normal <=> pulsed', animate('300ms ease-in-out')),
     ]),
 
-    // Staggered fade-in for floating shapes
     trigger('staggerShapes', [
       transition(':enter', [
         query(
@@ -71,21 +65,6 @@ import {
         ),
       ]),
     ]),
-
-    // Floating animation for shapes
-    // trigger('floating', [
-    //   state('*', style({ transform: 'translateY(0px)' })),
-    //   transition('* => *', [
-    //     animate(
-    //       '3s ease-in-out infinite',
-    //       keyframes([
-    //         style({ transform: 'translateY(0px)', offset: 0 }),
-    //         style({ transform: 'translateY(-10px)', offset: 0.5 }),
-    //         style({ transform: 'translateY(0px)', offset: 1 }),
-    //       ])
-    //     ),
-    //   ]),
-    // ]),
   ],
 })
 export class Hero implements OnInit, OnDestroy, AfterViewInit {
@@ -93,14 +72,44 @@ export class Hero implements OnInit, OnDestroy, AfterViewInit {
   buttonState = 'normal';
   private handleParallax?: () => void;
 
+  isScrolled = false;
+  private scrollListener?: () => void;
+
+  isSidebarOpen = false;
+  isMenuOpen: boolean = false;
+
+  navItems = {
+    guest: [
+      {
+        label: 'Register as User',
+        icon: 'bi-person-plus',
+        path: '/auth/register-user',
+      },
+      {
+        label: 'Register as Driver',
+        icon: 'bi-truck-front',
+        path: '/auth/register-driver',
+        hoverClass: 'text-success',
+      },
+      {
+        label: 'Login',
+        icon: 'bi-box-arrow-in-right',
+        path: '/auth/login',
+        hoverClass: 'text-warning',
+      },
+    ],
+  };
+
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
     private router: Router
   ) {}
 
   ngOnInit(): void {
-    // Trigger hero section animation on load
     setTimeout(() => (this.heroVisible = true), 100);
+    if (isPlatformBrowser(this.platformId)) {
+      this.addScrollListener();
+    }
   }
 
   ngAfterViewInit(): void {
@@ -123,12 +132,29 @@ export class Hero implements OnInit, OnDestroy, AfterViewInit {
   book() {
     this.router.navigate(['/auth/login']);
   }
+
   ngOnDestroy(): void {
     if (this.handleParallax) {
       window.removeEventListener('scroll', this.handleParallax);
     }
+    if (isPlatformBrowser(this.platformId) && this.scrollListener) {
+      window.removeEventListener('scroll', this.scrollListener);
+    }
   }
+
   onButtonHover(state: string): void {
     this.buttonState = state;
+  }
+
+  toggleMenu() {
+    this.isMenuOpen = !this.isMenuOpen;
+  }
+
+  private addScrollListener() {
+    this.scrollListener = () => {
+      this.isScrolled = window.scrollY > 300;
+    };
+
+    window.addEventListener('scroll', this.scrollListener, { passive: true });
   }
 }

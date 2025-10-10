@@ -24,6 +24,7 @@ import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 
 import { DialogModule } from 'primeng/dialog';
+import { LoadingService } from '../../services/loading-service';
 
 @Component({
   selector: 'app-register-user',
@@ -52,7 +53,8 @@ export class RegisterUser {
   constructor(
     private userService: UserService,
     private messageService: MessageService,
-    private router: Router
+    private router: Router,
+    private loadingService: LoadingService
   ) {}
 
   passwordErrMsg: string = '';
@@ -126,6 +128,7 @@ export class RegisterUser {
       console.log('Validation Failed');
       return;
     }
+    this.loadingService.show();
     this.passwordErrMsg = '';
     this.newUser = {
       fullName: this.userForm.get('fullName')!.value as string,
@@ -137,34 +140,27 @@ export class RegisterUser {
     };
     this.userService.registerUser(this.newUser).subscribe({
       next: (response) => {
-        if (response.status === 'success') {
-          this.messageService.add({
-            severity: 'success',
-            summary: response.message,
-            detail: 'You have been registered successfully!',
-          });
-          setTimeout(() => {
-            this.router.navigate(['auth/login']);
-          }, 2000);
-        } else {
-          this.messageService.add({
-            severity: 'error',
-            summary: response.message,
-            detail:
-              response.message || 'Registration failed. Please try again.',
-          });
-        }
+        this.userForm.reset();
+        this.messageService.add({
+          severity: 'success',
+          summary: 'You have been registered successfully!',
+          detail: response.message,
+        });
+        this.loadingService.hide();
+        setTimeout(() => {
+          this.router.navigate(['auth/login']);
+        }, 1000);
       },
       error: (err) => {
         console.error('Registration error:', err);
+        this.userForm.reset();
+        this.loadingService.hide();
         this.messageService.add({
-          severity: 'error',
-          summary: 'Registration Failed',
+          severity: err.status,
+          summary: err.message,
           detail: 'Something went wrong. Please try again.',
         });
       },
     });
-    this.messageService.clear();
-    this.userForm.reset();
   }
 }

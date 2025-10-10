@@ -7,12 +7,15 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { MessageModule } from 'primeng/message';
 import { FileUploadModule } from 'primeng/fileupload';
 import { SideBar } from '../../components/side-bar/side-bar';
 import { DriverService } from '../../services/driver-service';
 import { Driver } from '../../models/driver';
+import { AuthService } from '../../services/auth-service';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ToastModule } from 'primeng/toast';
 
 @Component({
   selector: 'app-driver-profile',
@@ -29,14 +32,18 @@ import { Driver } from '../../models/driver';
     ButtonModule,
     MessageModule,
     SideBar,
+    ConfirmDialogModule,
+    ToastModule,
   ],
   templateUrl: './profile.html',
   styleUrls: ['./profile.scss'],
+  providers: [MessageService, ConfirmationService],
 })
 export class Profile {
   isSidebarOpen = false;
   private readonly lgBreakpoint = 1024;
   editMode = false;
+  driverId = '';
   errorMsg = '';
   genderOptions = ['Male', 'Female', 'Other'];
   carSeaterOptions = ['5', '7', '4'];
@@ -44,15 +51,15 @@ export class Profile {
   profilePicUrl =
     'https://primefaces.org/cdn/primeng/images/demo/avatar/amyelsner.png';
   driver: Driver = {
-    fullName: 'Yelamma Jones',
-    email: 'yelamma@gmail.com',
+    fullName: '',
+    email: '',
     gender: '',
-    phone: '9978543265',
-    password: 'Yelamma@123',
-    vehicleName: 'Toyota Innova',
-    vehicleNumber: 'TN25AB1234',
+    phone: '',
+    password: '',
+    vehicleName: '',
+    vehicleNumber: '',
     carSeater: '',
-    licenceNumber: 'TN2024DR1234567',
+    licenceNumber: '',
     rating: 4.5,
     isAvailable: true,
     role: 'driver',
@@ -63,14 +70,18 @@ export class Profile {
   constructor(
     private messageService: MessageService,
     private driverService: DriverService,
-    private crd: ChangeDetectorRef
+    private crd: ChangeDetectorRef,
+    private authService: AuthService,
+    private confirmationService: ConfirmationService
   ) {}
 
   ngOnInit(): void {
     this.isSidebarOpen = window.innerWidth >= this.lgBreakpoint;
+
     this.driverService.getDriver().subscribe({
       next: (driver) => {
         this.driver = driver;
+        this.driverId = driver.driverId || '';
         this.updatedDriver = { ...driver };
       },
     });
@@ -151,7 +162,46 @@ export class Profile {
     return true;
   }
 
-  enableEdit(): void {
-    // Add any specific logic here if needed
+  confirmDelete() {
+    this.confirmationService.confirm({
+      message:
+        'Are you sure you want to delete your account? This action cannot be undone.',
+      header: 'Delete Account',
+      icon: 'pi pi-exclamation-triangle',
+      acceptButtonStyleClass: 'p-button-danger',
+      rejectButtonStyleClass: 'p-button-secondary',
+
+      accept: () => {
+        this.deleteAccount();
+      },
+      reject: () => {
+        this.messageService.add({
+          severity: 'info',
+          summary: 'Canceled',
+          detail: 'Account deletion has been canceled.',
+        });
+      },
+    });
+  }
+
+  deleteAccount() {
+    this.driverService.deleteDriver(this.driver.email).subscribe({
+      next: () => {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Account Deleted',
+          detail: 'Your account has been successfully deleted.',
+        });
+        this.authService.logout();
+      },
+      error: (err) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Delete Failed',
+          detail: 'There was a problem deleting your account.',
+        });
+        console.error(err);
+      },
+    });
   }
 }

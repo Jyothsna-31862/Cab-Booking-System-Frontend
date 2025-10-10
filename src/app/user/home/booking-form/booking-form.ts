@@ -28,12 +28,7 @@ export class BookingForm implements OnInit, OnDestroy {
     { name: '5 Seater', value: '5' },
     { name: '7 Seater', value: '7' },
   ];
-  locations: {
-    Area: string;
-    Location: string;
-    Latitude: number;
-    Longitude: number;
-  }[] = [];
+  locations: Location[] = [];
 
   pickup: [number, number] = [0, 0];
   destination: [number, number] = [0, 0];
@@ -104,12 +99,12 @@ export class BookingForm implements OnInit, OnDestroy {
   changePickupArea(event: any, controlName: string): void {
     const selectedArea = event.target.value;
     const selectedLocation = this.locations.find(
-      (loc) => loc.Area === selectedArea
+      (loc) => loc.area === selectedArea
     );
     const locationControl = this.bookingForm.get(controlName);
 
     if (selectedLocation) {
-      this.pickup = [selectedLocation.Longitude, selectedLocation.Latitude];
+      this.pickup = [selectedLocation.longitude, selectedLocation.latitude];
     }
 
     if (locationControl) {
@@ -120,14 +115,14 @@ export class BookingForm implements OnInit, OnDestroy {
   changeDropArea(event: any, controlName: string): void {
     const selectedArea = event.target.value;
     const selectedLocation = this.locations.find(
-      (loc) => loc.Area === selectedArea
+      (loc) => loc.area === selectedArea
     );
     const locationControl = this.bookingForm.get(controlName);
 
     if (selectedLocation) {
       this.destination = [
-        selectedLocation.Longitude,
-        selectedLocation.Latitude,
+        selectedLocation.longitude,
+        selectedLocation.latitude,
       ];
     }
 
@@ -179,7 +174,7 @@ export class BookingForm implements OnInit, OnDestroy {
         bookingTime: bookingData.bookingTime,
         carSeater: bookingData.carSeater,
         userId: '',
-        status: 'pending',
+        status: 'PENDING',
         immediateBooking: bookingData.immediateBooking,
       });
 

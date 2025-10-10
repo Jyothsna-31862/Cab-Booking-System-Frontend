@@ -45,6 +45,64 @@
   box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
 }
 
+/* Quick Actions Panel Styling */
+.quick-action-btn {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+}
+
+.quick-action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(37, 150, 190, 0.15);
+  border-color: #2596be;
+}
+
+.quick-action-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.quick-action-icon.blue {
+  background-color: #3b82f6;
+}
+
+.quick-action-icon.green {
+  background-color: #10b981;
+}
+
+.quick-action-icon.purple {
+  background-color: #8b5cf6;
+}
+
+.quick-action-content h3 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #374151;
+  margin: 0 0 0.25rem 0;
+}
+
+.quick-action-content p {
+  font-size: 0.8rem;
+  color: #6b7280;
+  margin: 0;
+}
+
 .ride-request-modal {
   display: none;
   position: fixed;
@@ -76,6 +134,18 @@
   transform: translateY(-20px);
   transition: transform 0.3s ease-in-out;
   position: relative;
+  animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-30px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .ride-request-modal.active .modal-content {
@@ -93,6 +163,7 @@
   cursor: pointer;
   transition: color 0.2s ease;
 }
+
 .modal-close-btn:hover {
   color: #374151;
 }
@@ -104,8 +175,59 @@
   box-shadow: 0px 8px 15px -3px rgba(37, 150, 190, 0.6);
   transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
 }
+
 .dashboard-card:hover {
   transform: translateY(-5px);
   // box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
   box-shadow: 0px 8px 15px -3px rgba(37, 150, 190, 0.6);
+}
+
+/* History section specific styling */
+.dashboard-card h2 {
+  color: #374151;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #e5e7eb;
+  padding-bottom: 0.5rem;
+}
+
+/* Ensure history card container doesn't add extra padding */
+.dashboard-card app-history-card {
+  display: block;
+  width: 100%;
+}
+
+/* Override any conflicting styles for the history section */
+.dashboard-card .ride-history {
+  margin: 0;
+  padding: 0;
+}
+
+/* Improve spacing for the ride history title */
+.dashboard-card .text-xl {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  color: #2596be;
+  font-weight: 600;
+}
+
+/* Mobile responsiveness for Quick Actions */
+@media (max-width: 768px) {
+  .quick-action-btn {
+    padding: 0.75rem;
+  }
+  
+  .quick-action-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.75rem;
+  }
+  
+  .quick-action-content h3 {
+    font-size: 0.9rem;
+  }
+  
+  .quick-action-content p {
+    font-size: 0.75rem;
+  }
 }

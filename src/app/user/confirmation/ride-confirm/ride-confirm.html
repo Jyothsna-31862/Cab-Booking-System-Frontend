@@ -114,6 +114,7 @@
       <p-inputOtp
         [(ngModel)]="code"
         [length]="4"
+        [disabled]="true"
         styleClass="readonly-otp"
       ></p-inputOtp>
     </div>
@@ -140,7 +141,7 @@
       </div>
 
       <div
-        *ngIf="ride.status !== 'completed'"
+        *ngIf="ride.status !== 'COMPLETED'"
         class="flex align-items-center justify-content-between"
         style="width: 100%"
       >
@@ -171,7 +172,7 @@
         />
       </div>
       <div
-        *ngIf="ride.status === 'completed'"
+        *ngIf="ride.status === 'COMPLETED'"
         class="flex align-items-center justify-content-between"
         style="width: 100%"
       >

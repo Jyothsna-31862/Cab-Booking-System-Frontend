@@ -9,6 +9,7 @@ import { Router } from '@angular/router';
 import { ToastModule } from 'primeng/toast';
 import { Dialog } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'app-booking-confirmation-modal',
@@ -26,7 +27,7 @@ export class BookingConfirmationModal {
     distance: 0,
     userId: '',
     carSeater: '',
-    status: 'pending',
+    status: 'PENDING',
     bookingDate: '',
     bookingTime: '',
     immediateBooking: false,
@@ -50,38 +51,108 @@ export class BookingConfirmationModal {
   }
 
   confirmBooking(): void {
-    this.rideService
-      .bookRide(this.ride)
-      .subscribe((response: ResponseStatus) => {
-        this.ngZone.run(() => {
-          console.log('Booking response:', response);
-          if (response.status === 'success') {
-            this.messageService.add({
-              severity: 'success',
-              summary: response.message,
-              detail: 'Your ride has been booked successfully!',
-            });
-          } else {
-            this.messageService.add({
-              severity: 'error',
-              summary: response.message,
-              detail: 'There was an error booking your ride.',
-            });
-            this.loading = false;
-            this.visible = false;
-            setTimeout(() => {
-              this.router.navigate(['/user']);
-            }, 1000);
-            this.rideService.resetRide();
-            this.cdr.detectChanges();
-          }
-          this.loading = true;
-          this.closeAfterDelay();
-          // this.rideService.resetRide();
-          this.cdr.detectChanges();
+    this.loading = true;
+    this.rideService.bookRide(this.ride).subscribe({
+      next: (response: ResponseStatus) => {
+        console.log('Booking response:', response);
+        if (response.status === 'success') {
+          this.rideService.getRide().subscribe((ride) => {
+            this.ride = ride;
+          });
+          this.messageService.add({
+            severity: response.status,
+            summary: response.message,
+            detail: 'Your ride has been booked successfully!',
+          });
+          console.log(
+            'Redirecting to ride confirmation page...',
+            this.ride.rideId
+          );
+          this.router.navigate(['/user/ride-confirmation'], {
+            queryParams: { rideId: this.ride.rideId },
+          });
+          console.log('Navigation command executed.');
+        }
+        this.closeModal();
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('Booking error:', err);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'Booking failed',
+          detail:
+            (err.error && err.error.message) ||
+            'There was an error booking your ride.',
         });
-      });
+        this.rideService.resetRide();
+        this.closeModal();
+        setTimeout(() => {
+          this.router.navigate(['/user']);
+        }, 1500);
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      complete: () => {
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+    });
   }
+
+  // ...existing code...
+  // confirmBooking(): void {
+  //   this.loading = true;
+
+  //   this.rideService.bookRide(this.ride).subscribe({
+  //     next: (response: ResponseStatus) => {
+  //       console.log('Booking response:', response);
+
+  //       const success = response.status === 'success';
+  //       const message =
+  //         response.message || (success ? 'Ride booked' : 'Booking failed');
+
+  //       this.messageService.add({
+  //         severity: response.status,
+  //         summary: message,
+  //         detail: response.message,
+  //       });
+
+  //       if (success) {
+  //         this.router.navigate(['/user/ride-confirmation'], {
+  //           queryParams: { rideId: this.ride.rideId },
+  //         });
+  //       } else {
+  //         this.rideService.resetRide();
+  //         this.router.navigate(['/user']);
+  //       }
+
+  //       this.closeModal();
+  //       this.cdr.detectChanges();
+  //     },
+  //     error: (err) => {
+  //       console.error('Booking error:', err);
+  //       const errMsg = err?.error?.message || err?.message || 'Booking failed';
+
+  //       this.messageService.add({
+  //         severity: 'error',
+  //         summary: 'Booking failed',
+  //         detail: errMsg,
+  //       });
+
+  //       this.rideService.resetRide();
+  //       this.closeModal();
+  //       this.router.navigate(['/user']);
+  //       this.cdr.detectChanges();
+  //     },
+  //     complete: () => {
+  //       this.loading = false;
+  //       this.cdr.detectChanges();
+  //     },
+  //   });
+  // }
+
+  // ...existing code...
 
   closeAfterDelay(): void {
     setTimeout(() => {
@@ -105,7 +176,7 @@ export class BookingConfirmationModal {
       userId: '',
       carSeater: '',
       bookingDate: '',
-      status: 'pending',
+      status: 'PENDING',
       bookingTime: '',
       immediateBooking: false,
     };
@@ -115,7 +186,7 @@ export class BookingConfirmationModal {
 
   showModal(distance: number): void {
     this.ngZone.runOutsideAngular(() => {
-      this.rideService.ride$.subscribe((ride: Ride) => {
+      this.rideService.ride$.pipe(take(1)).subscribe((ride: Ride) => {
         this.ngZone.run(() => {
           this.ride = ride;
           this.ride.distance = distance;

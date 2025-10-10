@@ -7,26 +7,153 @@
 
   <main class="flex-1 p-4 bg-light overflow-y-auto">
     <div class="container mt-4">
-      <h2 class="mb-4">Weekly Earnings</h2>
+      <h2 class="mb-4 text-primary">Driver Earnings Dashboard</h2>
 
       <!-- 🔹 Summary Cards -->
-      <div class="d-flex gap-3 flex-wrap mb-4">
-        <div class="card p-3 shadow-sm flex-fill text-center">
-          <h5>Total Earnings</h5>
-          <h3 class="text-success">₹9800</h3>
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="card p-3 shadow-sm text-center border-success">
+            <div class="card-body">
+              <h6 class="card-subtitle mb-2 text-muted">Total Earnings</h6>
+              <h3 class="card-title text-success">₹{{ driverStats.totalEarnings | number:'1.2-2' }}</h3>
+              <small class="text-muted">From {{ driverStats.completedRides }} completed rides</small>
+            </div>
+          </div>
         </div>
-        <div class="card p-3 shadow-sm flex-fill text-center">
-          <h5>Total Rides</h5>
-          <h3>68</h3>
+        
+        <div class="col-md-3">
+          <div class="card p-3 shadow-sm text-center border-primary">
+            <div class="card-body">
+              <h6 class="card-subtitle mb-2 text-muted">Total Rides</h6>
+              <h3 class="card-title text-primary">{{ driverStats.totalRides }}</h3>
+              <small class="text-muted">{{ driverStats.completionRate }}% completion rate</small>
+            </div>
+          </div>
         </div>
-        <div class="card p-3 shadow-sm flex-fill text-center">
-          <h5>Avg ₹ / Ride</h5>
-          <h3>₹144</h3>
+        
+        <div class="col-md-3">
+          <div class="card p-3 shadow-sm text-center border-warning">
+            <div class="card-body">
+              <h6 class="card-subtitle mb-2 text-muted">Avg ₹ / Ride</h6>
+              <h3 class="card-title text-warning">₹{{ driverStats.avgEarningsPerRide | number:'1.2-2' }}</h3>
+              <small class="text-muted">Per completed ride</small>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-3">
+          <div class="card p-3 shadow-sm text-center border-info">
+            <div class="card-body">
+              <h6 class="card-subtitle mb-2 text-muted">Last 7 Days</h6>
+              <h3 class="card-title text-info">₹{{ driverStats.last7DaysEarnings | number:'1.2-2' }}</h3>
+              <small class="text-muted">Recent earnings</small>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="chart-container">
-        <canvas id="MyChart">{{ chart }}</canvas>
+      <!-- 📊 Additional Stats Row -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="card p-3 shadow-sm text-center">
+            <div class="card-body">
+              <h6 class="card-subtitle mb-2 text-muted">This Month</h6>
+              <h4 class="card-title text-primary">₹{{ driverStats.thisMonthEarnings | number:'1.2-2' }}</h4>
+              <small class="text-muted">{{ driverStats.thisMonthCompleted }} rides completed</small>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card p-3 shadow-sm text-center">
+            <div class="card-body">
+              <h6 class="card-subtitle mb-2 text-muted">Completed Rides</h6>
+              <h4 class="card-title text-success">{{ driverStats.completedRides }}</h4>
+              <small class="text-success"> Successfully completed</small>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card p-3 shadow-sm text-center">
+            <div class="card-body">
+              <h6 class="card-subtitle mb-2 text-muted">Success Rate</h6>
+              <h4 class="card-title text-info">{{ driverStats.completionRate }}%</h4>
+              <small class="text-muted">Ride completion rate</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 📈 Earnings Chart -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-chart-line me-2"></i>
+            Daily Earnings Trend (Last 7 Days)
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="chart-container d-flex justify-content-center">
+            <canvas #chartCanvas width="800" height="400" class="border rounded"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 📋 Earnings Breakdown -->
+      <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-chart-pie me-2"></i>
+            Earnings Breakdown
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h6>📊 Ride Status Distribution</h6>
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between">
+                  <span class="text-success"> Completed Rides</span>
+                  <strong class="text-success">{{ driverStats.completedRides }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                  <span class="text-danger"> Cancelled Rides</span>
+                  <strong class="text-danger">{{ driverStats.cancelledRides }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                  <span class="text-warning">Declined Rides</span>
+                  <strong class="text-warning">{{ driverStats.declinedRides }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                  <span class="text-info"> Ongoing Rides</span>
+                  <strong class="text-info">{{ driverStats.ongoingRides }}</strong>
+                </li>
+              </ul>
+            </div>
+            <div class="col-md-6">
+              <h6>Earnings Summary</h6>
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between">
+                  <span>Total Earnings</span>
+                  <strong class="text-success">₹{{ driverStats.totalEarnings | number:'1.2-2' }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                  <span>Average per Ride</span>
+                  <strong>₹{{ driverStats.avgEarningsPerRide | number:'1.2-2' }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                  <span>This Month</span>
+                  <strong class="text-primary">₹{{ driverStats.thisMonthEarnings | number:'1.2-2' }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                  <span>Last 7 Days</span>
+                  <strong class="text-info">₹{{ driverStats.last7DaysEarnings | number:'1.2-2' }}</strong>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </main>

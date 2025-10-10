@@ -1,11 +1,9 @@
 import { Injectable, PLATFORM_ID, Inject } from '@angular/core';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of, map } from 'rxjs';
 import { Router, NavigationEnd } from '@angular/router';
-import { filter, catchError, switchMap } from 'rxjs/operators';
+import { filter, catchError, switchMap, tap } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
-import { User } from '../models/user';
-import { Driver } from '../models/driver';
 import { UserService } from './user-service';
 import { ResponseStatus } from '../models/response-status';
 import { DriverService } from './driver-service';
@@ -18,12 +16,11 @@ export class AuthService {
   private userRoleSubject = new BehaviorSubject<string>('');
   private isLoginPageSubject = new BehaviorSubject<boolean>(false);
 
-  userUrl = 'http://localhost:3000/users';
-  driverUrl = 'http://localhost:3000/drivers';
-
   isLoggedIn$ = this.isLoggedInSubject.asObservable();
   userRole$ = this.userRoleSubject.asObservable();
   isLoginPage$ = this.isLoginPageSubject.asObservable();
+
+  private authUrl = 'http://localhost:8088/api/auth';
 
   constructor(
     private router: Router,
@@ -76,19 +73,11 @@ export class AuthService {
   }
 
   login(role: string) {
-    this.getRole().subscribe((r) => {
-      console.log('Setting role:', r);
-    });
-
     this.isLoggedInSubject.next(true);
     this.userRoleSubject.next(role);
-    if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem('role', role);
-      localStorage.setItem('isLoggedIn', 'true');
-    }
     setTimeout(() => {
       this.router.navigate([`/${role}`]);
-    }, 2000);
+    }, 1500);
   }
 
   logout() {
@@ -99,59 +88,77 @@ export class AuthService {
       localStorage.removeItem('role');
       localStorage.removeItem('isLoggedIn');
       localStorage.removeItem('user');
+      localStorage.removeItem('token');
     }
   }
 
-  authLogin(
-    email: string,
-    password: string,
-    role: string
-  ): Observable<ResponseStatus> {
+  authLogin(email: string, password: string): Observable<ResponseStatus> {
     const defaultResponse: ResponseStatus = {
       status: 'error',
       message: 'Login failed: Invalid credentials.',
     };
 
-    if (role === 'user') {
-      return this.http.get<User[]>(this.userUrl).pipe(
-        switchMap((users) => {
-          const user = users.find(
-            (u) => u.email === email && u.password === password
-          );
-          if (user) {
-            this.userService.setUser(user);
-            localStorage.setItem('user', JSON.stringify(user));
-            this.login('user');
+    return this.http
+      .post<any>(`${this.authUrl}/login`, { email, password })
+      .pipe(
+        tap((res) => console.log('Login response:', res)),
+        switchMap((res) => {
+          if (res && res.accessToken && res.role) {
+            if (isPlatformBrowser(this.platformId)) {
+              localStorage.setItem('token', res.accessToken);
+              localStorage.setItem('role', res.role);
+              if (res.role === 'user') {
+                this.userService.getUserById(res.id).subscribe((user) => {
+                  console.log('Storing user data:', user);
+                  this.userService.setUser(user);
+                  localStorage.setItem('user', JSON.stringify(user));
+                });
+              } else {
+                this.driverService.getDriverById(res.id).subscribe((driver) => {
+                  console.log('Storing driver data:', driver);
+                  this.driverService.setDriver(driver);
+                  localStorage.setItem('user', JSON.stringify(driver));
+                });
+              }
+              localStorage.setItem('isLoggedIn', 'true');
+            }
+            this.login(res.role);
             return of({
               status: 'success',
-              message: 'User logged in successfully.',
+              message: res.message,
             });
           }
           return of(defaultResponse);
         }),
-        catchError(() => of(defaultResponse))
+        catchError((error) => {
+          console.error(error);
+          return of({
+            status: 'error',
+            message: error.error?.message || 'Login failed: Server error.',
+          });
+        })
       );
-    } else if (role === 'driver') {
-      return this.http.get<Driver[]>(this.driverUrl).pipe(
-        switchMap((drivers) => {
-          const driver = drivers.find(
-            (d) => d.email === email && d.password === password
-          );
-          if (driver) {
-            this.login('driver');
-            localStorage.setItem('user', JSON.stringify(driver));
-            this.driverService.setDriver(driver);
-            return of({
-              status: 'success',
-              message: 'Driver logged in successfully.',
-            });
-          }
-          return of(defaultResponse);
-        }),
-        catchError(() => of(defaultResponse))
-      );
-    }
+  }
 
-    return of(defaultResponse);
+  resetPassword(email: string, newPassword: string) {
+    return this.http
+      .put<{ status: string; message: string }>(
+        `${this.authUrl}/forgot-password`,
+        { email, newPassword }
+      )
+      .pipe(
+        tap((res) => console.log('resetPassword response:', res)),
+        map((res) => {
+          if (res.status === 'success') {
+            return res;
+          } else {
+            throw new Error(res.message);
+          }
+        }),
+        catchError((error) => {
+          console.error('Error in resetPassword:', error);
+          throw error;
+        })
+      );
   }
 }

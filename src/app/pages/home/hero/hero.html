@@ -1,52 +1,49 @@
 <div class="about-us-container">
-  <!-- Header Section -->
   <header>
-    <nav class="navbar navbar-expand-lg navbar-dark">
-      <div class="container">
-        <!-- Logo -->
-        <a class="navbar-brand fs-4 fw-bold" href="#">
+    <nav
+      class="navbar navbar-expand-lg navbar-dark sticky-top shadow-sm transition-navbar"
+      [class.scrolled]="isScrolled"
+      [style.background-color]="isScrolled ? '#2596be' : 'transparent'"
+    >
+      <div class="container-fluid">
+        <a class="navbar-brand fs-4 fw-bold" routerLink="/">
           <span class="text-white">The</span
           ><span class="text-warning">Cabz</span>
         </a>
 
-        <!-- Mobile Menu Toggler -->
         <button
-          class="navbar-toggler d-lg-none"
+          class="navbar-toggler"
           type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarNav"
+          (click)="toggleMenu()"
           aria-controls="navbarNav"
-          aria-expanded="false"
+          [attr.aria-expanded]="isMenuOpen"
           aria-label="Toggle navigation"
         >
           <span class="navbar-toggler-icon"></span>
         </button>
 
-        <!-- Navigation Links -->
-        <div class="collapse navbar-collapse d-none d-lg-block" id="navbarNav">
+        <div
+          class="collapse navbar-collapse"
+          id="navbarNav"
+          [class.show]="isMenuOpen"
+        >
           <ul class="navbar-nav ms-auto">
-            <li class="nav-item">
-              <a class="nav-link" routerLink="/auth/register-user"
-                >Register as User</a
-              >
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" routerLink="/auth/register-driver"
-                >Register as Driver</a
-              >
-            </li>
-            <li class="nav-item">
+            <li *ngFor="let item of navItems.guest" class="nav-item">
               <a
                 class="nav-link btn fw-bold px-3 ms-lg-2"
-                routerLink="/auth/login"
-                >Login</a
+                [routerLink]="item.path"
+                routerLinkActive="active"
+                (click)="isMenuOpen = false"
               >
+                <i class="bi bi-house-door me-1"></i>{{ item.label }}
+              </a>
             </li>
           </ul>
         </div>
       </div>
     </nav>
   </header>
+
   <section class="hero-section">
     <iframe
       src="https://lottie.host/embed/3ece50fc-42e9-4b24-8267-6085e882d940/QW7ErjW5Bl.lottie"

@@ -6,6 +6,8 @@ import { MessageService } from 'primeng/api';
 import { UserService } from '../../services/user-service';
 import { ActivatedRoute } from '@angular/router';
 import { RideService } from '../../services/ride-service';
+import { Ride } from '../../models/ride';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-rating',
@@ -20,17 +22,43 @@ export class Rating {
   stars = [1, 2, 3, 4, 5];
   rideId: string = '';
   driverId: string = '';
+  ride: Ride = {
+    rideId: '',
+    userId: '',
+    driverId: '',
+    pickupLocation: '',
+    dropLocation: '',
+    bookingDate: '',
+    bookingTime: '',
+    distance: 0,
+    carSeater: '',
+    immediateBooking: false,
+    status: '',
+    fare: 0,
+  };
 
   constructor(
     private userService: UserService,
     private messageService: MessageService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private rideService: RideService,
+    private router: Router
   ) {}
 
   ngOnInit() {
     this.route.queryParams.subscribe((params) => {
       this.rideId = params['rideId'];
       this.driverId = params['driverId'];
+
+      if (this.rideId) {
+        this.rideService.getRideById(this.rideId).subscribe({
+          next: (data) => {
+            if (data) {
+              this.ride = data;
+            }
+          },
+        });
+      }
     });
   }
 
@@ -49,6 +77,7 @@ export class Rating {
     }
 
     const ratingEntry = {
+      userId: this.ride.userId,
       driverId: this.driverId,
       rideId: this.rideId,
       rating: this.rating,
@@ -56,7 +85,13 @@ export class Rating {
     };
 
     this.userService
-      .rateDriver(this.driverId, this.rideId, this.rating, this.feedback)
+      .rateDriver(
+        this.ride.userId,
+        this.driverId,
+        this.rideId,
+        this.rating,
+        this.feedback
+      )
       .subscribe({
         next: () => {
           console.log('Submitter');
@@ -65,6 +100,10 @@ export class Rating {
             summary: 'Thank you!',
             detail: 'Your feedback was submitted successfully.',
           });
+          setTimeout(() => {
+            this.router.navigate(['/user']);
+          }, 2000);
+
           this.rating = 0;
           this.feedback = '';
         },

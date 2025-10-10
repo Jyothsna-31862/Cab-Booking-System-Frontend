@@ -1,6 +1,5 @@
 export interface PaymentResponse {
-  status?: 'success' | 'failure';
-  transactionId: string | null;
+  status: string;
+  transactionId: string;
   message: string;
-  savedTransaction?: any;
 }

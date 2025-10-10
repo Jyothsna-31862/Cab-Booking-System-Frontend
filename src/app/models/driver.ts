@@ -1,5 +1,4 @@
 export interface Driver {
-  id?: string;
   driverId?: string;
   fullName: string;
   email: string;

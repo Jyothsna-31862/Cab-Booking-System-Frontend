@@ -40,22 +40,19 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 export class UserProfile {
   enableEditIcon: boolean = false;
   errorMsg: string = '';
-  user: User = { fullName: '', email: '', phone: '', password: '', gender: '' };
+  user: User = { fullName: '', email: '', phone: '', gender: '' };
   newUser: User = {
     fullName: '',
     email: '',
     phone: '',
-    password: '',
     gender: '',
   };
   editFullName: boolean = false;
-  editEmail: boolean = false;
   editNumber: boolean = false;
   editGender: boolean = false;
-  editPassword: boolean = false;
 
   ngOnInit() {
-    this.userService.getUser().subscribe({
+    this.userService.getUserById(this.userService.getUserId()).subscribe({
       next: (user) => {
         this.user = user;
         this.newUser = { ...user };
@@ -79,14 +76,8 @@ export class UserProfile {
   ) {}
 
   validate(user: any): boolean {
-    if (!user.email || !user.phone || !user.password || !user.gender) {
+    if (!user.fullName || !user.phone || !user.gender) {
       this.errorMsg = 'Validation failed: All fields are required.';
-      return false;
-    }
-
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
-    if (!emailRegex.test(user.email)) {
-      this.errorMsg = 'Validation failed: Invalid email format.';
       return false;
     }
 
@@ -94,13 +85,6 @@ export class UserProfile {
     if (!phoneRegex.test(user.phone)) {
       this.errorMsg =
         'Validation failed: Invalid phone number format (e.g., must be 10 digits).';
-      return false;
-    }
-    const passwordRegex =
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-    if (!passwordRegex.test(user.password)) {
-      this.errorMsg =
-        'Validation failed: Password must be at least 8 characters long and contain a mix of uppercase letters, lowercase letters, numbers, and special characters.';
       return false;
     }
 
@@ -118,10 +102,9 @@ export class UserProfile {
 
   onClickSave() {
     const user = {
-      fullName: this.user.fullName,
-      email: this.newUser.email,
+      fullName: this.newUser.fullName,
+      email: this.user.email,
       phone: this.newUser.phone,
-      password: this.newUser.password,
       gender: this.newUser.gender,
     };
     if (!this.validate(user)) {
@@ -143,10 +126,9 @@ export class UserProfile {
 
         this.user = { ...this.user, ...this.newUser };
 
-        this.editEmail = false;
+        this.editFullName = false;
         this.editNumber = false;
         this.editGender = false;
-        this.editPassword = false;
 
         this.enableEditIcon = !this.enableEditIcon;
       },
@@ -162,23 +144,19 @@ export class UserProfile {
   }
 
   edit(value: string) {
-    this.editEmail = false;
+    this.editFullName = false;
     this.editNumber = false;
     this.editGender = false;
-    this.editPassword = false;
 
     switch (value) {
-      case 'email':
-        this.editEmail = !this.editEmail;
+      case 'fullName':
+        this.editFullName = !this.editFullName;
         break;
       case 'number':
         this.editNumber = !this.editNumber;
         break;
       case 'gender':
         this.editGender = !this.editGender;
-        break;
-      case 'password':
-        this.editPassword = !this.editPassword;
         break;
     }
   }

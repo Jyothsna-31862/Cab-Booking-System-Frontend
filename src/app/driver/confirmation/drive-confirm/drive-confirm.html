@@ -6,7 +6,7 @@
   >
     <h4>Your Drive Details</h4>
   </div>
-  @switch( status ){ @case ( apiStatus.initial ){
+  @switch( status ){ @case ( apiStatus.initial || apiStatus.accepted ){
   <div>
     <p style="color: #2596be; text-align: center">
       be on time passenger waiting for you...
@@ -56,18 +56,37 @@
         <p>*Code cannot be empty.</p>
         } }
       </div>
-      <p-button
-        label="Start Ride"
-        type="submit"
-        variant="outlined"
-        icon="pi pi-car"
-        size="large"
-        severity="info"
-        [ngStyle]="{
-          'font-family': 'Roboto',
-          'font-weight': 'bold'
-        }"
-      />
+      <div
+        class="flex flex-column align-items-center justify-content-between"
+        style="width: 100%"
+      >
+        <p-button
+          label="Start Ride"
+          type="submit"
+          variant="outlined"
+          icon="pi pi-car"
+          size="large"
+          severity="info"
+          [ngStyle]="{
+            'font-family': 'Roboto',
+            'font-weight': 'bold'
+          }"
+        />
+        <p-button
+          label="Cancel Ride"
+          type="button"
+          variant="outlined"
+          icon="pi pi-car"
+          size="large"
+          severity="danger"
+          (click)="cancelRide()"
+          [ngStyle]="{
+            'font-family': 'Roboto',
+            'font-weight': 'bold',
+            'margin-top': '6px'
+          }"
+        />
+      </div>
     </form>
   </div>
   } @case (apiStatus.pending ){
@@ -177,7 +196,7 @@
     <p-button
       *ngIf="isRideOngoing"
       (click)="endRide()"
-      label="End RIDE"
+      label="END RIDE"
       variant="outlined"
       [raised]="true"
       size="large"
@@ -205,3 +224,55 @@
   </div>
   } }
 </div>
+<p-drawer
+  header="Cancel Ride"
+  [(visible)]="visibility"
+  position="bottom"
+  [style]="{ height: '60vh', padding: '0', overflow: 'hidden' }"
+>
+  <div class="modal-content rounded shadow">
+    <div class="modal-body p-3">
+      <p class="mb-3 fw-semibold text-muted small">
+        Select reason for cancellation:
+      </p>
+      <form>
+        <div class="row gy-2">
+          <div *ngFor="let reason of reasons" class="col-12">
+            <div class="form-check">
+              <input
+                class="form-check-input"
+                type="radio"
+                name="cancelReason"
+                [value]="reason"
+                (change)="selectedReason = reason"
+                [id]="reason"
+              />
+              <label
+                class="form-check-label small text-capitalize"
+                [for]="reason"
+              >
+                {{ reason }}
+              </label>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer d-flex justify-content-end gap-2 p-3 border-top">
+      <p-button
+        label="Confirm"
+        icon="pi pi-check"
+        styleClass="p-button-info p-button-sm"
+        (click)="confirmCancel()"
+      ></p-button>
+
+      <p-button
+        label="Close"
+        icon="pi pi-times"
+        styleClass="p-button-secondary p-button-outlined p-button-sm"
+        (click)="visibility = false"
+      ></p-button>
+    </div>
+  </div>
+</p-drawer>
