@@ -15,11 +15,19 @@ import { AvatarModule } from 'primeng/avatar';
 import { ButtonModule } from 'primeng/button';
 import { HistoryCard } from '../../history/history-card/history-card';
 import { SideBar } from '../../../components/side-bar/side-bar';
+import { DriverMap } from '../driver-map/driver-map';
 import { Subscription, interval } from 'rxjs';
 
 @Component({
   selector: 'app-driver-portal',
-  imports: [CommonModule, AvatarModule, ButtonModule, SideBar, HistoryCard],
+  imports: [
+    CommonModule,
+    AvatarModule,
+    ButtonModule,
+    SideBar,
+    HistoryCard,
+    DriverMap,
+  ],
   templateUrl: './driver-portal.html',
   styleUrl: './driver-portal.scss',
   encapsulation: ViewEncapsulation.ShadowDom,
@@ -51,6 +59,12 @@ export class DriverPortal implements OnInit, OnDestroy {
   isOnline = false;
   showRideRequestModalFlag = false;
   currentRideRequest: any = null;
+  private requestCheckInterval: Subscription | null = null;
+
+  // Driver location properties
+  driverLocation: { lat: number; lng: number } | null = null;
+  isLocationEnabled = false;
+  locationUpdateInterval: Subscription | null = null;
 
   driverStats = {
     totalRides: 0,
@@ -72,7 +86,6 @@ export class DriverPortal implements OnInit, OnDestroy {
 
   private readonly lgBreakpoint = 1024;
   private rideRequestSubscription?: Subscription;
-  private requestCheckInterval?: Subscription;
 
   driverProfilePic = '../../../assests/Joe_Root.jpg';
   driverName = 'Joe Root';
@@ -107,21 +120,23 @@ export class DriverPortal implements OnInit, OnDestroy {
     private driverService: DriverService,
     private rideService: RideService
   ) {}
-
   ngOnInit(): void {
     // Since we are in the browser, we can access 'window' directly
     this.isSidebarOpen = window.innerWidth >= this.lgBreakpoint;
     this.loadDriverData();
     this.loadDriverStats();
     this.startListeningForRideRequests();
+    this.initializeDriverLocation();
   }
-
   ngOnDestroy(): void {
     if (this.rideRequestSubscription) {
       this.rideRequestSubscription.unsubscribe();
     }
     if (this.requestCheckInterval) {
       this.requestCheckInterval.unsubscribe();
+    }
+    if (this.locationUpdateInterval) {
+      this.locationUpdateInterval.unsubscribe();
     }
   }
 
@@ -190,7 +205,6 @@ export class DriverPortal implements OnInit, OnDestroy {
       }
     });
   }
-
   checkForNewRequests(): void {
     this.rideRequestSubscription = this.rideService
       .getAcceptedRides(this.driverService.getDriverId())
@@ -206,6 +220,65 @@ export class DriverPortal implements OnInit, OnDestroy {
           console.error('Error checking for ride requests:', error);
         },
       });
+  }
+
+  // Driver location methods
+  initializeDriverLocation(): void {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          this.driverLocation = {
+            lat: position.coords.latitude,
+            lng: position.coords.longitude,
+          };
+          this.isLocationEnabled = true;
+          this.startLocationTracking();
+          console.log('Driver location initialized:', this.driverLocation);
+        },
+        (error) => {
+          console.error('Error getting driver location:', error);
+          this.isLocationEnabled = false;
+          // Default to Chennai center if location not available
+          this.driverLocation = { lat: 13.0827, lng: 80.2707 };
+        }
+      );
+    } else {
+      console.error('Geolocation is not supported by this browser');
+      this.isLocationEnabled = false;
+      this.driverLocation = { lat: 13.0827, lng: 80.2707 };
+    }
+  }
+
+  startLocationTracking(): void {
+    // Update location every 30 seconds when driver is online
+    this.locationUpdateInterval = interval(30000).subscribe(() => {
+      if (this.isOnline && navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            this.driverLocation = {
+              lat: position.coords.latitude,
+              lng: position.coords.longitude,
+            };
+            // Here you could send location to backend for ride matching
+            console.log('Driver location updated:', this.driverLocation);
+          },
+          (error) => {
+            console.error('Error updating driver location:', error);
+          }
+        );
+      }
+    });
+  }
+
+  toggleLocationSharing(): void {
+    this.isLocationEnabled = !this.isLocationEnabled;
+    if (this.isLocationEnabled) {
+      this.initializeDriverLocation();
+    } else {
+      if (this.locationUpdateInterval) {
+        this.locationUpdateInterval.unsubscribe();
+      }
+    }
   }
 
   onSidebarToggle(): void {

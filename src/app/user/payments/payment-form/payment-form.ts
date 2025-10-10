@@ -21,42 +21,8 @@ import {
   Validators,
 } from '@angular/forms';
 import { MessageService } from 'primeng/api';
-import { Subject, takeUntil, filter, switchMap, catchError, of } from 'rxjs';
 import { Payment } from '../../../models/payment';
 import { UserService } from '../../../services/user-service';
-
-function expiryDateValidator(
-  control: AbstractControl
-): ValidationErrors | null {
-  const value = control.value;
-
-  if (!value) {
-    return null;
-  }
-
-  const parts = value.split('/');
-  if (parts.length !== 2) {
-    return { invalidExpiryFormat: true };
-  }
-
-  const month = parseInt(parts[0], 10);
-  const year = parseInt(parts[1], 10);
-
-  // Validate month (1-12)
-  if (isNaN(month) || month < 1 || month > 12) {
-    return { invalidMonth: true };
-  }
-
-  const currentYear = new Date().getFullYear() % 100; // Get last two digits of current year
-  const currentMonth = new Date().getMonth() + 1; // getMonth() is 0-indexed
-
-  // Validate year and month against current date
-  if (year < currentYear || (year === currentYear && month < currentMonth)) {
-    return { expiredDate: true };
-  }
-
-  return null; // Validation passed
-}
 
 @Component({
   selector: 'app-payment-form',
@@ -64,7 +30,7 @@ function expiryDateValidator(
   templateUrl: './payment-form.html',
   styleUrl: './payment-form.scss',
 })
-export class PaymentForm implements OnDestroy {
+export class PaymentForm {
   paymentForm!: FormGroup;
   message: string = '';
   isLoading: boolean = false;
@@ -72,7 +38,6 @@ export class PaymentForm implements OnDestroy {
   successfulTransactionData: any = null;
   allTransactions: any[] = [];
 
-  private destroy$ = new Subject<void>();
   amount: number = 0;
 
   constructor(
@@ -81,47 +46,47 @@ export class PaymentForm implements OnDestroy {
     private messageService: MessageService,
     private rideService: RideService,
     private activeRoute: ActivatedRoute,
-    private cdr: ChangeDetectorRef,
     private userService: UserService,
     private router: Router
   ) {}
 
   ngOnInit(): void {
     this.initializeForm();
-    this.activeRoute.queryParams
-      .pipe(
-        takeUntil(this.destroy$),
-        filter((params) => !!params['rideId']),
-        switchMap((params) =>
-          this.rideService.getRideByRideId(params['rideId']).pipe(
-            catchError((err) => {
-              console.error('Could not fetch ride details for payment', err);
-              this.messageService.add({
-                severity: 'error',
-                summary: 'Error',
-                detail: 'Could not load ride details for payment.',
-              });
-              return of(null); // Continue stream without error
-            })
-          )
-        ),
-        filter((ride) => !!ride)
-      )
-      .subscribe((ride) => {
+    this.activeRoute.queryParams.subscribe((params) => {
+      this.rideService.getRideByRideId(params['rideId']).subscribe((ride) => {
         this.amount = ride.fare || 0;
         this.paymentForm.patchValue({ amount: this.amount });
       });
+    });
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes['amount'] && this.paymentForm) {
-      this.paymentForm.get('amount')?.setValue(this.amount);
+  expiryDateValidator(control: AbstractControl): ValidationErrors | null {
+    const value = control.value;
+
+    if (!value) {
+      return null;
     }
-  }
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
+    const parts = value.split('/');
+    if (parts.length !== 2) {
+      return { invalidExpiryFormat: true };
+    }
+
+    const month = parseInt(parts[0], 10);
+    const year = parseInt(parts[1], 10);
+
+    if (isNaN(month) || month < 1 || month > 12) {
+      return { invalidMonth: true };
+    }
+
+    const currentYear = new Date().getFullYear() % 100;
+    const currentMonth = new Date().getMonth() + 1;
+
+    if (year < currentYear || (year === currentYear && month < currentMonth)) {
+      return { expiredDate: true };
+    }
+
+    return null;
   }
 
   private initializeForm(): void {
@@ -135,7 +100,7 @@ export class PaymentForm implements OnDestroy {
         [
           Validators.required,
           Validators.pattern('^(0[1-9]|1[0-2])\\/([0-9]{2})$'),
-          expiryDateValidator,
+          this.expiryDateValidator,
         ],
       ],
       cvv: ['', [Validators.required, Validators.pattern('^[0-9]{3,4}$')]],

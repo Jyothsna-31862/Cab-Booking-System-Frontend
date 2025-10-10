@@ -100,60 +100,6 @@ export class BookingConfirmationModal {
     });
   }
 
-  // ...existing code...
-  // confirmBooking(): void {
-  //   this.loading = true;
-
-  //   this.rideService.bookRide(this.ride).subscribe({
-  //     next: (response: ResponseStatus) => {
-  //       console.log('Booking response:', response);
-
-  //       const success = response.status === 'success';
-  //       const message =
-  //         response.message || (success ? 'Ride booked' : 'Booking failed');
-
-  //       this.messageService.add({
-  //         severity: response.status,
-  //         summary: message,
-  //         detail: response.message,
-  //       });
-
-  //       if (success) {
-  //         this.router.navigate(['/user/ride-confirmation'], {
-  //           queryParams: { rideId: this.ride.rideId },
-  //         });
-  //       } else {
-  //         this.rideService.resetRide();
-  //         this.router.navigate(['/user']);
-  //       }
-
-  //       this.closeModal();
-  //       this.cdr.detectChanges();
-  //     },
-  //     error: (err) => {
-  //       console.error('Booking error:', err);
-  //       const errMsg = err?.error?.message || err?.message || 'Booking failed';
-
-  //       this.messageService.add({
-  //         severity: 'error',
-  //         summary: 'Booking failed',
-  //         detail: errMsg,
-  //       });
-
-  //       this.rideService.resetRide();
-  //       this.closeModal();
-  //       this.router.navigate(['/user']);
-  //       this.cdr.detectChanges();
-  //     },
-  //     complete: () => {
-  //       this.loading = false;
-  //       this.cdr.detectChanges();
-  //     },
-  //   });
-  // }
-
-  // ...existing code...
-
   closeAfterDelay(): void {
     setTimeout(() => {
       this.visible = false;
