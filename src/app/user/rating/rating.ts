@@ -7,6 +7,7 @@ import { UserService } from '../../services/user-service';
 import { ActivatedRoute } from '@angular/router';
 import { RideService } from '../../services/ride-service';
 import { Ride } from '../../models/ride';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-rating',
@@ -40,7 +41,8 @@ export class Rating {
     private userService: UserService,
     private messageService: MessageService,
     private route: ActivatedRoute,
-    private rideService: RideService
+    private rideService: RideService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -98,6 +100,10 @@ export class Rating {
             summary: 'Thank you!',
             detail: 'Your feedback was submitted successfully.',
           });
+          setTimeout(() => {
+            this.router.navigate(['/user']);
+          }, 2000);
+
           this.rating = 0;
           this.feedback = '';
         },
