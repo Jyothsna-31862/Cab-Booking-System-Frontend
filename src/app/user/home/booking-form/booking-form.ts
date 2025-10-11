@@ -51,7 +51,9 @@ export class BookingForm implements OnInit, OnDestroy {
         immediateBooking: [false],
         carSeater: ['', Validators.required],
       },
-      { validators: this.pickupDropValidator }
+      {
+        validators: [this.pickupDropValidator, futureDateTimeValidator],
+      }
     );
   }
 
@@ -201,4 +203,24 @@ export class BookingForm implements OnInit, OnDestroy {
 
     this.bookingForm.reset({ immediateBooking: false });
   }
+}
+
+// ✅ Custom Validator Function
+function futureDateTimeValidator(
+  group: AbstractControl
+): ValidationErrors | null {
+  const dateControl = group.get('bookingDate');
+  const timeControl = group.get('bookingTime');
+
+  if (!dateControl || !timeControl) return null;
+
+  const dateValue = dateControl.value;
+  const timeValue = timeControl.value;
+
+  if (!dateValue || !timeValue) return null;
+
+  const selectedDateTime = new Date(`${dateValue}T${timeValue}`);
+  const now = new Date();
+
+  return selectedDateTime < now ? { pastDateTime: true } : null;
 }

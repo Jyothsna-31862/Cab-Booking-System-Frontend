@@ -16,6 +16,8 @@ import { UserService } from '../../services/user-service';
 import { User } from '../../models/user';
 import { AuthService } from '../../services/auth-service';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { Footer } from '../../components/footer/footer';
+import { Navbar } from '../../components/navbar/navbar';
 
 @Component({
   selector: 'app-user-profile',
@@ -31,6 +33,8 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
     ButtonModule,
     ToastModule,
     MessageModule,
+    Footer,
+    Navbar,
     ConfirmDialogModule,
   ],
   templateUrl: './user-profile.html',

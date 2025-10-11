@@ -4,6 +4,7 @@
 
 .fifty-fifty-gradient.p-card {
   background: linear-gradient(to bottom, #2596be 50%, #f8f9fa 50%);
+  margin-top: 30px;
 }
 
 .profile-card {
@@ -14,12 +15,13 @@
   width: 75vw;
   padding-top: 90px;
 }
+
 .profile-image {
   height: 150px;
   width: 150px;
-  margin-top: 0;
+  margin-top: 50px;
   position: absolute;
-  top: 45px;
+  top: 85px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;

@@ -110,38 +110,6 @@ export class UserService {
     return this.user.value.userId || '';
   }
 
-  // rateDriver(
-  //   driverId: string,
-  //   rideId: string,
-  //   score: number,
-  //   comment: string
-  // ): Observable<ResponseStatus> {
-  //   const ratingEntry = {
-  //     driverId,
-  //     rideId,
-  //     score,
-  //     comment,
-  //   };
-
-  //   console.log('Submitting rating entry:', ratingEntry);
-
-  //   return this.http
-  //     .post<ResponseStatus>(`http://localhost:8088/api/ratings`, ratingEntry)
-  //     .pipe(
-  //       tap((response) => console.log('Rating response:', response)),
-  //       map((response) => ({
-  //         status: 'success',
-  //         message: 'Rating submitted successfully.',
-  //       })),
-  //       catchError(() =>
-  //         of({
-  //           status: 'error',
-  //           message: 'Failed to submit rating. Please try again later.',
-  //         })
-  //       )
-  //     );
-  // }
-
   rateDriver(
     userId: string,
     driverId: string,
@@ -167,29 +135,6 @@ export class UserService {
         )
       );
   }
-
-  // validateCode(code: string, userId: string): Observable<ResponseStatus> {
-  //   return this.http
-  //     .get<{ status: string; message: string }>(
-  //       `${this.userUrl}/verify-otp/${userId}/${code}`
-  //     )
-  //     .pipe(
-  //       map((response) => {
-  //         if (response) {
-  //           return {
-  //             status: 'success',
-  //             message: 'Code verified successfully.',
-  //           };
-  //         } else {
-  //           return { status: 'error', message: 'Invalid Code.' };
-  //         }
-  //       }),
-  //       catchError((error) => {
-  //         console.error('Error verifying code:', error);
-  //         return of({ status: 'error', message: 'Error verifying code.' });
-  //       })
-  //     );
-  // }
 
   validateCode(code: string, userId: string): Observable<ResponseStatus> {
     return this.http

@@ -6,6 +6,7 @@
     <p-toast></p-toast>
     <div class="card-body">
       <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
+        <!-- Pickup & Drop -->
         <div class="row mb-3">
           <div class="col-md-6">
             <label for="pickupLocation" class="form-label"
@@ -40,6 +41,7 @@
               Pickup location is required!
             </div>
           </div>
+
           <div class="col-md-6">
             <label for="dropLocation" class="form-label">Drop Location</label>
             <select
@@ -73,6 +75,7 @@
           </div>
         </div>
 
+        <!-- Date, Time, Immediate Booking, Car Seater -->
         <div class="row mb-3 d-flex sm-gap-2">
           <div class="col-md-3">
             <label for="bookingDate" class="form-label">Date</label>
@@ -92,6 +95,7 @@
               Booking date is required.
             </div>
           </div>
+
           <div class="col-md-3">
             <label for="bookingTime" class="form-label">Time</label>
             <input
@@ -109,6 +113,7 @@
               Booking time is required.
             </div>
           </div>
+
           <div class="col-md-3 d-flex flex-column justify-content-center">
             <label for="immediateBooking" class="form-label text-center"
               >Immediate Booking</label
@@ -125,6 +130,7 @@
               />
             </div>
           </div>
+
           <div class="col-md-3">
             <label for="carSeater" class="form-label">Car Seater</label>
             <select formControlName="carSeater" class="form-select">
@@ -136,8 +142,8 @@
             <div
               class="text-danger"
               *ngIf="
-                bookingForm.get('carType')?.invalid &&
-                bookingForm.get('carType')?.touched
+                bookingForm.get('carSeater')?.invalid &&
+                bookingForm.get('carSeater')?.touched
               "
             >
               Car type is required.
@@ -145,6 +151,15 @@
           </div>
         </div>
 
+        <!-- Past Date/Time Validation -->
+        <div
+          class="text-danger mb-3"
+          *ngIf="bookingForm.errors?.['pastDateTime'] && bookingForm.touched"
+        >
+          Booking date and time must be in the future.
+        </div>
+
+        <!-- Submit Button -->
         <button
           type="submit"
           class="btn btn-primary w-100"
