@@ -56,7 +56,6 @@ export class BookingForm implements OnInit, OnDestroy {
       }
     );
   }
-
   ngOnInit(): void {
     this.bookingForm
       .get('immediateBooking')
@@ -66,6 +65,7 @@ export class BookingForm implements OnInit, OnDestroy {
 
         if (isImmediate) {
           const now = new Date();
+
           dateCtrl?.setValue(now.toISOString().split('T')[0]);
           const hours = now.getHours().toString().padStart(2, '0');
           const mins = now.getMinutes().toString().padStart(2, '0');
@@ -141,7 +141,6 @@ export class BookingForm implements OnInit, OnDestroy {
       }
     });
   }
-
   onSubmit(): void {
     const bookingDateControl = this.bookingForm.get('bookingDate');
     const bookingTimeControl = this.bookingForm.get('bookingTime');
@@ -151,22 +150,22 @@ export class BookingForm implements OnInit, OnDestroy {
     if (wasDateDisabled) bookingDateControl?.enable();
     if (wasTimeDisabled) bookingTimeControl?.enable();
 
+    // Check coordinates before form validation
     if (this.pickup[0] === 0 || this.destination[0] === 0) {
       this.messageService.add({
         severity: 'error',
         summary: 'Invalid Coordinates',
         detail: 'Please select valid pickup and drop locations.',
       });
+
+      // Restore disabled state if needed
+      if (wasDateDisabled) bookingDateControl?.disable();
+      if (wasTimeDisabled) bookingTimeControl?.disable();
       return;
     }
 
     if (this.bookingForm.valid) {
       const bookingData = this.bookingForm.value;
-      this.messageService.add({
-        severity: 'success',
-        summary: 'Booking Confirmation',
-        detail: 'Please check fare and details to confirm.',
-      });
 
       this.rideService.setRideLocations(this.pickup, this.destination);
       this.rideService.setRide({
@@ -188,7 +187,11 @@ export class BookingForm implements OnInit, OnDestroy {
 
       this.router.navigate(['user/ride-confirmation']);
       this.messageService.clear();
+
+      // Reset form and coordinates after successful booking
       this.bookingForm.reset({ immediateBooking: false });
+      this.pickup = [0, 0];
+      this.destination = [0, 0];
     } else {
       this.markAllAsTouched(this.bookingForm);
       this.messageService.add({
@@ -196,31 +199,36 @@ export class BookingForm implements OnInit, OnDestroy {
         summary: 'Booking Failed',
         detail: 'Please fill in all required fields correctly.',
       });
+
+      if (wasDateDisabled) bookingDateControl?.disable();
+      if (wasTimeDisabled) bookingTimeControl?.disable();
     }
-
-    if (wasDateDisabled) bookingDateControl?.disable();
-    if (wasTimeDisabled) bookingTimeControl?.disable();
-
-    this.bookingForm.reset({ immediateBooking: false });
   }
 }
 
-// ✅ Custom Validator Function
 function futureDateTimeValidator(
   group: AbstractControl
 ): ValidationErrors | null {
   const dateControl = group.get('bookingDate');
   const timeControl = group.get('bookingTime');
+  const immediateBookingControl = group.get('immediateBooking');
 
   if (!dateControl || !timeControl) return null;
 
   const dateValue = dateControl.value;
   const timeValue = timeControl.value;
+  const isImmediate = immediateBookingControl?.value;
 
   if (!dateValue || !timeValue) return null;
 
   const selectedDateTime = new Date(`${dateValue}T${timeValue}`);
   const now = new Date();
 
+  // For immediate booking, allow the current time
+  if (isImmediate) {
+    return null;
+  }
+
+  // For regular booking, just prevent past times (current time is allowed)
   return selectedDateTime < now ? { pastDateTime: true } : null;
 }
